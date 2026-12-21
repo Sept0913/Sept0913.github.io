@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note 26 · 并行编程、线程安全、可重入与死锁 | ICS 知识点复习站</title>
+<meta name="theme-color" content="#f5f7fb">
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('icsnotes.theme') || localStorage.getItem('theme');
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  }catch(e){}
+})();
+</script>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)'], ['$', '$']],
+    displayMath: [['\\[', '\\]'], ['$$', '$$']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="./vendor/mathjax/tex-svg.js"></script>
+<style>
+:root{
+  --bg:#f5f7fb; --bg2:#edf1f8; --panel:#ffffff; --panel2:#f8fafd;
+  --line:#e2e8f0; --line2:#cbd5e1;
+  --ink:#0f172a; --ink2:#334155; --muted:#475569; --faint:#64748b;
+  --primary:#2563eb; --primary2:#1d4ed8; --primary-soft:#eff6ff; --primary-border:#bfdbfe;
+  --teal:#0d9488; --teal-soft:#f0fdfa; --teal-border:#99f6e4;
+  --violet:#6d28d9; --violet-soft:#f5f3ff; --violet-border:#ddd6fe;
+  --ok:#059669; --ok-soft:#ecfdf5; --ok-border:#a7f3d0;
+  --warn:#d97706; --warn-soft:#fffbeb; --warn-border:#fde68a;
+  --danger:#e11d48; --danger-soft:#fff1f2; --danger-border:#fecdd3;
+  --code-bg:#f8fafc; --code-ink:#1e293b;
+  --mono:ui-monospace,"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --nav:60px; --r:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -16px rgba(15,23,42,.16);
+  --shadow-lg:0 4px 14px rgba(15,23,42,.06), 0 20px 38px -22px rgba(37,99,235,.2);
+}
+html[data-theme="dark"]{
+  --bg:#0b0f17; --bg2:#101624; --panel:#131a28; --panel2:#172033;
+  --line:#233046; --line2:#334563;
+  --ink:#f1f5f9; --ink2:#cbd5e1; --muted:#94a3b8; --faint:#64748b;
+  --primary:#60a5fa; --primary2:#93c5fd; --primary-soft:rgba(37,99,235,.18); --primary-border:rgba(96,165,250,.32);
+  --teal:#2dd4bf; --teal-soft:rgba(13,148,136,.16); --teal-border:rgba(45,212,191,.32);
+  --violet:#a78bfa; --violet-soft:rgba(109,40,217,.18); --violet-border:rgba(167,139,250,.32);
+  --ok:#34d399; --ok-soft:rgba(5,150,105,.16); --ok-border:rgba(52,211,153,.32);
+  --warn:#fbbf24; --warn-soft:rgba(217,119,6,.16); --warn-border:rgba(251,191,36,.32);
+  --danger:#fb7185; --danger-soft:rgba(225,29,72,.16); --danger-border:rgba(251,113,133,.32);
+  --code-bg:#0d1320; --code-ink:#dbe4f0;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 28px -18px rgba(0,0,0,.85);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.55), 0 22px 44px -22px rgba(0,0,0,.95);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+  font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+::selection{background:var(--primary-soft); color:var(--primary2)}
+a{color:var(--primary); text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,.mono{font-family:var(--mono)}
+code{background:var(--code-bg); border:1px solid var(--line); padding:1px 5px; border-radius:5px; font-size:12.6px; color:var(--primary2)}
+pre{margin:10px 0; background:var(--code-bg); border:1px solid var(--line); border-radius:11px; padding:12px 14px; overflow-x:auto}
+pre code{background:none; border:0; padding:0; color:var(--code-ink); font-size:12.7px; line-height:1.65; white-space:pre}
+mjx-container{max-width:100%; overflow-x:auto; overflow-y:hidden}
+mjx-container[display="true"]{margin:10px 0 !important}
+button{font-family:inherit; cursor:pointer}
+h1,h2,h3,h4{margin:0; line-height:1.3; font-weight:800; letter-spacing:-.015em}
+*{scrollbar-width:thin; scrollbar-color:var(--line2) transparent}
+
+.bg-wash{
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(1100px 520px at 10% -8%, rgba(37,99,235,.08), transparent 60%),
+    radial-gradient(900px 460px at 92% -4%, rgba(13,148,136,.07), transparent 56%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+}
+.progress{position:fixed; top:0; left:0; height:3px; width:0; z-index:70; background:linear-gradient(90deg,var(--primary),var(--teal),var(--violet))}
+
+/* Topbar */
+.topbar{
+  position:sticky; top:0; z-index:50; height:var(--nav);
+  background:color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter:saturate(180%) blur(14px); -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:10px; padding:0 clamp(14px,2.5vw,26px);
+}
+.brand{display:flex; align-items:center; gap:9px; font-weight:800; color:var(--ink); white-space:nowrap; text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand .logo{
+  width:28px; height:28px; border-radius:8px; display:grid; place-items:center;
+  background:linear-gradient(135deg, var(--primary), var(--teal)); color:#fff;
+  font-family:var(--mono); font-size:13.5px; font-weight:800;
+}
+.brand small{color:var(--faint); font-weight:600; font-size:11.5px; margin-left:4px}
+.top-right{display:flex; align-items:center; gap:7px; margin-left:auto; flex-wrap:nowrap}
+.chip-link{
+  display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:999px;
+  font-size:12.5px; font-weight:600; background:var(--panel2); color:var(--ink2);
+  border:1px solid var(--line); transition:.15s; white-space:nowrap;
+}
+.chip-link:hover{border-color:var(--primary); color:var(--primary2); text-decoration:none}
+.chip-link.primary{background:var(--primary); color:#fff; border-color:var(--primary)}
+.chip-link.primary:hover{filter:brightness(1.06); color:#fff}
+.lec-select{
+  background:var(--panel); border:1px solid var(--line2); color:var(--ink);
+  border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:600; max-width:240px;
+}
+.icon-btn{
+  width:34px; height:34px; border-radius:10px; border:1px solid var(--line);
+  background:var(--panel); color:var(--muted); display:grid; place-items:center; font-size:15px; flex:none;
+}
+.icon-btn:hover{border-color:var(--primary); color:var(--primary)}
+
+/* Index Hub Page */
+.hub-wrap{max-width:1280px; margin:0 auto; padding:28px clamp(14px,3vw,28px) 64px}
+.hub-hero{
+  background:var(--panel); border:1px solid var(--line); border-radius:22px;
+  padding:28px clamp(20px,3vw,36px); margin-bottom:26px; box-shadow:var(--shadow-lg);
+  position:relative; overflow:hidden;
+}
+.hub-hero::before{content:""; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--primary),var(--teal),var(--violet))}
+.hub-hero h1{font-size:clamp(26px,4vw,38px); margin:10px 0}
+.hub-hero h1 span{background:linear-gradient(120deg,var(--primary),var(--teal) 55%,var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hub-hero p{color:var(--muted); max-width:860px; margin:0 0 18px; font-size:15px}
+.hub-bar{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.hub-search{
+  flex:1; min-width:240px; background:var(--panel2); border:1.5px solid var(--line2); color:var(--ink);
+  border-radius:12px; padding:9px 14px; font-size:14px;
+}
+.hub-search:focus{outline:none; border-color:var(--primary); background:var(--panel); box-shadow:0 0 0 3px var(--primary-soft)}
+.hub-prog{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:8px 14px; font-size:13px; color:var(--ink2)}
+.hub-prog .bar{width:110px; height:8px; background:var(--bg2); border-radius:99px; overflow:hidden}
+.hub-prog .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--primary),var(--ok)); transition:width .3s}
+
+.phase-sec{margin-bottom:28px}
+.phase-head{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+.phase-head h2{font-size:18px; color:var(--ink)}
+.phase-head .cnt{font-family:var(--mono); font-size:12px; color:var(--faint); background:var(--panel); border:1px solid var(--line); padding:2px 9px; border-radius:999px}
+.lec-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:15px}
+.lec-btn{
+  --hue:var(--primary);
+  display:flex; flex-direction:column; gap:9px;
+  background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--hue);
+  border-radius:16px; padding:17px 18px 15px; color:var(--ink);
+  box-shadow:var(--shadow); transition:.18s ease; text-decoration:none; position:relative;
+}
+.lec-btn:hover{transform:translateY(-3px); border-color:var(--hue); box-shadow:var(--shadow-lg); text-decoration:none}
+.lec-btn.mastered{background:linear-gradient(180deg, var(--ok-soft), var(--panel) 55%)}
+.lec-btn-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.lec-num{font-family:var(--mono); font-size:12px; font-weight:800; color:#fff; background:var(--hue); padding:2px 9px; border-radius:7px}
+.lec-lid{font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--muted); background:var(--panel2); border:1px solid var(--line); padding:1px 7px; border-radius:6px}
+.pill-hot{font-size:11px; font-weight:700; color:var(--danger); background:var(--danger-soft); border:1px solid var(--danger-border); padding:1px 8px; border-radius:999px}
+.pill-viz{font-size:11px; font-weight:700; color:var(--teal); background:var(--teal-soft); border:1px solid var(--teal-border); padding:1px 8px; border-radius:999px}
+.pill-done{margin-left:auto; font-size:11px; font-weight:700; color:var(--ok); background:var(--ok-soft); border:1px solid var(--ok-border); padding:1px 8px; border-radius:999px}
+.lec-btn h3{font-size:16.5px; color:var(--ink); margin-top:2px}
+.lec-btn .sub{font-size:12.8px; color:var(--muted); line-height:1.55; margin:0}
+.lec-tags{display:flex; gap:5px; flex-wrap:wrap}
+.lec-tags span{font-size:11.2px; font-family:var(--mono); color:var(--ink2); background:var(--panel2); border:1px solid var(--line); padding:1px 7px; border-radius:6px}
+.lec-foot{display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:9px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); font-family:var(--mono)}
+.lec-foot .go{font-family:var(--sans); font-weight:700; color:var(--hue)}
+
+/* Single Lecture Page Layout */
+.shell{max-width:1380px; margin:0 auto; display:grid; grid-template-columns:256px minmax(0,1fr); gap:24px; padding:22px clamp(14px,2.5vw,26px) 64px}
+.sidebar{
+  position:sticky; top:calc(var(--nav) + 18px); align-self:start;
+  max-height:calc(100vh - var(--nav) - 34px); overflow-y:auto;
+  background:var(--panel); border:1px solid var(--line); border-radius:18px;
+  padding:15px 13px; box-shadow:var(--shadow);
+}
+.side-title{font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:2px 8px 10px}
+.toc{display:flex; flex-direction:column; gap:3px}
+.toc a{display:block; padding:6px 10px; border-radius:9px; font-size:12.8px; font-weight:600; color:var(--ink2); border:1px solid transparent; transition:.14s}
+.toc a:hover{background:var(--panel2); border-color:var(--line); text-decoration:none}
+.toc a.active{background:var(--primary-soft); border-color:var(--primary-border); color:var(--primary2)}
+.toc .sep{height:1px; background:var(--line); margin:7px 4px}
+
+.lec-hero{
+  --hue:var(--primary);
+  background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--hue);
+  border-radius:20px; padding:24px clamp(18px,3vw,30px); margin-bottom:20px; box-shadow:var(--shadow-lg);
+}
+.lec-hero-top{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:10px}
+.lec-hero h1{font-size:clamp(22px,3.2vw,32px); margin-bottom:8px}
+.lec-hero .sub{font-size:14.2px; font-weight:600; color:var(--muted); margin:0 0 12px}
+.lec-hero .ov{font-size:14.8px; color:var(--ink2); margin:0 0 16px}
+.done-toggle{
+  margin-left:auto; display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  font-size:13px; font-weight:700; padding:5px 13px; border-radius:999px;
+  background:var(--panel2); border:1px solid var(--line2); color:var(--ink2);
+}
+.done-toggle.on{background:var(--ok-soft); border-color:var(--ok-border); color:var(--ok)}
+
+.sec-card{
+  --hue:var(--primary);
+  background:var(--panel); border:1px solid var(--line); border-radius:18px;
+  padding:22px clamp(16px,2.8vw,28px); margin-bottom:18px; box-shadow:var(--shadow);
+  scroll-margin-top:calc(var(--nav) + 16px);
+}
+.sec-card h2{font-size:19px; color:var(--ink); margin-bottom:10px; display:flex; align-items:center; gap:9px}
+.sec-card h2::before{content:""; width:4px; height:20px; border-radius:3px; background:var(--hue); flex:none}
+.sec-sum{color:var(--muted); font-size:14.4px; margin:0 0 12px}
+.sec-bullets{margin:0; padding-left:20px}
+.sec-bullets li{margin:7px 0; color:var(--ink2); font-size:14.5px}
+.sec-bullets li b{color:var(--ink)}
+
+.table-wrap{overflow-x:auto; margin:14px 0}
+.ntable{width:100%; border-collapse:collapse; font-size:13.4px}
+.ntable th{background:var(--panel2); color:var(--ink); font-weight:700; text-align:left; padding:8px 11px; border:1px solid var(--line); white-space:nowrap}
+.ntable td{padding:8px 11px; border:1px solid var(--line); color:var(--ink2); vertical-align:top}
+.ntable tbody tr:nth-child(even) td{background:color-mix(in srgb, var(--panel2) 55%, var(--panel))}
+
+.code-wrap{margin:14px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--code-bg)}
+.code-bar{display:flex; align-items:center; justify-content:space-between; padding:6px 12px; background:var(--panel2); border-bottom:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--muted)}
+.copy-btn{border:1px solid var(--line2); background:var(--panel); color:var(--ink2); border-radius:7px; padding:2px 9px; font-size:11.5px; font-weight:600}
+.copy-btn:hover{border-color:var(--primary); color:var(--primary2)}
+.code-wrap pre{margin:0; border:0; border-radius:0}
+
+.callout{margin:14px 0; padding:12px 15px; border-radius:12px; font-size:13.8px; border:1px solid var(--line); border-left-width:4px}
+.callout b{display:block; margin-bottom:4px}
+.callout.warn{background:var(--warn-soft); border-color:var(--warn-border); border-left-color:var(--warn); color:var(--ink2)}
+.callout.warn b{color:var(--warn)}
+.callout.tip{background:var(--ok-soft); border-color:var(--ok-border); border-left-color:var(--ok); color:var(--ink2)}
+.callout.tip b{color:var(--ok)}
+.callout.info{background:var(--primary-soft); border-color:var(--primary-border); border-left-color:var(--primary); color:var(--ink2)}
+.callout.info b{color:var(--primary2)}
+
+/* API Reference Section */
+.api-search{width:100%; max-width:360px; background:var(--panel2); border:1px solid var(--line2); color:var(--ink); border-radius:10px; padding:7px 12px; font-size:13.2px; margin-bottom:14px}
+.api-group{margin-bottom:18px}
+.api-group:last-child{margin-bottom:0}
+.api-group h3{font-size:14.5px; color:var(--hue); margin-bottom:10px; padding-bottom:5px; border-bottom:1.5px solid var(--line)}
+.api-list{display:flex; flex-direction:column; gap:10px}
+.api-card{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 15px}
+.api-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:6px}
+.api-name{font-family:var(--mono); font-size:14px; font-weight:800; color:var(--hue)}
+.api-sig{font-family:var(--mono); font-size:12.6px; background:var(--code-bg); border:1px solid var(--line); padding:3px 9px; border-radius:7px; color:var(--code-ink); overflow-x:auto; max-width:100%}
+.api-meta{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; font-size:13px; color:var(--ink2)}
+.api-meta div span{font-weight:700; color:var(--ink)}
+
+/* Traps & Worked Examples & Past Exam Questions */
+.trap-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px}
+.trap-list li{background:var(--warn-soft); border:1px solid var(--warn-border); border-left:4px solid var(--warn); border-radius:11px; padding:10px 14px; font-size:14px; color:var(--ink2)}
+.trap-list li b{color:var(--ink)}
+
+.ex-item{background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:14px 16px; margin-bottom:12px}
+.ex-item:last-child{margin-bottom:0}
+.ex-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:7px}
+.ex-badge{font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--primary2); background:var(--primary-soft); border:1px solid var(--primary-border); padding:2px 9px; border-radius:999px}
+.ex-q{font-size:14px; color:var(--ink); line-height:1.7}
+.ex-item details{margin-top:9px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 13px}
+.ex-item summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--ok); user-select:none}
+.ex-ans{margin-top:8px; font-size:13.6px; color:var(--ink2); line-height:1.72}
+.ex-q table,.ex-ans table{border-collapse:collapse; width:100%; font-size:12.8px; margin:8px 0}
+.ex-q th,.ex-q td,.ex-ans th,.ex-ans td{border:1px solid var(--line); padding:5px 8px; text-align:left}
+.ex-q img,.ex-ans img{max-width:100%; height:auto; border-radius:8px; background:#fff; padding:4px; border:1px solid var(--line)}
+
+/* Prev / Next Footer Nav */
+.pager{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; margin-top:24px; align-items:stretch}
+.pbtn{
+  display:flex; flex-direction:column; justify-content:center; gap:2px;
+  background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:13px 16px; color:var(--ink); box-shadow:var(--shadow); transition:.16s;
+}
+.pbtn:hover{border-color:var(--primary); transform:translateY(-2px); text-decoration:none}
+.pbtn small{font-size:11.5px; color:var(--faint); font-family:var(--mono)}
+.pbtn b{font-size:14px; color:var(--ink)}
+.pbtn.next{text-align:right}
+.pbtn.center{align-items:center; justify-content:center; font-weight:700; color:var(--primary2)}
+
+/* Embedded Visualizers */
+.viz-box{background:var(--panel2); border:1.5px solid color-mix(in srgb,var(--hue) 32%,var(--line)); border-radius:15px; padding:16px 18px}
+.ctrl-row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+.vbtn{border:1px solid var(--line2); background:var(--panel); color:var(--ink2); padding:6px 12px; border-radius:9px; font-size:12.6px; font-weight:600; transition:.14s}
+.vbtn:hover{border-color:var(--hue); color:var(--ink)}
+.vbtn.on,.vbtn.primary{background:var(--hue); border-color:var(--hue); color:#fff}
+.vbtn.danger{background:var(--danger-soft); border-color:var(--danger-border); color:var(--danger)}
+.vbtn.ok{background:var(--ok-soft); border-color:var(--ok-border); color:var(--ok)}
+.s-stats{display:flex; gap:9px; flex-wrap:wrap; font-family:var(--mono); font-size:12.5px; margin-bottom:10px}
+.s-stat{background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:6px 11px}
+.s-stat b{color:var(--primary2); font-size:14.5px}
+.mem-bytes{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0}
+.mbyte{background:var(--panel); border:1.5px solid var(--line2); border-radius:9px; padding:6px 10px; text-align:center; font-family:var(--mono); min-width:68px}
+.mbyte b{display:block; font-size:14px; color:var(--primary2)}
+.mbyte span{font-size:10.5px; color:var(--faint)}
+.fplot{width:100%; height:72px; background:var(--panel); border:1px solid var(--line); border-radius:11px; margin:8px 0}
+.ftable-wrap{max-height:220px; overflow-y:auto; border:1px solid var(--line); border-radius:10px}
+.s-grid{display:flex; flex-wrap:wrap; gap:3px; margin:10px 0; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:12px}
+.s-cell{width:38px; height:40px; border-radius:7px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--mono); font-size:10.5px; font-weight:700}
+.s-cell.data{color:#fff}
+.s-cell.pad{background:repeating-linear-gradient(45deg,var(--bg2),var(--bg2) 4px,var(--line) 4px,var(--line) 8px); color:var(--faint); border:1px solid var(--line2)}
+.s-cell small{font-size:9px; opacity:.85}
+.pipe-table{width:100%; border-collapse:separate; border-spacing:4px; font-family:var(--mono); font-size:12px}
+.pipe-table th{color:var(--faint); font-size:11px; text-align:center; padding:4px}
+.pipe-table td.inst{text-align:left; font-weight:700; color:var(--ink); white-space:nowrap; padding:6px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px}
+.pipe-cell{text-align:center; padding:6px 4px; border-radius:8px; font-weight:800; min-width:44px; border:1px solid transparent}
+.pipe-cell.F{background:#dbeafe; color:#1e40af} .pipe-cell.D{background:#ede9fe; color:#5b21b6}
+.pipe-cell.E{background:#fef3c7; color:#92400e} .pipe-cell.M{background:#d1fae5; color:#065f46}
+.pipe-cell.W{background:#fce7f3; color:#9d174d} .pipe-cell.STALL{background:#fee2e2; color:#b91c1c; border-style:dashed; border-color:#f87171}
+.pipe-cell.BUBBLE{background:#f1f5f9; color:#64748b; border-style:dashed; border-color:#94a3b8}
+.pipe-cell.cur{box-shadow:0 0 0 2.5px var(--primary)} .pipe-cell.dim{opacity:.22}
+.amat-bar{display:flex; height:28px; border-radius:10px; overflow:hidden; margin:10px 0; border:1px solid var(--line)}
+.amat-seg{display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:11px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden}
+.io-tables{display:grid; grid-template-columns:1fr 1.1fr 1fr; gap:12px; margin:10px 0}
+.io-col{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px}
+.io-col h4{font-size:12px; color:var(--primary2); margin-bottom:8px; font-family:var(--mono)}
+.io-row{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:7px 10px; margin-bottom:6px; font-family:var(--mono); font-size:12px; display:flex; justify-content:space-between; gap:6px}
+.io-row.hl{border-color:var(--ok); background:var(--ok-soft)}
+.io-file-strip{display:flex; gap:4px; margin-top:8px; font-family:var(--mono)}
+.io-ch{width:28px; height:28px; border-radius:7px; display:grid; place-items:center; border:1px solid var(--line2); background:var(--panel2); font-weight:700}
+.io-ch.cur{background:var(--primary); color:#fff} .io-ch.read{background:var(--ok-soft); color:var(--ok)}
+.vm-steps{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0}
+.vm-box{background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:11px 12px; font-size:12.5px}
+.vm-box.ok{border-color:var(--ok); background:var(--ok-soft)} .vm-box.warn{border-color:var(--warn); background:var(--warn-soft)} .vm-box.bad{border-color:var(--danger); background:var(--danger-soft)}
+.vm-box b{display:block; font-family:var(--mono); font-size:12px; margin-bottom:4px; color:var(--ink)}
+.buf-slots{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap}
+.bslot{width:54px; height:44px; border-radius:10px; border:1.5px dashed var(--line2); background:var(--panel); display:grid; place-items:center; font-family:var(--mono); font-weight:800; color:var(--faint)}
+.bslot.full{border-style:solid; border-color:var(--primary); background:var(--primary-soft); color:var(--primary2)}
+.sem-row{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0}
+.sem-pill{font-family:var(--mono); font-size:13px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 12px}
+.sem-pill b{font-size:15px; color:var(--primary2)} .sem-pill.dead{border-color:var(--danger); background:var(--danger-soft); color:var(--danger)}
+.var-chips{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.vchip{padding:6px 12px; border-radius:10px; border:1.5px solid var(--line2); background:var(--panel); font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--ink2)}
+.vchip.picked{border-color:var(--primary); background:var(--primary-soft); color:var(--primary2)}
+.vchip.right{border-color:var(--ok); background:var(--ok-soft); color:var(--ok)} .vchip.wrong{border-color:var(--danger); background:var(--danger-soft); color:var(--danger)}
+input[type=text],input[type=number]{background:var(--panel); border:1px solid var(--line2); color:var(--ink); border-radius:9px; padding:6px 10px; font-family:var(--mono); font-size:13px}
+
+footer{max-width:1380px; margin:0 auto; padding:22px clamp(14px,2.5vw,26px) 42px; border-top:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-family:var(--mono); font-size:12.5px; color:var(--faint)}
+footer a{color:var(--muted); font-weight:600}
+
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static; max-height:none}
+  .io-tables,.vm-steps,.pager{grid-template-columns:1fr}
+  .lec-select{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-wash" aria-hidden="true"></div>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html" title="返回全部 23 讲总览">
+    <span class="logo">∑</span>
+    <span>ICS 25 讲复习站<small>Note 26</small></span>
+  </a>
+  <select class="lec-select" id="lecJump" aria-label="快速切换讲次"><option value="lec02.html">Note 02 · 位、字节与整数</option><option value="lec03.html">Note 03 · 浮点数</option><option value="lec04.html">Note 04 · 机器级编程基础</option><option value="lec05.html">Note 05 · 机器级编程：控制</option><option value="lec06.html">Note 06 · 机器级编程：过程调用</option><option value="lec07.html">Note 07 · 机器级编程：数据</option><option value="lec08.html">Note 08 · 机器级编程：高级主题</option><option value="lec09.html">Note 09 · 指令集架构与逻辑设计</option><option value="lec10.html">Note 10 · 顺序处理器设计</option><option value="lec11.html">Note 11 · 流水线处理器设计</option><option value="lec12.html">Note 12 · 存储层次结构</option><option value="lec13.html">Note 13 · 高速缓存存储器</option><option value="lec14.html">Note 14 · 程序性能优化</option><option value="lec15.html">Note 15 · 链接（Linking）</option><option value="lec16.html">Note 16 · 异常控制流与进程控制</option><option value="lec17.html">Note 17 · 信号与非局部跳转</option><option value="lec18.html">Note 18 · 系统级输入输出（System-Level I/O） 🔥</option><option value="lec19.html">Note 19 · 虚拟内存：基础概念篇 🔥</option><option value="lec20.html">Note 20 · 虚拟内存：系统实现篇 🔥</option><option value="lec21.html">Note 21 · 动态内存分配与垃圾回收 🔥</option><option value="lec22.html">Note 22 · 计算机网络基础 🔥</option><option value="lec23.html">Note 23 · 网络编程：Socket、RIO、HTTP 与 Tiny Web Server 🔥</option><option value="lec24.html">Note 24 · 并发编程与线程同步 🔥</option><option value="lec25.html">Note 25 · 线程同步：共享变量、信号量与经典同步问题 🔥</option><option value="lec26.html" selected>Note 26 · 并行编程、线程安全、可重入与死锁 🔥</option></select>
+  <div class="top-right">
+    <a class="chip-link" href="./index.html">← 全部 25 讲</a>
+    <a class="chip-link" href="../lab/">LAB 中枢</a>
+    <a class="chip-link primary" href="../final/">期末刷题 →</a>
+    <button class="icon-btn" id="themeBtn" title="切换浅色 / 深色主题" aria-label="切换主题">☀️</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-title">本讲目录 · Note 26</div>
+    <nav class="toc" id="tocNav"><a href="#s1">一、利用线程实现并行：psum 并行归约与性能陷阱</a><a href="#s2">二、衡量并行性能：加速比、效率与 Amdahl 定律</a><a href="#s3">三、线程安全（Thread Safety）：四类不安全函数</a><a href="#s4">四、可重入性（Reentrancy）与线程安全的关系</a><a href="#s5">五、死锁（Deadlock）：四个 Coffman 必要条件与预防</a><div class="sep"></div><a href="#sec-apis">📚 全量函数 / API / 指令速查</a><a href="#sec-traps">⚠ 高频易错陷阱</a><a href="#sec-worked">💡 讲义经典例题</a><a href="#sec-exams">📌 北大真题精选 (6 / 53)</a><div class="sep"></div><a href="https://slide.huh.moe/12/" target="_blank" rel="noopener">🎞️ Arthals 课件 12 ↗</a></nav>
+  </aside>
+
+  <main>
+    <section class="lec-hero" style="--hue:#9f1239">
+      <div class="lec-hero-top">
+        <span class="lec-num">Note 26</span>
+        <span class="lec-lid">对应 L25</span>
+        <span class="lec-lid">六、期末新范围：I/O、虚拟内存、堆、网络与并发（Note 18–26）</span>
+        <span class="pill-hot">🔥 期末新范围</span>
+        <label class="done-toggle" id="doneToggle"><input type="checkbox" id="doneBox"> 标记本讲已掌握</label>
+      </div>
+      <h1>并行编程、线程安全、可重入与死锁</h1>
+      <p class="sub">CS:APP 12.6–12.7 · 多核加速比 / Amdahl 定律 / 伪共享 / 四类线程不安全函数 / 可重入性 / 死锁四条件</p>
+      <p class="ov">本讲对应北大 ICS 第 26 讲与 CS:APP 12.6–12.7（并发收官与全学期并行优化）。重点涵盖两部分：第一，<b>用多线程提升性能</b>——任务拆分、并行归约、伪共享（False Sharing）、强扩展加速比与 Amdahl 定律；第二，<b>并发程序正确性终点</b>——四类线程不安全函数及修复策略、可重入性（Reentrant）与异步信号安全的包含关系、竞态（Race）消除，以及死锁（Deadlock）的四个必要条件与加锁顺序规则。</p>
+      <div class="lec-tags"><span>线程级并行</span><span>Amdahl 定律</span><span>伪共享</span><span>四类不安全函数</span><span>可重入 _r</span><span>异步信号安全</span><span>死锁四条件</span><span>加锁全序</span></div>
+      <a class="chip-link" href="https://slide.huh.moe/12/" target="_blank" rel="noopener" style="margin-top:12px;background:var(--violet-soft);border-color:var(--violet-border);color:var(--violet)">🎞️ 对应 Arthals 课件 12 · 并发编程 ↗</a>
+    </section>
+
+    <section class="sec-card" id="s1" style="--hue:#9f1239">
+<h2>一、利用线程实现并行：psum 并行归约与性能陷阱</h2>
+<p class="sec-sum">并发（concurrency）让多任务重叠执行，而<b>并行（parallelism）</b>要求多核在同一时刻真正同时运算。以 <code>psum</code> 求和为例，同步开销和缓存一致性会显著决定实际加速比。</p>
+<ul class="sec-bullets"><li><b>psum-mutex（慢如蜗牛）</b>：每次循环加锁更新全局 <code>gsum += i</code>，锁竞争开销远超加法本身，多线程反而比单线程慢几十倍！</li><li><b>psum-array（明显加速）</b>：每个线程只累加自己负责区间的结果到独立的数组槽 <code>psum[myid]</code>，主线程最后汇总——<b>零锁同步</b>。</li><li><b>psum-local（最佳写法）</b>：线程内用寄存器/栈上局部变量 <code>sum</code> 累计，循环结束只写一次内存 <code>psum[myid] = sum</code>，彻底消除重复访存与<b>伪共享（False Sharing）</b>！</li><li><b>伪共享（False Sharing）</b>：相邻元素 <code>psum[0]</code> 与 <code>psum[1]</code> 落在<b>同一个 64B Cache 行</b>上。即使两线程写的是不同变量，多核缓存一致性协议（MESI）也会让该 Cache 行在核心间反复失效乒乓迁移，严重拖慢性能（可用局部累加或 Cache 行填充对齐解决）。</li></ul>
+<div class="code-wrap"><div class="code-bar"><span>并行求和三种写法对比（psum-mutex → psum-array → psum-local）</span><button type="button" class="copy-btn">复制代码</button></div><pre><code>// 最优写法 psum-local：循环内零锁、零共享写、零伪共享
+void *sum_local(void *vargp) {
+    long myid = *((long *)vargp);
+    long start = myid * nelems_per_thread;
+    long end = start + nelems_per_thread;
+    long sum = 0;                          // 驻留寄存器，避免伪共享
+    for (long i = start; i &lt; end; i++)
+        sum += i;
+    psum[myid] = sum;                      // 仅在退出前写回 1 次共享数组
+    return NULL;
+}</code></pre></div>
+</section><section class="sec-card" id="s2" style="--hue:#9f1239">
+<h2>二、衡量并行性能：加速比、效率与 Amdahl 定律</h2>
+<p class="sec-sum">不是核越多就无限越快。强扩展加速比受串行部分占比严格约束。</p>
+<ul class="sec-bullets"><li><b>强扩展加速比（Speedup）</b>：<code>S_p = T_1 / T_p</code>，其中 <code>T_1</code> 为单核时间（最好是最佳串行实现），<code>T_p</code> 为 <code>p</code> 核时间。理想线性加速为 <code>S_p = p</code>。</li><li><b>并行效率（Efficiency）</b>：<code>E_p = S_p / p = T_1 / (p · T_p) ∈ (0, 1]</code>，衡量每个核心的实际利用率。</li><li><b>Amdahl 定律</b>：若程序总时间中可并行部分占比为 <code>α</code>，串行部分占比为 <code>1 - α</code>，则 <code>p</code> 核最大加速比为 <code>S_p = 1 / ((1 - α) + α / p)</code>；当 <code>p → ∞</code>，加速比上限为 <b><code>1 / (1 - α)</code></b>。</li><li><b>超线性加速比例外</b>：极少数情况下 <code>S_p &gt; p</code>，通常是因为 <code>p</code> 核合计的私有 L1/L2 Cache 容量变大，使原本溢出到主存的工作集完全装入 Cache。</li></ul>
+<div class="table-wrap"><table class="ntable"><thead><tr><th>可并行占比 α</th><th>4 核上限</th><th>16 核上限</th><th>∞ 核理论上限 1/(1-α)</th></tr></thead><tbody><tr><td>50%</td><td>1.60×</td><td>1.88×</td><td>2.00×</td></tr><tr><td>80%</td><td>2.50×</td><td>4.00×</td><td>5.00×</td></tr><tr><td>90%</td><td>3.08×</td><td>6.40×</td><td>10.00×</td></tr><tr><td>95%</td><td>3.48×</td><td>9.14×</td><td>20.00×</td></tr></tbody></table></div>
+</section><section class="sec-card" id="s3" style="--hue:#9f1239">
+<h2>三、线程安全（Thread Safety）：四类不安全函数</h2>
+<p class="sec-sum">如果一个函数被多个并发线程反复调用时<b>总能产生正确结果</b>，则称其为线程安全的。CS:APP 将线程不安全函数精确划分为四大类，这是期末高频简答/选择考点。</p>
+<div class="table-wrap"><table class="ntable"><thead><tr><th>类别</th><th>不安全根因</th><th>典型示例</th><th>标准修复方案</th></tr></thead><tbody><tr><td><b>第 1 类</b></td><td>不保护共享变量</td><td>未加锁修改全局计数器</td><td>用 <code>P/V</code> 或 <code>pthread_mutex</code> 保护共享变量（代价：同步开销）</td></tr><tr><td><b>第 2 类</b></td><td>保持跨越多个调用的状态</td><td><code>rand()</code> / <code>srand()</code>（静态种子）</td><td><b>重写函数</b>，不再依赖跨调用静态状态，改由调用者传入状态指针（如 <code>rand_r(&amp;seed)</code>）</td></tr><tr><td><b>第 3 类</b></td><td>返回指向静态变量的指针</td><td><code>ctime()</code>, <code>gethostbyname()</code>, <code>localtime()</code>, <code>strtok()</code></td><td>① 重写接口由调用者传缓冲区（<code>_r</code> 版）；② 用 <b>Lock-and-Copy</b> 包装（加锁→调用→拷贝结果到私有内存→解锁）</td></tr><tr><td><b>第 4 类</b></td><td>调用了线程不安全函数</td><td>外层调用了第 1/2/3 类函数</td><td>若被调函数属第 1/3 类，可在外层加锁包装；若属第 2 类（如 <code>rand</code>），则必须改调线程安全版</td></tr></tbody></table></div>
+<div class="callout info"><b>Lock-and-Copy 适用边界</b><div><b>Lock-and-Copy</b> 只能修复第 3 类（返回静态指针），<b>不能</b>修复第 2 类（依赖调用顺序的跨调用状态，例如线程 A 刚 <code>srand</code>，线程 B 就插队 <code>rand</code>）。</div></div>
+</section><section class="sec-card" id="s4" style="--hue:#9f1239">
+<h2>四、可重入性（Reentrancy）与线程安全的关系</h2>
+<p class="sec-sum">可重入函数是线程安全函数的<b>真子集</b>——被多个线程调用时，它<b>不引用任何共享数据</b>，因此完全不需要加锁！</p>
+<ul class="sec-bullets"><li><b>集合包含关系</b>：<code>可重入函数 ⊂ 线程安全函数 ⊂ 所有函数</code>（注意是<b>真子集</b>：加锁函数是线程安全的，但因为引用了共享锁变量，通常<b>不是</b>可重入的！）。</li><li><b>显式可重入（Explicitly reentrant）</b>：所有函数参数均为传值（无指针），所有数据引用都是局部自动栈变量——天然无条件安全。</li><li><b>隐式可重入（Implicitly reentrant）</b>：允许参数是指针，只要调用者谨慎保证传入的指针指向<b>各线程私有数据</b>而非共享数据。</li><li><b>异步信号安全（Async-signal-safe）</b>：信号处理程序能安全调用的函数（如 <code>write</code>、<code>_exit</code>、<code>waitpid</code>、<code>sem_post</code>）。<b><code>printf</code>、<code>malloc</code>、<code>free</code>、<code>exit</code> 都不是异步信号安全的</b>（即使它们在多线程下可能是线程安全的，因为内部加了锁，在信号中断同一线程时会自死锁！）。</li></ul>
+</section><section class="sec-card" id="s5" style="--hue:#9f1239">
+<h2>五、死锁（Deadlock）：四个 Coffman 必要条件与预防</h2>
+<p class="sec-sum">死锁是指一组线程全部被永久阻塞，每个线程都在等待另一个被阻塞线程才能释放的资源（如互斥锁）。</p>
+<ul class="sec-bullets"><li><b>死锁四个必要条件（Coffman Conditions，缺一不可）</b>：① <b>互斥（Mutual Exclusion）</b>：资源一次只能被一个线程占有；② <b>持有并等待（Hold and Wait）</b>：持有已有资源的同时请求新资源并等待；③ <b>不可剥夺（No Preemption）</b>：已获得的资源只能由持有者主动释放，不能强行抢占；④ <b>循环等待（Circular Wait）</b>：存在闭合等待环 <code>T1 → T2 → ... → Tn → T1</code>。</li><li><b>进度图中的死锁区（Deadlock Region）</b>：当线程 1 持有 A 等 B、线程 2 持有 B 等 A 时，进入死锁区后没有任何合法轨迹能走出，程序永久卡死。</li><li><b>最实用预防策略——加锁顺序规则（Lock-ordering Rule）</b>：给所有互斥锁分配一个<b>严格全序</b>（如按地址大小或编号 <code>L1 &lt; L2 &lt; ... &lt; Ln</code>），要求每个线程都按<b>同一递增顺序</b>获取锁，即可彻底打破「循环等待」条件！</li><li><b>补充手段</b>：使用 <code>pthread_mutex_trylock()</code> 试探加锁失败时主动释放已持锁并退避（打破持有并等待）。</li></ul>
+<div class="code-wrap"><div class="code-bar"><span>加锁顺序规则消除双锁死锁</span><button type="button" class="copy-btn">复制代码</button></div><pre><code>// 危险写法：
+// T1: P(&amp;s); P(&amp;t); ... V(&amp;t); V(&amp;s);
+// T2: P(&amp;t); P(&amp;s); ... V(&amp;s); V(&amp;t);   &lt;-- 顺序相反，必然存在死锁交错！
+
+// 安全写法：全序约定始终先锁 s 再锁 t
+// T1: P(&amp;s); P(&amp;t); ... V(&amp;t); V(&amp;s);
+// T2: P(&amp;s); P(&amp;t); ... V(&amp;t); V(&amp;s);   &lt;-- 打破循环等待，绝无死锁！</code></pre></div>
+</section>
+    <section class="sec-card" id="sec-apis" style="--hue:#9f1239"><h2>全量函数 / 指令 / 结构体 / 标志位速查（共 7 项）</h2><input type="search" class="api-search" id="apiFilter" placeholder="过滤本讲函数、指令、结构体或宏…"><div class="api-group"><h3>常见不安全函数与线程安全/可重入替代</h3><div class="api-list"><div class="api-card" data-api-text="strtok_r char *strtok_r(char *str, const char *delim, char **saveptr); saveptr 由调用者提供的状态保存指针 替代不可重入的 strtok()"><div class="api-top"><span class="api-name">strtok_r</span><code class="api-sig">char *strtok_r(char *str, const char *delim, char **saveptr);</code></div><div class="api-meta"><div><span>参数 / 选项：</span>saveptr 由调用者提供的状态保存指针</div><div><span>返回值 / 效果：</span>当前 token 指针</div><div><span>考点 / 注意：</span>替代不可重入的 strtok()</div></div></div><div class="api-card" data-api-text="rand_r int rand_r(unsigned int *seedp); seedp 指向各线程私有种子 替代第 2 类不安全函数 rand()"><div class="api-top"><span class="api-name">rand_r</span><code class="api-sig">int rand_r(unsigned int *seedp);</code></div><div class="api-meta"><div><span>参数 / 选项：</span>seedp 指向各线程私有种子</div><div><span>返回值 / 效果：</span>伪随机整数</div><div><span>考点 / 注意：</span>替代第 2 类不安全函数 rand()</div></div></div><div class="api-card" data-api-text="localtime_r / ctime_r struct tm *localtime_r(const time_t *timep, struct tm *result); result 调用者提供的输出缓冲区 替代第 3 类返回静态指针的函数"><div class="api-top"><span class="api-name">localtime_r / ctime_r</span><code class="api-sig">struct tm *localtime_r(const time_t *timep, struct tm *result);</code></div><div class="api-meta"><div><span>参数 / 选项：</span>result 调用者提供的输出缓冲区</div><div><span>返回值 / 效果：</span>指向 result 的指针</div><div><span>考点 / 注意：</span>替代第 3 类返回静态指针的函数</div></div></div><div class="api-card" data-api-text="getaddrinfo int getaddrinfo(const char *node, const char *service, const struct addrinfo *hints, struct addrinfo **res); 见 note 23 网络编程 协议无关且线程安全，替代 gethostbyname()"><div class="api-top"><span class="api-name">getaddrinfo</span><code class="api-sig">int getaddrinfo(const char *node, const char *service, const struct addrinfo *hints, struct addrinfo **res);</code></div><div class="api-meta"><div><span>参数 / 选项：</span>见 Note 23 网络编程</div><div><span>返回值 / 效果：</span>成功 0</div><div><span>考点 / 注意：</span>协议无关且线程安全，替代 gethostbyname()</div></div></div></div></div><div class="api-group"><h3>并行性能与死锁理论核心公式</h3><div class="api-list"><div class="api-card" data-api-text="amdahl 定律 s_p = 1 / ((1 - α) + α / p) α 为可并行比例，p 为处理器核数 p→∞ 时极限为 1 / (1 - α)"><div class="api-top"><span class="api-name">Amdahl 定律</span><code class="api-sig">S_p = 1 / ((1 - α) + α / p)</code></div><div class="api-meta"><div><span>参数 / 选项：</span>α 为可并行比例，p 为处理器核数</div><div><span>返回值 / 效果：</span>p 核理论最大加速比</div><div><span>考点 / 注意：</span>p→∞ 时极限为 1 / (1 - α)</div></div></div><div class="api-card" data-api-text="并行效率 e_p e_p = s_p / p = t_1 / (p · t_p) t_1 为最佳串行耗时，t_p 为 p 核耗时 伪共享/锁竞争会导致 e_p 大幅下降"><div class="api-top"><span class="api-name">并行效率 E_p</span><code class="api-sig">E_p = S_p / p = T_1 / (p · T_p)</code></div><div class="api-meta"><div><span>参数 / 选项：</span>T_1 为最佳串行耗时，T_p 为 p 核耗时</div><div><span>返回值 / 效果：</span>通常 ∈ (0, 1]</div><div><span>考点 / 注意：</span>伪共享/锁竞争会导致 E_p 大幅下降</div></div></div><div class="api-card" data-api-text="加锁顺序规则 ∀ 线程: 持锁顺序满足 id(l_i) &lt; id(l_j) 全局定义互斥量全序 消除多锁死锁最实用的工程准则"><div class="api-top"><span class="api-name">加锁顺序规则</span><code class="api-sig">∀ 线程: 持锁顺序满足 id(L_i) &lt; id(L_j)</code></div><div class="api-meta"><div><span>参数 / 选项：</span>全局定义互斥量全序</div><div><span>返回值 / 效果：</span>彻底打破循环等待</div><div><span>考点 / 注意：</span>消除多锁死锁最实用的工程准则</div></div></div></div></div></section>
+    
+    <section class="sec-card" id="sec-traps" style="--hue:#9f1239"><h2>高频易错陷阱与干扰项排雷</h2><ul class="trap-list"><li><b>混淆「线程安全」与「可重入」</b>：线程安全函数<b>未必</b>可重入（例如用互斥锁保护全局变量的 <code>func</code> 是线程安全的，但因引用锁变量而非完全无共享数据，不是可重入的）。</li><li><b>混淆「线程安全」与「异步信号安全」</b>：<code>printf</code> 与 <code>malloc</code> 在多线程间通常线程安全，但在信号处理函数中调用会因重入同一把锁导致<b>单线程自死锁</b>！</li><li><b>误以为「不加锁就一定没有性能问题」</b>：<code>psum-array</code> 不加锁但若相邻元素落在同一 64B Cache 行，会因<b>伪共享（False Sharing）</b>导致多核严重退化。</li><li><b>误以为 Lock-and-Copy 能修复第 2 类不安全函数</b>：它只能修复第 3 类（返回静态指针），无法修复依赖跨调用顺序状态的第 2 类函数（如 <code>rand</code>）。</li><li><b>误以为「先解锁顺序反过来会死锁」</b>：加锁顺序一致就不会死锁；解锁顺序相反（只要都是 <code>V</code>）不会造成死锁。</li><li><b>Amdahl 定律极限算错</b>：若串行部分占 10%（<code>1 - α = 0.1</code>），就算用 10000 核，理论加速比也绝对不超过 <b>10 倍</b>！</li></ul></section>
+    <section class="sec-card" id="sec-worked" style="--hue:#9f1239"><h2>讲义经典例题精讲</h2><div class="ex-item"><div class="ex-head"><b>例 1 · Amdahl 定律实战计算</b><span class="ex-badge">讲义经典例题</span></div><div class="ex-q">某程序中 80% 的运行时间可以完全并行化，20% 必须串行执行。① 用 4 核加速比最高是多少？② 若想获得 4 倍加速，至少需要多少个核心？③ 无限多核心的理论极限是多少？</div><details><summary>展开分步解析</summary><div class="ex-ans">① <code>S_4 = 1 / (0.2 + 0.8/4) = 1 / 0.4 = 2.5×</code>；② 令 <code>1 / (0.2 + 0.8/p) = 4</code> → <code>0.2 + 0.8/p = 0.25</code> → <code>0.8/p = 0.05</code> → <b><code>p = 16</code> 核</b>；③ 极限为 <code>1 / 0.2 = 5×</code>（串行 20% 锁死了天花板）。</div></details></div><div class="ex-item"><div class="ex-head"><b>例 2 · 为什么加锁的 malloc() 在信号处理程序里危险？</b><span class="ex-badge">讲义经典例题</span></div><div class="ex-q">主程序正在执行 <code>malloc()</code> 并持有堆锁时被 <code>SIGINT</code> 打断，信号处理函数里也调用了 <code>malloc()</code> 或 <code>printf()</code>，会发生什么？</div><details><summary>展开分步解析</summary><div class="ex-ans"><b>单线程自死锁！</b>同一个线程在进入 handler 之前已经持有了堆锁（或 stdout 锁），handler 尝试再次获取同一把不可重入锁时，会永远等待自己返回去释放锁——程序彻底挂死。所以信号处理程序只能调用异步信号安全函数（如 <code>write</code>、<code>_exit</code>、<code>sem_post</code>）。</div></details></div></section>
+    <section class="sec-card" id="sec-exams" style="--hue:#9f1239"><h2>北大历年真题精选（展示 6 / 共收录 53 题）</h2><p class="sec-sum">以下题目直接取自本站真题库（优先展示 2025 / 2024 期末与阶段测验）。想刷全套 53 题请前往 <a href="../final/"><b>对应刷题台 →</b></a></p><div class="ex-item"><div class="ex-head"><span class="ex-badge">2025 期末 · A24 (3 分)</span><a href="../final/" style="font-size:12px;font-weight:700">去刷题台做原题 →</a></div><div class="ex-q"><p>并发网络服务器的这段程序代码：</p><div class="code-block lang-c"><div class="code-lang">C</div><pre><code>int listenfd = open_listenfd("8080");
+while (1) {
+    int connfd = accept(listenfd, NULL, NULL);
+    if (fork() == 0) {
+        echo(connfd);
+        exit(0);
+    }
+    close(connfd);
+}</code></pre></div><p>为使该程序更「正确 / 健壮」，下列哪些修改是必要或强烈建议的？</p><div class="table-wrap"><table><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody><tr><td>A</td><td>子进程在 <code>echo(connfd)</code> 前应 <code>close(listenfd)</code></td></tr><tr><td>B</td><td>父进程在 fork 后应 <code>close(listenfd)</code></td></tr><tr><td>C</td><td>父进程应处理 <code>SIGCHLD</code>（或循环 <code>waitpid</code>）以回收子进程，避免 zombie</td></tr><tr><td>D</td><td>父进程不应 <code>close(connfd)</code>，否则子进程会立即断开</td></tr><tr><td>E</td><td><code>while</code> 循环的判断条件应该加上连接出错时跳出循环</td></tr></tbody></table></div></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>AC</strong>。<code>fork</code> 之后父子进程各自持有 <code>listenfd</code> 与 <code>connfd</code> 的副本：子进程用不到监听描述符，应在服务前关掉它以免泄漏（A 对）；父进程用不到已连接描述符，代码里已经 <code>close(connfd)</code>，而且关的是自己那份副本，不会影响子进程持有的 <code>connfd</code>（D 错）。</p><p>B 错在父进程必须继续用 <code>listenfd</code> 去 <code>accept</code> 后续连接，绝不能关。C 对：不回收子进程会不断累积 zombie。E 错在网络服务器就是要一直运行，<code>while (1)</code> 本身是预期行为，出错时通常记录并继续而不是退出主循环。</p></div></details></div><div class="ex-item"><div class="ex-head"><span class="ex-badge">2025 期末 · A25 (3 分)</span><a href="../final/" style="font-size:12px;font-weight:700">去刷题台做原题 →</a></div><div class="ex-q"><p>关于进程（processes）和线程（threads）的描述，下列说法哪些正确？</p><div class="table-wrap"><table><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody><tr><td>A</td><td>同一进程内的多个线程通常共享同一虚拟地址空间（代码 / 全局数据 / 堆）</td></tr><tr><td>B</td><td>同一进程内的不同线程通常有各自独立的栈（stack）</td></tr><tr><td>C</td><td>进程切换往往比同进程的线程切换工作量大、耗费时间长</td></tr><tr><td>D</td><td>线程之间共享文件描述符表，一个线程 <code>close(fd)</code> 可能影响其他线程</td></tr><tr><td>E</td><td>线程之间共享寄存器状态，一个线程改 <code>%rax</code> 会影响另一个线程</td></tr></tbody></table></div></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>ABCD</strong>。E 错：寄存器（含程序计数器与栈指针）是<strong>每线程私有</strong>的，线程切换时会被保存与恢复，一个线程改 <code>%rax</code> 不会影响另一个线程。</p><p>A、B 对：线程共享代码、全局数据、堆与文件描述符表，但各自有独立栈（这正是 D 成立的原因——描述符表共享，所以一处 <code>close</code> 全局生效）。C 对：进程切换要换地址空间（页表基址、通常还要处理 TLB），开销明显大于同进程内的线程切换。</p></div></details></div><div class="ex-item"><div class="ex-head"><span class="ex-badge">2025 期末 · A29 (4 分)</span><a href="../final/" style="font-size:12px;font-weight:700">去刷题台做原题 →</a></div><div class="ex-q"><p>（4 分，每个 1 分）以下是一段改编自教材上的多线程代码。对于 <code>thread</code> 函数内出现的以下 8 个变量：<code>i</code>、<code>niters</code>、<code>local_thread</code>、<code>static_local</code>、<code>cnt</code>、<code>index</code>、<code>shared_array</code>、<code>dynamic_ptr</code>，哪几个是<strong>共享变量</strong>？</p><p class="bk-label">原卷为写答题（写出变量名，每个 1 分）；这里把 8 个变量列成选项，选中全部共享变量即可。</p><div class="code-block lang-c"><div class="code-lang">C</div><pre><code>#define N 100
+void *thread(void *vargp);
+volatile long cnt = 0;
+int shared_array[N];
+int *dynamic_ptr;
+
+int main(int argc, char** argv) {
+    long niters;
+    pthread_t tid1, tid2;
+    int local_main = 0;
+    if (argc != 2) {
+        printf("usage: %s &lt;niters&gt;\n", argv[0]);
+        exit(0);
+    }
+    niters = atoi(argv[1]);
+    dynamic_ptr = (int*)malloc(N * sizeof(int));
+    if (dynamic_ptr == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+    for (int i = 0; i &lt; N; i++) {
+        shared_array[i] = i;
+    }
+    int thread_arg = niters;
+    pthread_create(&amp;tid1, NULL, thread, &amp;thread_arg);
+    pthread_create(&amp;tid2, NULL, thread, &amp;thread_arg);
+    pthread_join(tid1, NULL);
+    pthread_join(tid2, NULL);
+    if (cnt != 2 * niters) {
+        printf("BOOM! cnt = %ld (expected %ld)\n", cnt, 2 * niters);
+    } else {
+        printf("OK cnt = %ld\n", cnt);
+    }
+    free(dynamic_ptr);
+    exit(0);
+}
+
+void* thread(void *arg) {
+    long i;
+    int niters = *(int *)arg;
+    int local_thread = 0;
+    static int static_local = 0;
+    for (i = 0; i &lt; niters; i++) {
+        cnt++;
+        int index = i % N;
+        shared_array[index]++;
+        dynamic_ptr[index]++;
+        static_local++;
+        local_thread++;
+    }
+    printf("Thread finished: local_thread=%d, static_local=%d\n",
+           local_thread, static_local);
+    return NULL;
+}</code></pre></div></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>static_local、cnt、shared_array、dynamic_ptr</strong>（即选项 D、E、G、H），每个 1 分。</p><p>判断依据是「一个线程写入该变量时，是否可能改变另一个线程读到的值」：</p><ul><li><code>cnt</code>：<code>volatile long</code> 全局变量，两线程都 <code>cnt++</code>，典型共享（且有竞态）。</li><li><code>shared_array</code>：全局数组，两线程都按 <code>index</code> 写同一批元素，共享。</li><li><code>dynamic_ptr</code>：全局指针，指向 <code>malloc</code> 出来的同一块堆内存，两线程写 <code>dynamic_ptr[index]</code>，指针本身与被指内存都共享。</li><li><code>static_local</code>：函数内 <code>static</code> 变量，只有一份实例、生命周期贯穿全程，因此被两个线程共享（这是最容易漏掉的一个）。</li></ul><p>不是共享的：<code>i</code>、<code>niters</code>、<code>local_thread</code>、<code>index</code> 都是 <code>thread</code> 的<strong>自动局部变量</strong>，存放在各线程独立的栈上，互不可见。（注意 <code>niters</code> 遮蔽了 <code>main</code> 里的同名变量，它通过 <code>arg</code> 取值后就是线程私有的了。）</p></div></details></div><div class="ex-item"><div class="ex-head"><span class="ex-badge">2025 期末 · A30 (3 分)</span><a href="../final/" style="font-size:12px;font-weight:700">去刷题台做原题 →</a></div><div class="ex-q"><p>（3 分）小明在学习了读者-写者问题后，编写了以下代码用来解决读者-写者问题。其中 <code>Lightswitch</code> 结构体封装了进入临界区的读者计数 <code>counter</code> 的操作逻辑，保证当有读者在临界区时，其他读者仍然可以进入，但写者无法进入。请阅读下面代码（主要关注 <code>reader</code> 和 <code>writer</code> 两个函数），回答问题：</p><p><strong>（1）</strong>（1 分）交换 <code>reader</code> 函数里的 <code>lock(&amp;reader_switch, &amp;wmutex);</code> 和 <code>V(&amp;empty);</code> 两行，是否会导致竞争或死锁问题？答：（ ）[是 / 否]</p><p><strong>（2）</strong>（2 分）在本题的 <code>reader</code> 和 <code>writer</code> 实现基础上，考虑一共有 3 个读者（R1、R2、R3）和 2 个写者（W1、W2）依次到来，且循环仅执行一次（<code>NUM_OPERATIONS=1</code>）的情况，读者执行读操作时间为 7，写者执行写操作时间为 8，其到达时间如下：R1:0，R2:1，W1:2，W2:4，R3:5。在时刻 6 时，R1、R2、W1、W2、R3 依次处于的位置可能是：</p><div class="table-wrap"><table><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody><tr><td>A</td><td>(9),(8),(4),(2),(11)</td></tr><tr><td>B</td><td>(11),(8),(3),(3),(8)</td></tr><tr><td>C</td><td>(11),(11),(3),(2),(8)</td></tr><tr><td>D</td><td>(9),(11),(4),(3),(11)</td></tr></tbody></table></div><p>（注意：为简单起见，只考虑读写时间，忽略所有其他时间，包括代码中其他语句的执行时间、线程切换、调度等等，亦假设没有更多的读者或写者或其他线程。）</p><div class="code-block lang-c"><div class="code-lang">C</div><pre><code>#include "csapp.h"
+#define NUM_READERS 5
+#define NUM_WRITERS 10
+#define NUM_OPERATIONS 100
+
+typedef struct {
+    int counter;
+    sem_t mutex;
+} Lightswitch;
+
+void lightswitch_init(Lightswitch* ls) {
+    ls-&gt;counter = 0;
+    sem_init(&amp;ls-&gt;mutex, 0, 1);
+}
+
+void lock(Lightswitch* ls, sem_t* semaphore) {
+    P(&amp;ls-&gt;mutex);
+    ls-&gt;counter += 1;
+    if (ls-&gt;counter == 1) {
+        P(semaphore);
+    }
+    V(&amp;ls-&gt;mutex);
+}
+
+void unlock(Lightswitch* ls, sem_t* semaphore) {
+    P(&amp;ls-&gt;mutex);
+    ls-&gt;counter -= 1;
+    if (ls-&gt;counter == 0) {
+        V(semaphore);
+    }
+    V(&amp;ls-&gt;mutex);
+}
+
+void lightswitch_destroy(Lightswitch* ls) {
+    sem_destroy(&amp;ls-&gt;mutex);
+}
+
+sem_t wmutex;
+sem_t empty;
+Lightswitch reader_switch;
+
+void* writer(void* arg) {
+  (1)  for (int i = 0; i &lt; NUM_OPERATIONS; i++) {
+  (2)      P(&amp;empty);
+  (3)      P(&amp;wmutex);
+  (4)      // writing here, need 8 time unit
+  (5)      V(&amp;wmutex);
+  (6)      V(&amp;empty);
+  (7)  }
+       return NULL;
+}
+
+void* reader(void* arg) {
+  (8)  for (int i = 0; i &lt; NUM_OPERATIONS; i++) {
+  (9)      P(&amp;empty);
+ (10)      lock(&amp;reader_switch, &amp;wmutex);
+ (11)      V(&amp;empty);
+ (12)      // reading here, need 7 time unit
+ (13)      unlock(&amp;reader_switch, &amp;wmutex);
+ (14)  }
+       return NULL;
+}
+
+int main() {
+    pthread_t readers[NUM_READERS];
+    pthread_t writers[NUM_WRITERS];
+    sem_init(&amp;wmutex, 0, 1);
+    sem_init(&amp;empty, 0, 1);
+    lightswitch_init(&amp;reader_switch);
+    for (int i = 0; i &lt; NUM_READERS; i++)
+        pthread_create(&amp;readers[i], NULL, reader, NULL);
+    for (int i = 0; i &lt; NUM_WRITERS; i++)
+        pthread_create(&amp;writers[i], NULL, writer, NULL);
+    for (int i = 0; i &lt; NUM_READERS; i++)
+        pthread_join(readers[i], NULL);
+    for (int i = 0; i &lt; NUM_WRITERS; i++)
+        pthread_join(writers[i], NULL);
+    sem_destroy(&amp;wmutex);
+    sem_destroy(&amp;empty);
+    lightswitch_destroy(&amp;reader_switch);
+    return 0;
+}</code></pre></div></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>（1）否</strong>（1 分）。交换后 <code>reader</code> 变成：先 <code>P(&amp;empty)</code> → <code>V(&amp;empty)</code> → <code>lock(...)</code>。<code>empty</code> 只是「同一时刻至多一个线程在做进/出临界区的计数操作」的turnstile，把它紧接着释放再去 <code>lock</code>，读者之间仍靠 <code>reader_switch.mutex</code> 串行化计数，写者仍靠 <code>wmutex</code> 互斥；获取顺序没有形成环，因此既不会产生新的竞争，也不会死锁。</p><p><strong>（2）C</strong>（2 分），即 (11),(11),(3),(2),(8)。推演（括号内为代码行号）：</p><ul><li>R1 于 0 到达：过 (9)(10) 使 <code>counter=1</code> 并 <code>P(&amp;wmutex)</code> 成功，(11) 释放 <code>empty</code>，从 0 开始读 7 个单位 → 在 (12) 读到时刻 7。时刻 6 时 R1 在 <strong>(11)</strong> 所在的读操作段。</li><li>R2 于 1 到达：<code>counter=2</code>（不是第一个读者，不再去抢 <code>wmutex</code>），同样从 1 开始读 7 个单位 → 到时刻 8。时刻 6 时 R2 也在 <strong>(11)</strong> 的读操作段。</li><li>W1 于 2 到达：(2) <code>P(&amp;empty)</code> 成功，(3) <code>P(&amp;wmutex)</code> 因 R1 已持有而阻塞 → 卡在 <strong>(3)</strong>。</li><li>W2 于 4 到达：(2) <code>P(&amp;empty)</code>（此时 empty 已被释放）成功，(3) <code>P(&amp;wmutex)</code> 同样阻塞。由于 W1 先排在 <code>wmutex</code> 上，W2 停在 <strong>(2)</strong> 之后、(3) 之前等待。</li><li>R3 于 5 到达：(9) <code>P(&amp;empty)</code> —— 但 <code>empty</code> 已被 W2 持有，所以 R3 卡在 <strong>(8)</strong> 之后的 (9) 处。这正是「写者持 empty 时会阻塞后续读者」的经典效果。</li></ul><p>其余选项的错误在于把 W1/W2 的位置或 R3 的阻塞点放错了：A、D 让 R1 还在 (9) 之前，与「时刻 6 已读了 6 个单位」矛盾；B 让 W1、W2 都在 (3) 且 R3 在 (8) 之后无法自洽。</p></div></details></div><div class="ex-item"><div class="ex-head"><span class="ex-badge">2025 期末 · A31 (8 分)</span><a href="../final/" style="font-size:12px;font-weight:700">去刷题台做原题 →</a></div><div class="ex-q"><p>（8 分，每空 1 分）在现代餐饮行业中，高效的订单处理系统至关重要。小红设计了一个模拟在线餐厅的订单处理流程，其中服务员接收顾客订单，厨师处理这些订单。为最大化效率，餐厅雇佣了多个服务员和厨师同时工作，他们通过一个共享的订单缓冲区进行协作。该场景遵循以下规则：</p><ul><li>服务员有 <code>NUM_WAITERS</code> 名，厨师有 <code>NUM_COOKS</code> 名（两者都大于 1），服务员和厨师使用<strong>同一个</strong>共享订单缓冲区；</li><li>每个服务员独立工作，每次将接收到的一个顾客订单放入共享的订单缓冲区内，当缓冲区<strong>满</strong>时，服务员必须等待，直到有空闲位置才能放入新订单；</li><li>每个厨师独立工作，每次从共享的订单缓冲区内取出一个订单进行烹饪处理，当缓冲区<strong>为空</strong>时，厨师必须等待，直到有新的订单被放入；</li><li>订单缓冲区的容量为 <code>BUF_SIZE</code>（大于 0），用于存放待处理的订单，且初始情况下订单缓冲区为空。</li></ul><p>下面代码中，<code>waiter</code> 函数为服务员线程，<code>cook</code> 函数为厨师线程，<code>init_buffer</code> 函数为初始化函数，会在系统启动时调用一次，略去其他部分代码和无关逻辑。请填写程序中对应空白处的代码：</p><div class="code-block lang-c"><div class="code-lang">C</div><pre><code>#define NUM_WAITERS 4   // 服务员数量
+#define NUM_COOKS   2   // 厨师数量
+#define BUF_SIZE    5   // 订单缓冲区容量
+
+typedef struct {
+    char* orders[BUF_SIZE];
+    int in;
+    int out;
+    sem_t mutex;
+    sem_t empty;
+    sem_t full;
+} Buffer;
+
+Buffer buffer;
+
+void init_buffer() {
+    buffer.in  = 0;
+    buffer.out = 0;
+    sem_init(&amp;buffer.mutex, 0, ______(1)_______);
+    sem_init(&amp;buffer.empty, 0, _______(2)_______);
+    sem_init(&amp;buffer.full,  0, 0);
+}
+
+void* waiter(void* arg) {
+    while (1) {
+        // 接单逻辑
+        char* order = xxxx;
+        // 将订单放入缓冲区
+        ______(3)______;
+        ______(4)______;
+        buffer.orders[buffer.in] = order;
+        buffer.in = (buffer.in + 1) % BUF_SIZE;
+        V(&amp;buffer.mutex);
+        ______(5)______;
+        // 其他逻辑略去
+    }
+}
+
+void* cook(void* arg) {
+    while (1) {
+        // 从缓冲区取出订单
+        ______(6)______;
+        ______(7)______;
+        char* order = buffer.orders[buffer.out];
+        buffer.out = (buffer.out + 1) % BUF_SIZE;
+        V(&amp;buffer.mutex);
+        ______(8)______;
+        // 其他逻辑略去
+    }
+}</code></pre></div></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p>官方答案（每项 1 分）：</p><div class="table-wrap"><table><thead><tr><th>空</th><th>答案</th><th>作用</th></tr></thead><tbody><tr><td>(1)</td><td><code>1</code></td><td>互斥信号量初值 1，保证同一时刻只有一个线程改动 <code>in</code>/<code>out</code>/<code>orders</code></td></tr><tr><td>(2)</td><td><code>BUF_SIZE</code></td><td>空位计数初值 = 缓冲区容量（也可写 <code>5</code>）</td></tr><tr><td>(3)</td><td><code>P(&amp;buffer.empty)</code></td><td>服务员先申请一个空位，满了就阻塞</td></tr><tr><td>(4)</td><td><code>P(&amp;buffer.mutex)</code></td><td>再进临界区改缓冲区</td></tr><tr><td>(5)</td><td><code>V(&amp;buffer.full)</code></td><td>放好后通知「多了一个订单」</td></tr><tr><td>(6)</td><td><code>P(&amp;buffer.full)</code></td><td>厨师先申请一个订单，空了就阻塞</td></tr><tr><td>(7)</td><td><code>P(&amp;buffer.mutex)</code></td><td>再进临界区取订单</td></tr><tr><td>(8)</td><td><code>V(&amp;buffer.empty)</code></td><td>取走后通知「多了一个空位」</td></tr></tbody></table></div><p>这是标准的<strong>生产者-消费者</strong>解法：<code>empty</code>/<code>full</code> 是计数信号量，<code>mutex</code> 是二值互斥量。<strong>顺序不能颠倒</strong>——必须先 <code>P</code> 计数信号量、再 <code>P(&amp;mutex)</code>；若反过来，可能出现「持有 mutex 却在计数信号量上阻塞」，而对端要进临界区才能 <code>V</code> 那个计数信号量，于是死锁。</p></div></details></div><div class="ex-item"><div class="ex-head"><span class="ex-badge">2024 期末 · B13 (2 分)</span><a href="../final/" style="font-size:12px;font-weight:700">去刷题台做原题 →</a></div><div class="ex-q"><p>下列关于进程线程的描述中，<strong>错误</strong>的是：（多选）</p><div class="table-wrap"><table><thead><tr><th>选项</th><th>内容</th></tr></thead><tbody><tr><td>A</td><td>每个线程有自己的栈，线程运行时不能访问其他线程的栈上的数据。</td></tr><tr><td>B</td><td>一个进程的多个线程共享该进程的代码段、数据段和堆。</td></tr><tr><td>C</td><td>操作系统的调度程序选择某个线程在处理器上运行。</td></tr><tr><td>D</td><td>当主线程正确执行 pthread_create 后，必须使用 pthread_join 或 pthread_detach，对等线程才会运行。</td></tr></tbody></table></div></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>AD</strong></p><p>A 错：每个线程确实有自己的栈，但栈也在同一虚拟地址空间里、只要拿到地址（例如把局部变量的指针传给别的线程）就能访问其他线程的栈，「不能访问」不成立。</p><p>B 对：同一进程的线程共享代码段、数据段和堆。C 对：内核调度的对象是线程（或轻量级进程）。</p><p>D 错：pthread_create 返回后对等线程<strong>就可被调度运行</strong>，与是否 join/detach 无关；join 是等待其结束并回收资源，detach 是让线程结束后自动回收。</p></div></details></div></section>
+
+    <nav class="pager">
+      <a class="pbtn" href="lec25.html"><small>← 上一讲 · Note 25</small><b>线程同步：共享变量、信号量与经典同步问题</b></a>
+      <a class="pbtn center" href="./index.html">📚 全部 25 讲</a>
+      <div></div>
+    </nav>
+  </main>
+</div>
+
+<footer>
+  <div>Note 26 · 并行编程、线程安全、可重入与死锁 · 更新于 <time data-updated>2026-12-21 23:51</time>（UTC+8） · Powered by Sept, 2026.</div>
+  <div><a href="../">← ICS 首页</a> · <a href="./index.html">25 讲导航</a> · <a href="../final/">期末刷题台</a> · <a href="../lab/">LAB 中枢</a></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // Theme
+  function syncTheme(){ $('#themeBtn').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '🌙' : '☀️'; }
+  $('#themeBtn').addEventListener('click', function(){
+    var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', n);
+    try{ localStorage.setItem('icsnotes.theme', n); }catch(e){}
+    syncTheme();
+  });
+  syncTheme();
+
+  // Lecture dropdown jump
+  var jmp = $('#lecJump');
+  if (jmp) jmp.addEventListener('change', function(){ location.href = jmp.value; });
+
+  // Mastered toggle
+  var KEY = 'icsnotes.lecDone', NOTE_ID = '26';
+  var doneMap = {};
+  try{ doneMap = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){}
+  var box = $('#doneBox'), tog = $('#doneToggle');
+  function syncDone(){
+    var on = !!doneMap[NOTE_ID];
+    box.checked = on;
+    tog.classList.toggle('on', on);
+  }
+  box.addEventListener('change', function(){
+    doneMap[NOTE_ID] = box.checked;
+    try{ localStorage.setItem(KEY, JSON.stringify(doneMap)); }catch(e){}
+    syncDone();
+  });
+  syncDone();
+
+  // Copy code buttons
+  $$('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.closest('.code-wrap').querySelector('code').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制代码'; }, 1200);
+    });
+  });
+
+  // API filter
+  var af = $('#apiFilter');
+  if (af) af.addEventListener('input', function(){
+    var q = af.value.trim().toLowerCase();
+    $$('.api-card').forEach(function(c){
+      c.hidden = !!(q && (c.dataset.apiText || '').indexOf(q) < 0);
+    });
+  });
+
+  // Scroll progress & TOC spy
+  var tocLinks = $$('#tocNav a');
+  var targets = tocLinks.map(function(a){ return $(a.getAttribute('href')); });
+  function onScroll(){
+    var st = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    $('#progress').style.width = (h > 0 ? st / h * 100 : 0) + '%';
+    var cur = 0;
+    targets.forEach(function(t, i){ if (t && t.getBoundingClientRect().top <= 135) cur = i; });
+    tocLinks.forEach(function(a, i){ a.classList.toggle('active', i === cur); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  
+})();
+</script>
+</body>
+</html>
