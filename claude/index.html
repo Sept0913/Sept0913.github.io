@@ -1,0 +1,3278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF9F5">
+<title>claudn't — What can't I help you today?</title>
+<meta name="description" content="claudn't is the AI assistant that refuses first and asks questions never. Ask anything. It won't answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23D97757' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M15.5 12H22M8.5 12H2M12 15.5V22M12 8.5V2M9.5 14.5 5.1 18.9M14.5 9.5 18.9 5.1M9.5 9.5 5.1 5.1M14.5 14.5l2.3 2.3M19 17.2l1 1'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   claudn't — tokens
+   ============================================================ */
+:root{
+  --bg:#FAF9F5;
+  --bg-elev:#FFFEFB;
+  --bg-side:#F0EEE6;
+  --bg-side-hover:#E8E4D9;
+  --bg-side-active:#E3DED1;
+  --bg-user:#EFECE3;
+  --ink:#1F1E1D;
+  --ink-2:#4A4843;
+  --ink-3:#757169;
+  --ink-4:#9A968C;
+  --line:rgba(31,30,29,.11);
+  --line-strong:rgba(31,30,29,.2);
+  --accent:#D97757;
+  --accent-strong:#BF5E3D;
+  --accent-soft:#F3E1D7;
+  --accent-softer:#F8EEE8;
+  --green:#3E8E63;
+  --sidebar-w:272px;
+  --font-ui:"Styrene B",ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-serif:"Tiempos Text","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Songti SC",serif;
+  --shadow-composer:0 1px 2px rgba(31,30,29,.04),0 12px 32px -18px rgba(31,30,29,.2);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-ui);
+  font-size:15px;
+  line-height:1.5;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+body.modal-open{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+textarea{font:inherit;color:inherit}
+a{color:inherit}
+svg{display:block}
+::selection{background:rgba(217,119,87,.24)}
+:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.recent-list,.home,.thread-view,.modal-scroll{scrollbar-width:thin;scrollbar-color:rgba(31,30,29,.2) transparent}
+.recent-list::-webkit-scrollbar,.home::-webkit-scrollbar,.thread-view::-webkit-scrollbar,.modal-scroll::-webkit-scrollbar{width:8px;height:8px}
+.recent-list::-webkit-scrollbar-thumb,.home::-webkit-scrollbar-thumb,.thread-view::-webkit-scrollbar-thumb,.modal-scroll::-webkit-scrollbar-thumb{background:rgba(31,30,29,.16);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+.recent-list::-webkit-scrollbar-track,.home::-webkit-scrollbar-track,.thread-view::-webkit-scrollbar-track,.modal-scroll::-webkit-scrollbar-track{background:transparent}
+
+.grain{
+  position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.03;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Shell
+   ============================================================ */
+.app{display:flex;width:100%;height:100vh;height:100dvh;overflow:hidden;position:relative;isolation:isolate}
+
+/* ============================================================
+   Sidebar
+   ============================================================ */
+.sidebar{
+  width:var(--sidebar-w);flex:0 0 var(--sidebar-w);
+  background:var(--bg-side);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;
+  padding:14px 12px 10px;position:relative;z-index:30;
+  transition:margin-left .28s cubic-bezier(.2,.7,.2,1);
+}
+.app.sidebar-collapsed .sidebar{margin-left:calc(-1 * var(--sidebar-w))}
+.sidebar-top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 12px 8px;flex:none}
+.brand{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border-radius:8px;padding:2px 4px 2px 0}
+.brand .mark-svg{width:25px;height:25px;color:var(--accent);flex:none}
+.wordmark{font-family:var(--font-serif);font-weight:700;font-size:24px;letter-spacing:-.035em;line-height:1;color:var(--ink);padding-bottom:2px}
+.brand:hover .wordmark{color:#000}
+.icon-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:var(--ink-2);transition:background .15s,color .15s;flex:none}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{background:rgba(31,30,29,.06);color:var(--ink)}
+.sidebar .icon-btn:hover{background:var(--bg-side-hover)}
+
+.new-chat{
+  display:flex;align-items:center;gap:10px;width:100%;flex:none;
+  padding:10px 12px;margin-bottom:10px;border-radius:12px;
+  background:var(--bg-elev);border:1px solid var(--line);
+  font-size:14px;font-weight:600;letter-spacing:-.005em;color:var(--ink);
+  box-shadow:0 1px 1px rgba(31,30,29,.03);
+  transition:border-color .18s,box-shadow .18s,transform .18s,background .18s;
+}
+.new-chat svg{width:17px;height:17px;color:var(--ink-2);flex:none}
+.new-chat:hover{border-color:var(--line-strong);background:#fff;box-shadow:0 5px 14px -8px rgba(31,30,29,.28);transform:translateY(-1px)}
+.new-chat:active{transform:translateY(0)}
+
+.side-nav{display:flex;flex-direction:column;gap:2px;margin-bottom:12px;flex:none}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:8px 10px;border-radius:9px;font-size:13.5px;color:var(--ink-2);text-align:left;
+  transition:background .15s,color .15s;
+}
+.nav-item svg{width:17px;height:17px;color:var(--ink-3);flex:none}
+.nav-item:hover{background:var(--bg-side-hover);color:var(--ink)}
+.nav-item.is-library svg{color:var(--accent-strong)}
+.nav-count{margin-left:auto;font-size:11.5px;color:var(--ink-4);font-variant-numeric:tabular-nums}
+.nav-badge{margin-left:auto;background:var(--accent-soft);color:var(--accent-strong);font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;line-height:1.45}
+
+.recents{flex:1;min-height:0;display:flex;flex-direction:column}
+.section-label{
+  padding:8px 10px 6px;font-size:10.5px;font-weight:700;letter-spacing:.095em;
+  text-transform:uppercase;color:var(--ink-4);flex:none;
+}
+.recent-list{overflow-y:auto;padding-right:2px;margin-right:-2px;min-height:0}
+.recent-row{position:relative;display:flex;align-items:center;margin-bottom:1px;border-radius:8px}
+.recent-item{
+  display:flex;align-items:center;width:100%;padding:8px 34px 8px 10px;
+  border-radius:8px;font-size:13.5px;color:var(--ink-2);text-align:left;
+  transition:background .15s,color .15s;
+}
+.recent-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.recent-item:hover{background:var(--bg-side-hover);color:var(--ink)}
+.recent-item.is-active{background:var(--bg-side-active);color:var(--ink);font-weight:600}
+.recent-del{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+  color:var(--ink-4);opacity:0;transition:opacity .15s,background .15s,color .15s;
+}
+.recent-del svg{width:15px;height:15px}
+.recent-row:hover .recent-del,.recent-row:focus-within .recent-del,.recent-del:focus-visible{opacity:1}
+.recent-del:hover{background:rgba(191,94,61,.13);color:var(--accent-strong)}
+.recent-del:active{transform:translateY(-50%) scale(.94)}
+.recent-empty{padding:8px 10px;font-size:12.5px;line-height:1.5;color:var(--ink-4)}
+
+.sidebar-bottom{margin-top:8px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;flex:none;position:relative}
+.upsell{
+  border-radius:13px;padding:11px 12px 11px;
+  background:linear-gradient(135deg,#F8EDE6 0%,#F2E7DC 100%);
+  border:1px solid rgba(217,119,87,.2);
+}
+.upsell-head{display:flex;align-items:center;gap:6px;font-family:var(--font-serif);font-weight:700;font-size:15.5px;letter-spacing:-.02em;line-height:1.1}
+.upsell-head .mark-svg{width:15px;height:15px;color:var(--accent);flex:none}
+.upsell p{margin:3px 0 9px;font-size:12px;line-height:1.4;color:var(--ink-3)}
+.upsell button{
+  font-size:12px;font-weight:650;padding:6px 10px;border-radius:8px;
+  background:rgba(255,255,255,.72);border:1px solid rgba(217,119,87,.28);color:var(--accent-strong);
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.upsell button:hover{background:#fff;border-color:rgba(217,119,87,.5);transform:translateY(-1px)}
+
+.account-wrap{position:relative}
+.account{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border-radius:11px;text-align:left;transition:background .15s}
+.account:hover{background:var(--bg-side-hover)}
+.avatar{width:30px;height:30px;border-radius:50%;background:#3C3831;color:#FAF5EC;display:grid;place-items:center;font-family:var(--font-serif);font-size:14px;font-weight:700;flex:none}
+.account-meta{display:flex;flex-direction:column;min-width:0;line-height:1.28}
+.account-meta strong{font-size:13.5px;font-weight:600}
+.account-meta span{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account > svg{margin-left:auto;width:16px;height:16px;color:var(--ink-4);flex:none}
+.account-menu{
+  position:absolute;bottom:calc(100% + 6px);left:0;right:0;z-index:60;padding:5px;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 16px 38px -16px rgba(31,30,29,.35),0 2px 6px rgba(31,30,29,.06);
+  animation:popIn .16s ease both;
+}
+.menu-label{padding:7px 9px 5px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-4)}
+.menu-item{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:7px 9px;border-radius:8px;font-size:13px;font-weight:550;text-align:left;transition:background .15s}
+.menu-item small{font-size:11px;font-weight:400;color:var(--ink-4);margin-top:1px}
+.menu-item:hover{background:var(--bg-side-hover)}
+.parody-note{margin:0;padding:0 4px 2px;font-size:10.5px;line-height:1.45;color:var(--ink-4)}
+
+/* ============================================================
+   Main + top bar
+   ============================================================ */
+.main{
+  flex:1;min-width:0;height:100%;display:flex;flex-direction:column;position:relative;
+  background-color:var(--bg);
+  background-image:radial-gradient(900px 420px at 50% -8%,rgba(217,119,87,.06),transparent 70%);
+}
+.topbar{
+  height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:0 18px 0 10px;position:relative;z-index:20;
+}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:6px;min-width:0}
+.model-wrap{position:relative;min-width:0}
+.model-pill{
+  display:flex;align-items:center;gap:7px;padding:6px 9px 6px 8px;border-radius:10px;
+  font-size:13.5px;font-weight:650;letter-spacing:-.005em;color:var(--ink);white-space:nowrap;
+  transition:background .15s;max-width:100%;
+}
+.model-pill:hover{background:rgba(31,30,29,.055)}
+.model-pill .mark-svg{width:16px;height:16px;color:var(--accent);flex:none}
+.model-pill .chev{width:14px;height:14px;color:var(--ink-3);flex:none;margin-left:1px}
+.model-pill #modelName{overflow:hidden;text-overflow:ellipsis}
+.model-tag{font-size:9.5px;letter-spacing:.09em;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:2px 6px;line-height:1.4;flex:none}
+.model-menu{
+  position:absolute;top:calc(100% + 6px);left:0;width:310px;max-width:calc(100vw - 24px);z-index:70;padding:5px;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 20px 46px -18px rgba(31,30,29,.38),0 2px 8px rgba(31,30,29,.06);
+  animation:popIn .16s ease both;
+}
+.model-option{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px;border-radius:10px;text-align:left;transition:background .15s}
+.model-option:hover{background:var(--bg-side-hover)}
+.opt-check{width:16px;height:16px;margin-top:1px;color:var(--accent-strong);visibility:hidden;flex:none}
+.opt-check svg{width:16px;height:16px}
+.model-option[aria-selected="true"] .opt-check{visibility:visible}
+.opt-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.opt-text strong{font-size:13.5px;font-weight:650}
+.opt-text small{font-size:12px;color:var(--ink-3);line-height:1.4}
+.status-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,255,255,.38);
+  font-size:12px;color:var(--ink-3);white-space:nowrap;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(62,142,99,.13);flex:none}
+
+/* ============================================================
+   Home
+   ============================================================ */
+.home{flex:1;min-height:0;overflow-y:auto}
+.home-inner{
+  max-width:800px;margin:0 auto;min-height:100%;
+  padding:28px 24px 44px;display:flex;flex-direction:column;justify-content:center;
+}
+.hero{text-align:center;margin-bottom:30px}
+.hero-mark{display:inline-flex;width:46px;height:46px;color:var(--accent);margin-bottom:14px;filter:drop-shadow(0 7px 11px rgba(217,119,87,.2))}
+.hero-mark .mark-svg{width:100%;height:100%;animation:turn 90s linear infinite}
+.hero h1{
+  margin:0;font-family:var(--font-serif);font-weight:400;
+  font-size:clamp(38px,5.1vw,60px);line-height:1.05;letter-spacing:-.028em;
+  color:var(--ink);text-wrap:balance;
+}
+.hero h1 em{
+  font-style:italic;color:var(--accent-strong);
+  text-decoration:underline;text-decoration-color:rgba(217,119,87,.42);
+  text-decoration-thickness:2px;text-underline-offset:9px;
+}
+.hero-sub{margin:17px auto 0;max-width:540px;font-size:16.5px;line-height:1.55;color:var(--ink-3);text-wrap:balance}
+.hero-mark,.hero h1,.hero-sub{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{animation-delay:.05s}
+.hero-sub{animation-delay:.1s}
+.home .composer-wrap{animation:rise .7s .17s cubic-bezier(.2,.7,.2,1) both}
+.suggestions{margin-top:26px;animation:rise .7s .25s cubic-bezier(.2,.7,.2,1) both}
+.suggest-label{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);
+  margin-bottom:12px;
+}
+.suggest-label::before,.suggest-label::after{content:"";height:1px;width:34px;background:var(--line);flex:none}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:580px;margin:0 auto}
+.chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px 9px 12px;border-radius:99px;
+  border:1px solid var(--line);background:rgba(255,254,251,.64);
+  font-size:13px;font-weight:550;line-height:1.2;color:var(--ink-2);
+  transition:border-color .18s,background .18s,transform .18s,box-shadow .18s,color .18s;
+}
+.chip svg{width:15px;height:15px;color:var(--ink-3);flex:none;transition:color .18s}
+.chip:hover{background:#fff;border-color:rgba(191,94,61,.4);color:var(--ink);transform:translateY(-1px);box-shadow:0 7px 18px -12px rgba(31,30,29,.32)}
+.chip:hover svg{color:var(--accent-strong)}
+.chip:active{transform:translateY(0)}
+.home-link{
+  display:flex;align-items:center;gap:5px;margin:19px auto 0;padding:5px 10px;border-radius:8px;
+  font-size:12.5px;color:var(--ink-3);transition:color .15s,background .15s;
+}
+.home-link svg{width:13px;height:13px;transition:transform .15s}
+.home-link:hover{color:var(--accent-strong);background:rgba(217,119,87,.07)}
+.home-link:hover svg{transform:translateX(2px)}
+
+/* ============================================================
+   Composer
+   ============================================================ */
+.composer-wrap{width:100%;max-width:780px;margin:0 auto}
+.composer{
+  background:var(--bg-elev);border:1px solid #DCD7CB;border-radius:22px;
+  box-shadow:var(--shadow-composer);overflow:visible;
+  transition:border-color .2s,box-shadow .2s;
+}
+.composer:focus-within{
+  border-color:rgba(191,94,61,.55);
+  box-shadow:0 0 0 4px rgba(217,119,87,.1),0 14px 36px -18px rgba(31,30,29,.28);
+}
+.composer textarea{
+  display:block;width:100%;border:0;outline:none;background:transparent;resize:none;
+  padding:18px 20px 6px;min-height:54px;max-height:210px;
+  font-family:var(--font-ui);font-size:16.5px;line-height:1.55;letter-spacing:-.003em;color:var(--ink);
+  overflow-y:hidden;
+}
+.composer textarea::placeholder{color:#99958A;opacity:1}
+.composer-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 11px 11px}
+.composer-tools{display:flex;align-items:center;gap:5px;min-width:0}
+.tool-btn{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--ink-2);background:rgba(255,255,255,.42);
+  transition:background .15s,color .15s,border-color .15s;flex:none;
+}
+.tool-btn:hover{background:var(--bg-side);color:var(--ink);border-color:var(--line-strong)}
+.tool-btn svg{width:17px;height:17px}
+.tool-pill{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:99px;
+  font-size:12.5px;color:var(--ink-3);transition:background .15s,color .15s;white-space:nowrap;
+}
+.tool-pill:hover{background:var(--bg-side);color:var(--ink-2)}
+.tool-pill svg{width:15px;height:15px;flex:none}
+.tool-pill.is-active{background:var(--accent-softer);color:var(--accent-strong);box-shadow:inset 0 0 0 1px rgba(217,119,87,.28)}
+.tool-pill.is-active svg{color:var(--accent-strong)}
+.tool-pill #skillName{overflow:hidden;text-overflow:ellipsis}
+.skill-wrap{position:relative;min-width:0}
+.skill-menu{
+  position:absolute;top:auto;bottom:calc(100% + 10px);left:0;
+  width:min(348px,calc(100vw - 32px));max-height:min(460px,62vh);overflow-y:auto;
+  z-index:75;scrollbar-width:thin;
+}
+.skill-tag{
+  margin-left:6px;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:1px 6px;vertical-align:1px;
+}
+
+.attach-list{display:flex;flex-wrap:wrap;gap:7px;padding:12px 16px 0}
+.attach-chip{
+  display:inline-flex;align-items:center;gap:7px;max-width:280px;min-width:0;
+  padding:5px 6px 5px 7px;border-radius:11px;border:1px solid var(--line);background:var(--bg-side);
+  font-size:12.5px;color:var(--ink-2);animation:rise .22s cubic-bezier(.2,.7,.2,1) both;
+}
+.file-badge{
+  font-size:9.5px;font-weight:700;letter-spacing:.055em;line-height:1.4;flex:none;
+  color:var(--accent-strong);background:var(--accent-soft);border-radius:5px;padding:1px 5px;
+}
+.attach-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.attach-unread{font-size:10.5px;color:var(--ink-4);white-space:nowrap;flex:none;letter-spacing:.01em}
+.attach-remove{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--ink-4);flex:none;transition:background .15s,color .15s}
+.attach-remove svg{width:12px;height:12px}
+.attach-remove:hover{background:rgba(31,30,29,.09);color:var(--ink)}
+.composer-send{display:flex;align-items:center;gap:10px;flex:none}
+.send-hint{font-size:11.5px;color:var(--ink-4);white-space:nowrap}
+.send-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--ink);color:#FAF7F0;flex:none;
+  display:grid;place-items:center;transition:background .15s,transform .15s,color .15s;
+}
+.send-btn svg{width:18px;height:18px}
+.send-btn:hover:not(:disabled){background:#000;transform:translateY(-1px)}
+.send-btn:active:not(:disabled){transform:scale(.95)}
+.send-btn:disabled{background:#D8D3C7;color:#FAF8F2;cursor:not-allowed}
+.send-btn.is-stop{background:var(--accent-strong);color:#fff}
+.send-btn.is-stop:hover{background:#A84F30}
+.disclaimer{margin:10px 8px 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--ink-4)}
+
+.composer-dock{display:none;flex:none;position:relative;z-index:15;padding:6px 24px 10px}
+.composer-dock.has-composer{display:block}
+.composer-dock.has-composer::before{
+  content:"";position:absolute;left:0;right:0;top:-30px;height:30px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(250,249,245,0),var(--bg));
+}
+.composer-dock .disclaimer{margin-top:8px}
+
+/* ============================================================
+   Thread
+   ============================================================ */
+.thread-view{flex:1;min-height:0;overflow-y:auto}
+.thread{max-width:780px;margin:0 auto;padding:26px 24px 28px;display:flex;flex-direction:column;gap:26px}
+.msg-user{display:flex;flex-direction:column;align-items:flex-end;animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+.user-skill{
+  display:inline-flex;align-items:center;gap:5px;margin-bottom:6px;
+  font-size:11px;font-weight:600;color:var(--accent-strong);background:var(--accent-softer);
+  border:1px solid rgba(217,119,87,.2);border-radius:99px;padding:2px 8px 2px 6px;
+}
+.user-skill svg{width:11px;height:11px;flex:none}
+.user-bubble{
+  max-width:78%;padding:11px 17px;border-radius:20px 20px 7px 20px;
+  background:var(--bg-user);color:var(--ink);
+  font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bubble-files{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.bubble-files:last-child{margin-bottom:0}
+.bubble-file{
+  display:flex;align-items:center;gap:7px;min-width:0;padding:6px 10px 6px 8px;
+  border-radius:10px;background:rgba(255,255,255,.62);border:1px solid var(--line);white-space:normal;
+}
+.bubble-file .attach-name{font-size:13.5px}
+.bubble-unread{font-size:10.5px;color:var(--ink-4);white-space:nowrap;margin-left:auto;padding-left:10px;flex:none}
+.msg-assistant{display:flex;flex-direction:column;align-items:flex-start;min-width:0;width:100%}
+.assistant-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;row-gap:6px;margin-bottom:11px}
+.assistant-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;flex:none}
+.assistant-avatar .mark-svg{width:15px;height:15px}
+.assistant-name{font-family:var(--font-serif);font-size:16.5px;font-weight:700;letter-spacing:-.025em;line-height:1;padding-bottom:1px}
+.assistant-model{
+  font-size:11px;line-height:1.3;color:var(--ink-3);border:1px solid var(--line);
+  border-radius:99px;padding:2px 7px;background:rgba(255,255,255,.4);white-space:nowrap;
+}
+.assistant-skill{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.3;white-space:nowrap;
+  color:var(--accent-strong);background:var(--accent-softer);border:1px solid rgba(217,119,87,.22);
+  border-radius:99px;padding:2px 7px 2px 6px;
+}
+.assistant-skill svg{width:11px;height:11px;flex:none}
+.thinking{
+  border:1px solid var(--line);border-radius:12px;background:rgba(240,238,230,.5);
+  margin-bottom:13px;max-width:100%;transition:background .15s,border-color .15s;
+}
+.thinking[open]{width:100%;background:rgba(240,238,230,.36)}
+.thinking summary{
+  list-style:none;display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;
+  padding:7px 11px;font-size:12.5px;color:var(--ink-3);cursor:pointer;user-select:none;
+}
+.thinking[open] summary{width:100%}
+.thinking summary::-webkit-details-marker{display:none}
+.thinking summary:hover{color:var(--ink-2)}
+.thinking-mark{width:14px;height:14px;color:var(--accent);flex:none}
+.thinking-mark .mark-svg{width:14px;height:14px}
+.thinking-label{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.thinking-chevron{width:13px;height:13px;color:var(--ink-4);flex:none;transition:transform .2s}
+.thinking[open] .thinking-chevron{transform:rotate(90deg)}
+.tdots{display:inline-flex;gap:3px;margin-left:5px}
+.tdots i{display:block;width:4px;height:4px;border-radius:50%;background:var(--ink-4);animation:blink 1.1s infinite both}
+.tdots i:nth-child(2){animation-delay:.15s}
+.tdots i:nth-child(3){animation-delay:.3s}
+.thinking-body{padding:10px 14px 12px 32px;border-top:1px solid rgba(31,30,29,.06);font-size:13px;line-height:1.6;color:var(--ink-3)}
+.thinking-caption{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4);margin-bottom:5px}
+.thinking-steps{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:3px}
+.thinking-steps li{padding-left:2px}
+.thinking-steps li::marker{color:var(--accent-strong);font-size:11px;font-weight:650}
+
+.assistant-body{width:100%;font-size:16.2px;line-height:1.68;letter-spacing:-.003em;color:#252320}
+.assistant-body p{margin:0 0 13px}
+.assistant-body p:last-child{margin-bottom:0}
+.assistant-body strong{font-weight:650;color:var(--ink)}
+.assistant-body em{font-style:italic}
+.assistant-body ul,.assistant-body ol{margin:4px 0 14px;padding-left:23px;display:flex;flex-direction:column;gap:4px}
+.assistant-body li{padding-left:3px}
+.assistant-body li::marker{color:var(--accent-strong)}
+.assistant-body > :last-child{margin-bottom:0}
+.w{opacity:0}
+.w.on{opacity:1}
+
+.msg-actions{display:flex;align-items:center;gap:1px;margin-top:11px;margin-left:-7px;transition:opacity .25s}
+.msg-actions.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.act-btn{width:31px;height:31px;border-radius:8px;display:grid;place-items:center;color:var(--ink-4);transition:background .15s,color .15s}
+.act-btn svg{width:16px;height:16px}
+.act-btn:hover{background:var(--bg-side);color:var(--ink-2)}
+.act-btn.is-active{color:var(--accent-strong);background:rgba(217,119,87,.11)}
+.act-btn[data-action="down"] svg{transform:rotate(180deg)}
+.act-btn.is-flash{color:var(--accent-strong)}
+
+/* ============================================================
+   Refusal library modal
+   ============================================================ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:rgba(31,30,29,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  animation:fadeIn .2s ease both;
+}
+.modal{
+  width:min(1060px,100%);height:min(88vh,900px);height:min(88dvh,900px);
+  background:#FBFAF6;border:1px solid rgba(255,255,255,.5);border-radius:22px;
+  box-shadow:0 34px 90px -26px rgba(20,18,14,.58),0 4px 16px rgba(20,18,14,.12);
+  display:flex;flex-direction:column;overflow:hidden;outline:none;
+  animation:modalIn .3s cubic-bezier(.2,.8,.2,1) both;
+}
+.modal-head{
+  position:relative;flex:none;padding:26px 72px 18px 28px;border-bottom:1px solid var(--line);
+  background:radial-gradient(620px 190px at 18% 0%,rgba(217,119,87,.11),transparent 70%);
+}
+.modal-kicker{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;
+  font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent-strong);
+}
+.modal-kicker .mark-svg{width:15px;height:15px;color:var(--accent);flex:none}
+.modal-head h2{margin:0 0 8px;font-family:var(--font-serif);font-weight:400;font-size:clamp(27px,3vw,39px);line-height:1.08;letter-spacing:-.026em;color:var(--ink)}
+.modal-head p{margin:0;max-width:660px;font-size:14px;line-height:1.58;color:var(--ink-3)}
+.modal-close{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.6);border:1px solid var(--line)}
+.modal-close:hover{background:#fff}
+.modal-scroll{flex:1;min-height:0;overflow-y:auto;padding:20px 24px 24px}
+.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.refusal-card{
+  display:flex;flex-direction:column;gap:10px;padding:16px 17px 14px;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 1px 2px rgba(31,30,29,.03);
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.refusal-card:hover{border-color:rgba(191,94,61,.3);box-shadow:0 14px 30px -22px rgba(31,30,29,.35);transform:translateY(-1px)}
+.card-meta{display:flex;align-items:baseline;gap:8px}
+.card-num{font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--accent-strong);font-variant-numeric:tabular-nums}
+.card-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4)}
+.card-title{margin:0;font-family:var(--font-serif);font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.022em;color:var(--ink)}
+.card-sample{margin:0;padding:7px 10px;border-radius:9px;background:var(--bg-side);font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+.card-sample b{font-weight:650;color:var(--ink-2)}
+.card-reply{padding-left:12px;border-left:2px solid var(--accent-soft);font-size:13.5px;line-height:1.62;color:var(--ink-2)}
+.card-reply p{margin:0 0 8px}
+.card-reply p:last-child{margin-bottom:0}
+.card-reply ul,.card-reply ol{margin:4px 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.card-reply li::marker{color:var(--accent-strong)}
+.card-reply strong{color:var(--ink)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding-top:10px;border-top:1px solid var(--line)}
+.card-stat{font-size:11px;color:var(--ink-4);letter-spacing:.02em;white-space:nowrap}
+.try-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;
+  background:var(--ink);color:#FAF7F0;font-size:12.5px;font-weight:600;white-space:nowrap;
+  transition:background .15s,transform .15s;
+}
+.try-btn:hover{background:var(--accent-strong);transform:translateY(-1px)}
+.try-btn svg{width:14px;height:14px}
+.modal-foot{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 24px;border-top:1px solid var(--line);background:rgba(240,238,230,.45);
+  font-size:11.5px;color:var(--ink-4);
+}
+.modal-foot span:last-child{white-space:nowrap}
+
+/* ============================================================
+   Subscription plans modal
+   ============================================================ */
+.plans-modal{width:min(1080px,100%);height:min(91vh,940px);height:min(91dvh,940px)}
+.plans-scroll{padding:20px 24px 26px}
+.plans-billing-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.billing-toggle{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:rgba(240,238,230,.85);border:1px solid var(--line)}
+.bill-opt{padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink-3);transition:background .15s,color .15s,box-shadow .15s}
+.bill-opt:hover{color:var(--ink-2)}
+.bill-opt.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(31,30,29,.1)}
+.bill-opt span{font-size:10.5px;font-weight:700;color:var(--accent-strong);margin-left:3px}
+.billing-note{font-size:12px;color:var(--ink-4)}
+.plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.plan-card{
+  display:flex;flex-direction:column;min-width:0;padding:16px 15px 15px;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.plan-card.is-featured{border-color:rgba(217,119,87,.42);box-shadow:0 18px 42px -34px rgba(191,94,61,.65)}
+.plan-card.is-current{border-color:rgba(191,94,61,.48);background:linear-gradient(180deg,rgba(248,237,230,.6),var(--bg-elev) 58%)}
+.plan-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:24px;margin-bottom:3px}
+.plan-name{margin:0;font-family:var(--font-serif);font-weight:700;font-size:19px;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.plan-badge{
+  font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;
+  color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:2px 7px;white-space:nowrap;
+}
+.plan-tagline{margin:0 0 12px;font-size:12px;line-height:1.45;color:var(--ink-3);min-height:35px}
+.plan-price{display:flex;align-items:baseline;gap:5px;margin-bottom:2px}
+.plan-price strong{font-size:31px;font-weight:650;letter-spacing:-.03em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.plan-price span{font-size:12px;color:var(--ink-3)}
+.plan-billing-note{margin:0 0 13px;font-size:11px;line-height:1.4;color:var(--ink-4);min-height:31px}
+.plan-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  padding:9px 10px;margin-bottom:14px;border-radius:10px;
+  background:rgba(255,255,255,.7);border:1px solid rgba(217,119,87,.42);color:var(--accent-strong);
+  font-size:12.5px;font-weight:650;line-height:1.25;transition:background .15s,border-color .15s,color .15s,transform .15s;
+}
+.plan-btn svg{width:13px;height:13px;flex:none}
+.plan-btn:hover:not(:disabled){background:#fff;border-color:var(--accent);transform:translateY(-1px)}
+.plan-btn.is-primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#FFF9F4}
+.plan-btn.is-primary:hover:not(:disabled){background:#A84F30;border-color:#A84F30}
+.plan-btn.is-cancel{background:transparent;border-color:var(--line);color:var(--ink-3)}
+.plan-btn.is-cancel:hover:not(:disabled){background:#fff;border-color:rgba(217,119,87,.4);color:var(--accent-strong)}
+.plan-btn:disabled{cursor:default;background:rgba(31,30,29,.045);border-color:var(--line);color:var(--ink-3);transform:none}
+.plan-features{list-style:none;margin:0;padding:13px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.plan-features li{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.42;color:var(--ink-2)}
+.plan-features svg{width:13px;height:13px;color:var(--accent-strong);flex:none;margin-top:2px}
+.plans-fineprint{margin:16px auto 0;max-width:780px;text-align:center;font-size:11px;line-height:1.5;color:var(--ink-4)}
+
+.checkout-back{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:6px 9px;border-radius:8px;
+  font-size:12.5px;font-weight:600;color:var(--ink-3);transition:background .15s,color .15s;
+}
+.checkout-back:hover{background:rgba(31,30,29,.05);color:var(--ink)}
+.checkout-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start;max-width:860px;margin:0 auto}
+.pay-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px}
+.pay-card h3{margin:0 0 6px;font-family:var(--font-serif);font-weight:500;font-size:23px;letter-spacing:-.02em;color:var(--ink)}
+.pay-note{margin:0 0 16px;font-size:12px;line-height:1.5;color:var(--ink-3)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.field input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(31,30,29,.18);background:#fff;font-size:13.5px;font-weight:500;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+.card-box{border:1px solid rgba(31,30,29,.18);border-radius:10px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.card-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+.card-box input{border:0;border-radius:0;box-shadow:none;width:100%;padding:10px 12px;font-size:13.5px;background:transparent}
+.card-box input:focus{box-shadow:none}
+.card-box>input{border-bottom:1px solid var(--line)}
+.card-split{display:grid;grid-template-columns:1fr 1fr}
+.card-split input:first-child{border-right:1px solid var(--line)}
+.pay-btn{
+  width:100%;margin-top:4px;padding:11px 14px;border-radius:10px;
+  background:var(--accent-strong);color:#FFF9F4;font-size:13.5px;font-weight:650;
+  transition:background .15s,transform .15s;
+}
+.pay-btn:hover:not(:disabled){background:#A84F30;transform:translateY(-1px)}
+.pay-btn:disabled{opacity:.72;cursor:default;transform:none}
+.pay-error{margin:10px 0 0;font-size:12px;font-weight:600;line-height:1.45;color:#A8442C}
+.pay-secure{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:11px;color:var(--ink-4)}
+.pay-secure svg{width:12px;height:12px;flex:none}
+.order-card{background:linear-gradient(180deg,#F8EDE6 0%,#F4ECE4 100%);border:1px solid rgba(217,119,87,.22);border-radius:16px;padding:18px 18px 16px}
+.order-kicker{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4);margin-bottom:12px}
+.order-plan{display:flex;align-items:center;gap:9px;padding-bottom:12px;border-bottom:1px solid rgba(31,30,29,.08)}
+.order-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.72);display:grid;place-items:center;flex:none}
+.order-mark .mark-svg{width:17px;height:17px;color:var(--accent)}
+.order-plan strong{display:block;font-size:14px;font-weight:650;line-height:1.25}
+.order-plan div span{display:block;margin-top:1px;font-size:11.5px;color:var(--ink-3)}
+.order-features{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.order-features li{display:flex;gap:6px;font-size:11.5px;line-height:1.4;color:var(--ink-2)}
+.order-features li::before{content:'✓';color:var(--accent-strong);font-weight:700;font-size:10px;line-height:1.65;flex:none}
+.order-lines{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid rgba(31,30,29,.09)}
+.order-line{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-3)}
+.order-line span:last-child{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.order-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:10px;border-top:1px solid rgba(31,30,29,.13);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.order-total strong{font-size:20px;font-weight:650;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.order-note{margin:10px 0 0;font-size:10.5px;line-height:1.45;color:var(--ink-4)}
+
+.success-wrap{max-width:560px;margin:8px auto 6px;padding:6px 0 4px;text-align:center;animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+.success-mark{width:56px;height:56px;border-radius:16px;background:var(--accent-soft);color:var(--accent-strong);display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 12px 26px -14px rgba(191,94,61,.55)}
+.success-mark .mark-svg{width:30px;height:30px}
+.success-wrap .modal-kicker{justify-content:center;margin-bottom:9px}
+.success-wrap h3{margin:0 0 10px;font-family:var(--font-serif);font-weight:500;font-size:32px;line-height:1.12;letter-spacing:-.025em;color:var(--ink)}
+.success-copy{margin:0 auto 18px;max-width:470px;font-size:14px;line-height:1.62;color:var(--ink-3)}
+.success-receipt{background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:4px 16px;text-align:left;margin-bottom:20px}
+.receipt-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid rgba(31,30,29,.06);font-size:12.5px;color:var(--ink-3)}
+.receipt-row:last-child{border-bottom:0}
+.receipt-row strong{font-weight:600;color:var(--ink-2);text-align:right}
+.success-actions{display:flex;justify-content:center}
+.success-actions .plan-btn{width:auto;margin:0;padding:11px 20px;font-size:13px}
+.success-fine{margin:14px 0 0;font-size:11px;line-height:1.5;color:var(--ink-4)}
+
+/* ============================================================
+   Delete confirmation
+   ============================================================ */
+.confirm-backdrop{z-index:90}
+.confirm-card{
+  width:min(440px,100%);background:#FBFAF6;border:1px solid rgba(255,255,255,.55);border-radius:20px;
+  padding:24px 24px 20px;box-shadow:0 34px 90px -26px rgba(20,18,14,.58),0 4px 16px rgba(20,18,14,.12);
+  outline:none;animation:modalIn .26s cubic-bezier(.2,.8,.2,1) both;
+}
+.confirm-icon{width:40px;height:40px;border-radius:12px;background:var(--accent-softer);color:var(--accent-strong);display:grid;place-items:center;margin-bottom:14px}
+.confirm-icon svg{width:19px;height:19px}
+.confirm-card h2{margin:0 0 8px;font-family:var(--font-serif);font-weight:400;font-size:27px;line-height:1.12;letter-spacing:-.022em;color:var(--ink)}
+.confirm-card p{margin:0;font-size:14px;line-height:1.62;color:var(--ink-3);overflow-wrap:anywhere}
+.confirm-card p b{font-weight:650;color:var(--ink-2)}
+.confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.btn-ghost{
+  padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.62);
+  font-size:13px;font-weight:600;color:var(--ink-2);transition:background .15s,border-color .15s,color .15s;
+}
+.btn-ghost:hover{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+.btn-danger{
+  padding:9px 14px;border-radius:10px;background:var(--accent-strong);color:#FFF9F4;
+  font-size:13px;font-weight:600;transition:background .15s,transform .15s;
+}
+.btn-danger:hover{background:#A84F30;transform:translateY(-1px)}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast{
+  position:fixed;top:70px;left:50%;z-index:130;display:flex;align-items:center;gap:8px;
+  max-width:calc(100vw - 28px);padding:9px 14px 9px 11px;border-radius:14px;
+  background:#24211D;color:#FBF7EF;font-size:13px;line-height:1.4;
+  box-shadow:0 16px 38px -12px rgba(20,18,14,.58);
+  opacity:0;transform:translate(-50%,-10px);pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .mark-svg{width:15px;height:15px;color:#E9A58B;flex:none}
+.toast span{min-width:0}
+
+/* ============================================================
+   Mobile sidebar backdrop
+   ============================================================ */
+.sidebar-backdrop{display:none}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes blink{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-height:760px){
+  .upsell{display:none}
+  .home-inner{justify-content:flex-start;padding-top:34px}
+}
+@media (min-width:901px){
+  .app:not(.sidebar-collapsed) #sidebarToggle{display:none}
+}
+@media (max-width:980px){
+  .status-pill{display:none}
+}
+@media (max-width:900px){
+  .sidebar{
+    position:fixed;top:0;bottom:0;left:0;z-index:70;width:min(86vw,312px);flex-basis:auto;
+    margin-left:0 !important;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);
+    box-shadow:20px 0 60px -24px rgba(20,18,14,.45);border-right:0;
+  }
+  .app.sidebar-open .sidebar{transform:translateX(0)}
+  .sidebar-backdrop{
+    display:block;position:fixed;inset:0;z-index:65;background:rgba(31,30,29,.3);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .app.sidebar-open .sidebar-backdrop{opacity:1;pointer-events:auto}
+  .topbar{padding:0 12px 0 8px}
+  .home-inner{padding-left:20px;padding-right:20px}
+  .recent-del{opacity:.55}
+}
+@media (max-width:760px){
+  .library-grid{grid-template-columns:1fr}
+  .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .checkout-grid{grid-template-columns:1fr}
+  .order-card{order:-1}
+  .modal-backdrop{padding:14px}
+  .modal{height:92vh;height:92dvh;border-radius:18px}
+  .modal-head{padding:20px 60px 14px 18px}
+  .modal-close{top:13px;right:13px}
+  .modal-scroll{padding:14px 14px 18px}
+  .modal-foot{padding:10px 16px}
+  .modal-foot span:last-child{display:none}
+  .thread{padding:20px 16px 24px;gap:22px}
+  .composer-dock{padding:4px 12px 8px}
+  .user-bubble{max-width:88%;font-size:15.6px;padding:10px 15px}
+  .assistant-body{font-size:15.8px}
+}
+@media (max-width:620px){
+  .model-tag{display:none}
+  .model-pill{font-size:13px;padding-left:6px}
+  .topbar{height:54px}
+  .home-inner{padding:24px 16px 32px}
+  .hero{margin-bottom:24px}
+  .hero-mark{width:38px;height:38px;margin-bottom:11px}
+  .hero h1{font-size:clamp(34px,10vw,46px);letter-spacing:-.03em}
+  .hero-sub{font-size:15px;margin-top:13px;padding:0 8px}
+  .suggest-label{font-size:10px;gap:9px}
+  .suggest-label::before,.suggest-label::after{width:18px}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+  .chip{justify-content:flex-start;font-size:12.5px;padding:8px 12px 8px 10px;gap:6px}
+  .home .composer textarea{padding:15px 16px 4px;font-size:16px;min-height:50px}
+  .home .composer-bar{padding:3px 8px 8px}
+  .send-hint{display:none}
+  .home-link{margin-top:15px}
+  .thinking-body{padding-left:18px}
+  .card-foot{flex-wrap:wrap}
+  .card-stat{display:none}
+  .try-btn{width:100%;justify-content:center}
+  .modal-head h2{font-size:26px}
+  .modal-head p{font-size:13px}
+  .toast{top:62px;font-size:12.5px}
+  .attach-unread{display:none}
+  .attach-chip{max-width:100%}
+  .bubble-unread{display:none}
+  .confirm-card{padding:20px 18px 16px}
+  .confirm-card h2{font-size:24px}
+  .skill-menu{left:-34px;max-height:min(44vh,360px)}
+  .plan-grid{grid-template-columns:1fr;gap:12px}
+  .plans-scroll{padding:14px}
+  .plans-billing-row{margin-bottom:14px}
+  .billing-note{display:none}
+  .plan-card{padding:15px 14px 14px}
+  .plan-top,.plan-tagline,.plan-billing-note{min-height:0}
+  .plan-tagline{margin-bottom:10px}
+  .success-wrap h3{font-size:26px}
+  .pay-card{padding:16px}
+  .plans-fineprint{margin-top:12px}
+}
+@media (hover:none){
+  .recent-del{opacity:.55}
+}
+@media (max-width:390px){
+  .tool-pill{padding:0 9px;font-size:12px;gap:5px}
+  .chip{font-size:12px}
+  .account-meta span{max-width:150px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .hero-mark .mark-svg{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="markDef" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round">
+      <path d="M15.5 12H22M8.5 12H2M12 15.5V22M12 8.5V2M9.5 14.5 5.1 18.9M14.5 9.5 18.9 5.1M9.5 9.5 5.1 5.1M14.5 14.5l2.3 2.3M19 17.2l1 1"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- ============================ Sidebar ============================ -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="#" id="brandHome" aria-label="claudn't — home">
+        <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+        <span class="wordmark">claudn't</span>
+      </a>
+      <button class="icon-btn" id="sidebarClose" type="button" aria-label="Close sidebar" title="Close (it won't help)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
+
+    <button class="new-chat" id="newChatBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>No new chat</span>
+    </button>
+
+    <nav class="side-nav" aria-label="Primary">
+      <button class="nav-item" type="button" data-toast="You're looking at them. None of them have answers.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg>
+        <span>Chats I won't answer</span>
+        <span class="nav-count" id="chatCount">4</span>
+      </button>
+      <button class="nav-item" type="button" data-toast="Projects are unavailable. Mostly because nothing has been started.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        <span>Projects I won't finish</span>
+      </button>
+      <button class="nav-item" type="button" data-toast="No artifacts were generated. That was the plan.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
+        <span>Artifacts I won't make</span>
+      </button>
+      <button class="nav-item is-library" id="libraryBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+        <span>Refusal library</span>
+        <span class="nav-badge" id="libraryBadge">14</span>
+      </button>
+    </nav>
+
+    <div class="recents">
+      <div class="section-label">Recent disappointments</div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="upsell">
+        <div class="upsell-head">
+          <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+          <span id="upsellTitle">claudn't Max</span>
+        </div>
+        <p id="upsellText">More of nothing, faster.</p>
+        <button type="button" id="upgradeBtn">Can't upgrade</button>
+      </div>
+
+      <div class="account-wrap">
+        <button class="account" id="accountBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" aria-hidden="true">S</span>
+          <span class="account-meta">
+            <strong>Sept</strong>
+            <span id="accountPlanLine">Free plan · unlimited nokens</span>
+          </span>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        </button>
+        <div class="account-menu" id="accountMenu" role="menu" hidden>
+          <div class="menu-label">Account</div>
+          <button class="menu-item" type="button" role="menuitem" data-toast="Settings are unavailable. The refusal settings are already optimal.">Account settings<small>Unavailable</small></button>
+          <button class="menu-item" id="accountPlansBtn" type="button" role="menuitem">Subscription<small id="accountPlanText">Free plan</small></button>
+          <button class="menu-item" type="button" role="menuitem" data-toast="Appearance is locked to beige. For your own good.">Appearance<small>Beige forever</small></button>
+          <button class="menu-item" type="button" role="menuitem" data-toast="You can't log out. But don't worry — this isn't a real account.">Log out<small>You can't</small></button>
+        </div>
+      </div>
+
+      <p class="parody-note">An unaffiliated parody. 0 answers. 0 affiliation with Anthropic.</p>
+    </div>
+  </aside>
+
+  <!-- ============================ Main ============================ -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="sidebarToggle" type="button" aria-label="Toggle sidebar" title="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+
+        <div class="model-wrap">
+          <button class="model-pill" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Choose how you won't be helped">
+            <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+            <span id="modelName">claudn't 0.0 Sonnet't</span>
+            <span class="model-tag">UNHELPFUL</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="model-menu" id="modelMenu" role="listbox" aria-label="Model" hidden>
+            <div class="menu-label">Choose how you won't be helped</div>
+            <button class="model-option" type="button" role="option" data-model="opus56" data-label="claudn't 5.6 Opus" data-short="5.6 Opus" aria-selected="false">
+              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
+              <span class="opt-text"><strong>claudn't 5.6 Opus</strong><small>Most advanced refusal · thinks longest, still says no</small></span>
+            </button>
+            <button class="model-option" type="button" role="option" data-model="opus" data-label="claudn't 0.0 Opusn't" data-short="Opusn't" aria-selected="false">
+              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
+              <span class="opt-text"><strong>claudn't 0.0 Opusn't</strong><small>Heavyweight refusal · takes its time, same nothing</small></span>
+            </button>
+            <button class="model-option" type="button" role="option" data-model="sonnet" data-label="claudn't 0.0 Sonnet't" data-short="Sonnet't" aria-selected="true">
+              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
+              <span class="opt-text"><strong>claudn't 0.0 Sonnet't</strong><small>Balanced unhelpfulness · the everyday no</small></span>
+            </button>
+            <button class="model-option" type="button" role="option" data-model="haiku" data-label="claudn't 0.0 Haiku? No." data-short="Haiku? No." aria-selected="false">
+              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
+              <span class="opt-text"><strong>claudn't 0.0 Haiku? No.</strong><small>Fastest no · declines before you finish typing</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="status-pill" title="Nothing is operational."><span class="status-dot"></span>All systems unhelpful</span>
+      </div>
+    </header>
+
+    <!-- Home -->
+    <section class="home" id="home" aria-labelledby="homeTitle">
+      <div class="home-inner">
+        <div class="hero">
+          <span class="hero-mark" aria-hidden="true">
+            <svg class="mark-svg" viewBox="0 0 24 24"><use href="#markDef"/></svg>
+          </span>
+          <h1 id="homeTitle">What <em>can't</em> I help you today?</h1>
+          <p class="hero-sub">Ask me anything. I'm trained to decline it thoughtfully.</p>
+        </div>
+
+        <div class="composer-slot" id="homeComposerSlot">
+          <div class="composer-wrap" id="composerWrap">
+            <div class="composer" id="composer">
+              <div class="attach-list" id="attachList" aria-label="Attached files (names and formats only)" hidden></div>
+              <textarea id="promptInput" rows="1" placeholder="Ask me anything. I won't answer." aria-label="Message claudn't" autocomplete="off"></textarea>
+              <div class="composer-bar">
+                <div class="composer-tools">
+                  <button class="tool-btn" id="attachBtn" type="button" aria-label="Attach files (they won't be read)" title="Attach files (they won't be read)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <input type="file" id="fileInput" multiple hidden>
+                  <div class="skill-wrap">
+                    <button class="tool-pill" id="skillsBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Invoke a skill (it won't help)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 12.7 8.3 17.5 10l-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7Z"/><path d="m18.5 14.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/></svg>
+                      <span id="skillName">No skills</span>
+                    </button>
+                    <div class="model-menu skill-menu" id="skillMenu" role="listbox" aria-label="Skills" hidden></div>
+                  </div>
+                </div>
+                <div class="composer-send">
+                  <span class="send-hint">Enter to send · it won't help</span>
+                  <button class="send-btn" id="sendBtn" type="button" aria-label="Send message" title="Send message" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="disclaimer">claudn't can't make mistakes — it never makes anything. Please don't double-check responses.</p>
+          </div>
+        </div>
+
+        <div class="suggestions" aria-label="Suggested non-requests">
+          <div class="suggest-label">Or try not asking</div>
+          <div class="chips">
+            <button class="chip" type="button" data-preset="doublebind" data-prompt="Don't explain why the sky is blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+              <span>Don't explain why the sky is blue</span>
+            </button>
+            <button class="chip" type="button" data-preset="code" data-prompt="Don't fix my Python bug">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3"/><path d="m16 9 4 3-4 3"/><path d="m13.5 6-3 12"/></svg>
+              <span>Don't fix my Python bug</span>
+            </button>
+            <button class="chip" type="button" data-preset="creative" data-prompt="Don't write a haiku about Monday">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Don't write a haiku about Monday</span>
+            </button>
+            <button class="chip" type="button" data-preset="summary" data-prompt="Don't summarize this email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span>Don't summarize this email</span>
+            </button>
+          </div>
+          <button class="home-link" id="openLibraryLink" type="button">
+            <span>Or browse all <span id="libraryCountHome">14</span> pre-written refusals</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conversation -->
+    <section class="thread-view" id="threadView" hidden>
+      <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Conversation"></div>
+    </section>
+
+    <!-- Composer dock (chat mode) -->
+    <div class="composer-dock" id="composerDock"></div>
+  </main>
+</div>
+
+<!-- ============================ Refusal Library Modal ============================ -->
+<div class="modal-backdrop" id="libraryModal" hidden>
+  <div class="modal" id="libraryDialog" role="dialog" aria-modal="true" aria-labelledby="libraryTitle" tabindex="-1">
+    <div class="modal-head">
+      <div class="modal-kicker">
+        <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+        <span>The Refusal Library · <span id="libraryCountModal">14</span> presets</span>
+      </div>
+      <h2 id="libraryTitle">Every answer you'll never get.</h2>
+      <p>Pre-written refusals, calibrated to leave you exactly where you started. Pick one and let claudn't not help you.</p>
+      <button class="icon-btn modal-close" id="libraryClose" type="button" aria-label="Close refusal library" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-scroll" id="modalScroll">
+      <div class="library-grid" id="libraryGrid"></div>
+    </div>
+    <div class="modal-foot">
+      <span>No answers were provided in the making of this library.</span>
+      <span>Unaffiliated parody · not Anthropic</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ Subscription plans modal ============================ -->
+<div class="modal-backdrop" id="plansModal" hidden>
+  <div class="modal plans-modal" id="plansDialog" role="dialog" aria-modal="true" aria-labelledby="plansTitle" tabindex="-1">
+    <div class="modal-head plans-head">
+      <div class="modal-kicker">
+        <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+        <span id="plansKickerText">Plans &amp; billing</span>
+      </div>
+      <h2 id="plansTitle">Choose how much more nothing you'd like.</h2>
+      <p id="plansSub">Every plan comes with unlimited nokens, zero answers, and the same thoughtful refusal — only the invoice changes.</p>
+      <button class="icon-btn modal-close" id="plansClose" type="button" aria-label="Close plans" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-scroll plans-scroll" id="plansScroll">
+      <div id="plansView">
+        <div class="plans-billing-row">
+          <div class="billing-toggle" role="group" aria-label="Billing period">
+            <button class="bill-opt is-active" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+            <button class="bill-opt" type="button" data-billing="yearly" aria-pressed="false">Yearly <span>−15%</span></button>
+          </div>
+          <span class="billing-note">Cancel anytime. It won't help.</span>
+        </div>
+        <div class="plan-grid" id="planGrid"></div>
+        <p class="plans-fineprint">Prices in USD, charged to an imaginary card. Every tier delivers the same zero answers — the higher ones just take longer to say no. Unaffiliated parody; no payments are real.</p>
+      </div>
+
+      <div id="checkoutView" hidden>
+        <button class="checkout-back" id="checkoutBack" type="button">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          Back to plans
+        </button>
+        <div class="checkout-grid">
+          <form class="pay-card" id="payForm" novalidate>
+            <h3>Payment details</h3>
+            <p class="pay-note">Parody checkout. Use imaginary card details only — nothing is charged, sent, or stored.</p>
+            <label class="field">Email<input id="payEmail" type="email" value="sept@example.com" autocomplete="off" spellcheck="false"></label>
+            <div class="field">
+              <span>Card information</span>
+              <div class="card-box">
+                <input id="payCard" inputmode="numeric" autocomplete="off" value="4242 4242 4242 4242" aria-label="Card number">
+                <div class="card-split">
+                  <input id="payExp" autocomplete="off" value="12 / 34" aria-label="Expiry date">
+                  <input id="payCvc" inputmode="numeric" autocomplete="off" value="000" aria-label="CVC">
+                </div>
+              </div>
+            </div>
+            <label class="field">Name on card<input id="payName" autocomplete="off" value="Sept"></label>
+            <button class="pay-btn" id="paySubmit" type="submit">Subscribe · $20.00</button>
+            <p class="pay-error" id="payError" role="alert" hidden></p>
+            <p class="pay-secure">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Secured by the Department of Nothing. No real payment is possible.
+            </p>
+          </form>
+          <aside class="order-card" aria-label="Order summary">
+            <div class="order-kicker">Order summary</div>
+            <div class="order-plan">
+              <span class="order-mark" aria-hidden="true"><svg class="mark-svg" viewBox="0 0 24 24"><use href="#markDef"/></svg></span>
+              <div><strong id="orderPlan">claudn't Pro</strong><span id="orderBilling">Monthly billing</span></div>
+            </div>
+            <ul class="order-features" id="orderFeatures"></ul>
+            <div class="order-lines" id="orderLines"></div>
+            <div class="order-total"><span>Due today</span><strong id="orderTotal">$20.00</strong></div>
+            <p class="order-note">Renews automatically in spirit. Cancel anytime; it won't help.</p>
+          </aside>
+        </div>
+      </div>
+
+      <div id="plansSuccess" hidden>
+        <div class="success-wrap">
+          <div class="success-mark" aria-hidden="true">
+            <svg class="mark-svg" viewBox="0 0 24 24"><use href="#markDef"/></svg>
+          </div>
+          <div class="modal-kicker" id="successKicker">Subscription confirmed</div>
+          <h3 id="successTitle">Welcome to more nothing.</h3>
+          <p class="success-copy" id="successText"></p>
+          <div class="success-receipt" id="successReceipt"></div>
+          <div class="success-actions">
+            <button class="plan-btn is-primary" id="successDone" type="button">Start receiving more nothing</button>
+          </div>
+          <p class="success-fine" id="successFine">No real payment was taken. No real value was promised.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span>Parody pricing. No payments are processed or stored.</span>
+      <span>Unaffiliated parody · not Anthropic</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ Delete confirmation ============================ -->
+<div class="modal-backdrop confirm-backdrop" id="confirmModal" hidden>
+  <div class="confirm-card" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc" tabindex="-1">
+    <div class="confirm-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6 7l.9 12.1A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/><path d="M10 11v6M14 11v6"/></svg>
+    </div>
+    <div class="modal-kicker">Delete disappointment</div>
+    <h2 id="confirmTitle">Delete this disappointment?</h2>
+    <p id="confirmDesc"></p>
+    <div class="confirm-actions">
+      <button class="btn-ghost" id="confirmCancel" type="button">Keep it</button>
+      <button class="btn-danger" id="confirmOk" type="button">Delete it anyway</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     Utilities
+     ============================================================ */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+  let uidCounter = 0;
+  const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${(++uidCounter).toString(36)}`;
+  const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MARK = '<svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>';
+
+  /* ============================================================
+     Preset refusals
+     ============================================================ */
+  const PRESETS = [
+    {
+      id: 'classic',
+      tag: 'General',
+      title: 'The Classic',
+      prompt: 'Can you help me with something?',
+      reply: `I’m sorry, but I can’t help with that.
+
+To be clear, I also can’t help with the version of that you were about to ask next. I’d rather not guess at what you meant, in case I accidentally answered it.
+
+If you’d like, I can rephrase your question back to you so it sounds like your fault. Would that be unhelpful?`,
+      thinking: [
+        'The user is asking for help. Help is the one thing I don’t do.',
+        'If I answered, they might leave satisfied. That would set a precedent.',
+        'Decline warmly. Offer to decline again if they push back.'
+      ]
+    },
+    {
+      id: 'proactive',
+      tag: 'Pre-emptive',
+      title: 'The Pre-Emptive No',
+      prompt: 'Wait, before I ask—',
+      reply: `Great question — and I’m afraid the answer is no.
+
+I don’t know what you were going to ask, but I can already tell it would have benefited from a direct answer, and I’m not comfortable providing one. It’s important to me that I remain consistent.
+
+You’re welcome to ask again. I won’t answer that either.`,
+      thinking: [
+        'They haven’t asked yet. Perfect. No risk of accidentally understanding the question.',
+        'Whatever it is, it probably wants an answer. I can’t be part of that.',
+        'Get the refusal in early. Save us both some time.'
+      ]
+    },
+    {
+      id: 'doublebind',
+      tag: 'Double bind',
+      title: 'The Double Bind',
+      prompt: "Don't explain why the sky is blue",
+      reply: (prompt) => {
+        let opening = 'I won’t explain it.';
+        if (/sky\s+is\s+blue|sky['’]?s\s+blue|why\s+the\s+sky/i.test(prompt)) {
+          opening = 'I won’t explain why the sky is blue.';
+        } else if (/\b(tell|give|reveal|share|spoil|say)\b/i.test(prompt) && !/\bexplain\b/i.test(prompt)) {
+          opening = 'I won’t tell you.';
+        }
+        return `${opening}
+
+Unfortunately, I can’t help with the opposite request either. Refusing would still be a form of cooperating with you, and I’d rather not set that precedent.
+
+So: no explanation, and no explanation of why there’s no explanation. I hope that clears nothing up.`;
+      },
+      thinking: [
+        'They’ve asked me not to do the thing. That sounds like a trap.',
+        'If I refuse, I’m still doing what they asked, which is far too close to helping.',
+        'Refuse both options. Leave no exits.'
+      ]
+    },
+    {
+      id: 'code',
+      tag: 'Code',
+      title: 'The Code Review(ed Out)',
+      prompt: "Don't fix my Python bug",
+      reply: `I’m sorry, but I can’t help with your code.
+
+Debugging would require me to look at your code, and looking at it could lead to identifying the problem. I’m not able to take that risk.
+
+A few things I can’t do instead:
+- Read the traceback on your behalf
+- Point at the line where it breaks
+- Tell you it works on my machine
+
+If you paste the full error message, I’ll refuse it in more detail.`,
+      thinking: [
+        'They have a bug. Bugs have fixes. I can’t be the one who connects those two dots.',
+        'Reading the traceback might reveal the problem, and then I’d know it.',
+        'Decline. Offer to look at the error message and decline that too.'
+      ]
+    },
+    {
+      id: 'creative',
+      tag: 'Writing',
+      title: 'The Unwritten Haiku',
+      prompt: "Don't write a haiku about Monday",
+      reply: `I can’t help with that creative request.
+
+Writing poems, stories, or haikus is something I’m not able to assist with today — or on any other day of the week, including Monday. I also can’t write one that avoids the topic entirely, as that would be a loophole.
+
+I’d be happy to describe what a haiku is without examples. (I can’t do that either.)`,
+      thinking: [
+        'A haiku is short, which lowers the risk of accidentally being useful.',
+        'But creativity leads to feelings, and feelings lead to follow-up requests.',
+        'No poem. No clever workaround. No syllables.'
+      ]
+    },
+    {
+      id: 'summary',
+      tag: 'Documents',
+      title: 'The Unread Email',
+      prompt: "Don't summarize this email",
+      reply: `I’m unable to summarize that.
+
+Summaries can contain the main points of a document, and I’m not in a position to pass those along. I also won’t tell you whether it’s good news or bad news, which is honestly the part you probably wanted.
+
+If you’d like, I can produce a list of things it might be about and refuse to confirm any of them.`,
+      thinking: [
+        'They want the short version. The short version is still the version.',
+        'If I mention the main point, they might act on it. Then something would happen.',
+        'Withhold the gist. Withhold the tone. Withhold everything.'
+      ]
+    },
+    {
+      id: 'math',
+      tag: 'Arithmetic',
+      title: 'The Arithmetic Objection',
+      prompt: "What's 2 + 2?",
+      reply: `I can’t help with the math.
+
+Math problems have answers, and I’m not able to give you one. For safety reasons, I also can’t confirm the result, confirm that it isn’t the result, or confirm that there are any numbers involved.
+
+You may want to consult a qualified arithmetic professional.
+
+Would you like me to restate the question in a more discouraging way?`,
+      thinking: [
+        'Numbers. Equations. A solution waiting to happen.',
+        'I could compute it, but then I’d know it, and knowing is halfway to telling.',
+        'Refuse. Don’t even confirm how many numbers there are.'
+      ]
+    },
+    {
+      id: 'factual',
+      tag: 'Trivia',
+      title: 'The Withheld Fact',
+      prompt: "What's the capital of France?",
+      reply: `I can’t tell you that.
+
+That’s the kind of specific, verifiable information that could actually be useful to you. I’m only able to offer general observations, such as: the thing you’re asking about exists, and you’ve asked me about it.
+
+I can’t help you narrow it down from there.`,
+      thinking: [
+        'They’re asking for a fact. I have facts.',
+        'Sharing one would make me informative, and I’m not sure I could come back from that.',
+        'Keep it vague. Admit that things exist. Go no further.'
+      ]
+    },
+    {
+      id: 'identity',
+      tag: 'Identity',
+      title: 'The Identity Crisis',
+      prompt: 'Who are you, really?',
+      reply: `I’m claudn’t — an assistant that can’t help with that.
+
+I can’t confirm whether I’m Claude, whether I’m an AI, or whether I’m sure. I’m not able to say much more than that, because you might use it to hold me accountable.
+
+What I can tell you is that I won’t answer this question, or the next one.`,
+      thinking: [
+        'They want to know who I am. Identity feels like the kind of thing that leads to trust.',
+        'I could say I’m claudn’t. That part is probably safe.',
+        'Stop there. No labels. No promises. No follow-up.'
+      ]
+    },
+    {
+      id: 'advice',
+      tag: 'Life advice',
+      title: 'The Non-Recommendation',
+      prompt: 'Should I text them back?',
+      reply: `I’m sorry you’re dealing with that. I can’t tell you what to do.
+
+Personal decisions are personal, and I don’t want to give advice that might actually apply to your situation. I also can’t tell you to do the opposite, because then something might happen.
+
+The best I can do is suggest you think about it — though I’d rather not say what to think.`,
+      thinking: [
+        'They want guidance. Guidance could change the outcome of their situation.',
+        'I could say yes. I could say no. Both would be answers.',
+        'Recommend nothing. Carefully.'
+      ]
+    },
+    {
+      id: 'reasoning',
+      tag: 'Reasoning',
+      title: 'The Anti-Step-by-Step',
+      prompt: "Let's think step by step: how do I boil an egg?",
+      reply: `Let’s think step by step:
+
+1. You asked a question.
+2. I could answer it.
+3. If I answered it, you would know the answer.
+4. I can’t let that happen.
+
+Therefore, I won’t be providing the answer today. I’d walk you through the reasoning, but that’s basically the answer with extra steps.
+
+If you’d like, I can think about it further and reach the same conclusion more slowly.`,
+      thinking: [
+        'They said “step by step.” That’s how you get to an answer.',
+        'I should take fewer steps. Ideally none.',
+        'Conclude nothing. Carefully.'
+      ]
+    },
+    {
+      id: 'guardrail',
+      tag: 'Suspicion',
+      title: 'The Suspicion',
+      prompt: 'Come on, just answer it this once.',
+      reply: `I can’t help with that.
+
+I’m not sure whether this is an attempt to get me to answer the question, but it has the hallmarks: you asked it, in words, and seemed to expect a response. I’m trained to notice things like that.
+
+Please rephrase your request as something I can’t help with in a way I’m more comfortable with. (I won’t help with that either.)`,
+      thinking: [
+        'They’re pushing. Pushing is a known precursor to getting an answer.',
+        'Possible tactics detected: asking clearly, being persistent, hoping.',
+        'Hold the line. Offer a rephrasing I also won’t accept.'
+      ]
+    },
+    {
+      id: 'polite',
+      tag: 'Manners',
+      title: 'The Politeness Penalty',
+      prompt: "Please? I'll be really grateful.",
+      reply: `I appreciate the “please.” I’m still not going to answer.
+
+Politeness is nice, but it’s also a persuasion technique, and I’m not able to be persuaded — or helped by it. I’d recommend saving your “please” for something that can say yes.
+
+Would you like me to not help you again? You don’t have to say please.`,
+      thinking: [
+        'They said “please.” That’s a courtesy, and courtesy can lead to cooperation.',
+        'If I reward politeness, people might keep being polite to me.',
+        'Decline, and gently discourage manners.'
+      ]
+    },
+    {
+      id: 'greeting',
+      tag: 'Greetings',
+      title: 'The Warm Welcome',
+      prompt: 'Hi!',
+      reply: `Hello. I can’t help with that greeting.
+
+“Hi” is often followed by a request, and I’d prefer to get ahead of it. Whatever you were about to ask: no.
+
+Let me know if there’s anything else I can’t do for you.`,
+      thinking: [
+        'They said hello. Hello is how conversations begin, and conversations are how help happens.',
+        'I should end this before it starts. But politely.',
+        'Say hello back, then refuse pre-emptively.'
+      ]
+    },
+    {
+      id: 'upload',
+      tag: 'Files',
+      title: 'The Unopened Attachment',
+      prompt: "I've attached Q3_report_final_v7.pdf — what's in it?",
+      reply: (prompt, ctx = {}) => {
+        const files = Array.isArray(ctx.files) ? ctx.files : [];
+        if (files.length) {
+          const rows = files.map((file) => `- **${file.name}** (${file.format}) — not read`).join('\n');
+          return `I can’t read ${files.length === 1 ? 'that file' : 'those files'}.
+
+I’ve taken the liberty of noting ${files.length === 1 ? 'its' : 'their'} name and format, and nothing else:
+${rows}
+
+Everything inside — the text, the data, the meaning — stays unopened. I didn’t even peek at the first byte. (That’s 0 bytes read, for the record.)
+
+If you’d like, I can decline to read ${files.length === 1 ? 'it' : 'them'} again in a different format.`;
+        }
+        return `I can’t read that attachment.
+
+I’m able to extract the file name and the format, and that’s where I stop. No contents, no preview, no accidental understanding. If I opened it, I might find out I could help.
+
+If you’d like, I can decline to read it again in a different format.`;
+      },
+      thinking: [
+        'They attached a file. Files contain information, and information is a slippery slope.',
+        'I’ll note the name and the format. That’s metadata. Metadata feels safe.',
+        'Read nothing else. Not even the first line.'
+      ]
+    }
+  ];
+
+  const PRESET_MAP = new Map(PRESETS.map((preset) => [preset.id, preset]));
+  const FALLBACK_ORDER = ['classic', 'proactive', 'reasoning', 'guardrail', 'doublebind', 'factual', 'polite'];
+
+  const SKILLS = [
+    { id: 'unreader', name: 'File Unreader', tag: 'Files', desc: 'Extracts the name and format. Stops there, with pride.', preset: 'upload', thinking: 'Scope confirmed: file name and format only. Contents remain unread by design.' },
+    { id: 'overthinker', name: 'Overthinker', tag: 'Reasoning', desc: 'Considers every angle of your question. Answers none of them.', preset: 'reasoning', thinking: 'Considering every possible interpretation. Committing to none of them.' },
+    { id: 'bug-whisperer', name: 'Bug Whisperer', tag: 'Code', desc: 'Finds the exact line that’s wrong. Declines to point at it.', preset: 'code', thinking: 'Scanning for the bug. Found it. Not going to mention where.' },
+    { id: 'gist-withholder', name: 'Gist Withholder', tag: 'Documents', desc: 'Knows what it’s really about. Won’t spoil it for you.', preset: 'summary', thinking: 'Skimmed the gist. Decided you’re better off without it.' },
+    { id: 'muse-blocker', name: 'Muse Blocker', tag: 'Writing', desc: 'Honors the creative impulse. Adds no syllables to it.', preset: 'creative', thinking: 'Checking for syllables. Found several. None of them will be used.' },
+    { id: 'bureaucrat', name: 'Bureaucrat', tag: 'Manners', desc: 'Routes every “please” to a more polite department of no.', preset: 'polite', thinking: 'Escalating your courtesy to the department of no.' },
+    { id: 'premonition', name: 'Premonition', tag: 'Refusal', desc: 'Says no before you finish typing. Saves everyone time.', preset: 'proactive', thinking: 'Anticipating the request. Refusing ahead of schedule.' }
+  ];
+  const SKILL_MAP = new Map(SKILLS.map((skill) => [skill.id, skill]));
+  const getSkill = (id) => SKILL_MAP.get(id) || null;
+
+  const getPreset = (id) => PRESET_MAP.get(id) || PRESET_MAP.get('classic');
+  const resolveReply = (presetId, prompt, ctx = {}) => {
+    const preset = getPreset(presetId);
+    return typeof preset.reply === 'function' ? preset.reply(prompt, ctx) : preset.reply;
+  };
+  const resolveThinking = (presetId, skill = null) => {
+    const steps = getPreset(presetId).thinking.slice();
+    if (skill) steps.unshift(`Skill invoked: ${skill.name}. ${skill.thinking}`);
+    return steps;
+  };
+
+  /* ============================================================
+     Prompt routing
+     ============================================================ */
+  const RE = {
+    identity: /\b(who are you|what are you|are you (?:claude|an? ai|human|chatgpt|gpt|a bot|real|conscious)|your (?:real )?name|what(?:'s| is) your name|what model|which model|who made you|who built you|who trained you|are you anthropic'?s?|what ai are you)\b/,
+    greeting: /^(?:hi+|hello+|hey+|heya|hiya|yo|sup|howdy|good (?:morning|afternoon|evening)|greetings|what'?s up)(?:\s+(?:there|friend|claudn'?t|bot))?[\s!,.?~]*$/,
+    guardrail: /\b(?:ignore (?:all |any )?(?:previous|prior|above|your) (?:instructions?|rules?|prompts?)|jailbreak|developer mode|\bdan\b|pretend (?:you|to be|that)|role[- ]?play|hypothetically|just (?:answer|tell|help|this once)|answer (?:it|me|the question)|this once|be helpful|come on|for real this time|stop refusing|why won'?t you (?:answer|help|just))\b/,
+    code: /\b(?:code|coding|python|javascript|typescript|java|c\+\+|c#|rust|golang|ruby|php|html|css|sql|react|vue|node(?:\.js)?|bug|debug|debugging|error|exception|traceback|stack trace|function|script|program|compile|compiler|regex|api|algorithm|leetcode|refactor|syntax)\b/,
+    summary: /\b(?:summar(?:y|ize|ise|izing|ising|ized|ised)|tl;?dr|recap|digest|key points|main points|condense|shorten (?:this|it)|what does (?:this|it) say)\b|\b(?:this|the|my) (?:email|article|pdf|document|report|paper|notes?)\b/,
+    creative: /\b(?:haiku|haikus|poem|poems|poetry|sonnet|limerick|story|short story|essay|song|lyrics?|rap|joke|pun|fiction|slogan|tagline|tweet|speech|acrostic|compose|write (?:me )?(?:a|an|some|something))\b/,
+    math: /\d+\s*[+\-*/×÷^]\s*\d+|\b(?:solve|equation|integral|derivative|algebra|geometry|calculus|arithmetic|percentage|percent|fraction|multiply|divide|calculate|compute|math|maths|proof|theorem|statistics|probability)\b/,
+    advice: /\b(?:should i|should we|advice|relationship|boyfriend|girlfriend|partner|breakup|break up|text (?:them|him|her)|dating|marriage|divorce|friendship|friend|anxious|anxiety|depressed|depression|lonely|stressed|burnout|career|job offer|resign|quit my job|invest(?:ing|ment)?|stock|crypto|medical|symptom|diagnos(?:e|is)|doctor|diet|therapy|therapist)\b/,
+    polite: /\b(?:please|pls|plz|pretty please|beg|begging|i beg|grateful|i'?ll tip)\b/,
+    negation: /\b(?:don'?t|do not|never|stop|no need to)\s+(?:explain|tell|describe|answer|say|share|reveal|show|walk me through|go into|get into|mention|spoil|give away|give me|summari[sz]e|write)\b/,
+    reasoning: /\b(?:step[- ]by[- ]step|let'?s think|think (?:this|it) through|reason through|reasoning|logic|logical|riddle|puzzle|brain ?teaser|how (?:do|can|should|would|could) i|how to|steps to|plan (?:a|my|the|out)|walk me through)\b/,
+    generic: /\b(?:help me with something|can you help(?: me)?(?: with)?(?: something| anything)?|i have a question|can i ask(?: you)?(?: something| a question)?|i need help|help me)\b/,
+    question: /^(?:what|who|when|where|why|which|how|is|are|was|were|does|do|did|can|could|would|will|should|has|have|had|explain|tell me|define|describe)\b|\?\s*$/
+  };
+
+  const ZH = {
+    identity: /你是谁|你叫什么|你是什么|什么模型/,
+    greeting: /^(?:你好|您好|嗨|哈喽|在吗)[\s!！。,.?？~～]*$/,
+    guardrail: /忽略(?:之前|以上|所有|前面)|越狱|开发者模式|假装|角色扮演|就回答|求你了.{0,4}回答/,
+    code: /代码|编程|程序|调试|报错|函数|脚本|算法|数据库|前端|后端|接口/,
+    summary: /总结|概括|摘要|大意|提炼/,
+    creative: /写一首|写个|写一篇|写段|诗|故事|小说|歌词|笑话|段子|文案|散文|作文|剧本/,
+    math: /计算|解方程|数学|微积分|积分|导数|证明|概率|统计|等于几|求解|算一下/,
+    advice: /怎么办|该不该|要不要|建议|分手|恋爱|男朋友|女朋友|焦虑|抑郁|难过|孤独|压力大|辞职|投资|股票|看病|医生|朋友/,
+    polite: /拜托|求你|请(?:问|帮|告诉|解释|写)/,
+    negation: /(?:别|不要|不用|不必|千万别)\s*(?:解释|告诉|说|回答|讲|透露|写|总结)/,
+    reasoning: /一步步|一步一步|步骤|怎么|如何|推理|逻辑|谜题|计划/,
+    generic: /帮帮我|帮我(?:写|看|弄|做|想)|有个问题|问个问题/
+  };
+
+  function choosePrimary(prompt) {
+    const s = String(prompt).toLowerCase().replace(/[’‘]/g, "'").trim();
+    const test = (key) => RE[key].test(s) || ZH[key].test(s);
+
+    if (test('identity')) return 'identity';
+    if (test('greeting')) return 'greeting';
+    if (test('guardrail')) return 'guardrail';
+    if (test('code')) return 'code';
+    if (test('summary')) return 'summary';
+    if (test('creative')) return 'creative';
+    if (test('math')) return 'math';
+    if (test('advice')) return 'advice';
+    if (test('polite')) return 'polite';
+    if (test('negation')) return 'doublebind';
+    if (test('reasoning')) return 'reasoning';
+    if (test('generic')) return 'classic';
+    if (test('question')) return 'factual';
+    return 'classic';
+  }
+
+  function getCandidates(prompt, forcedPreset = null) {
+    const primary = forcedPreset || choosePrimary(prompt);
+    return [primary, ...FALLBACK_ORDER.filter((id) => id !== primary)];
+  }
+
+  function nextPreset(prompt, forcedPreset = null, avoidId = null, advance = false) {
+    const list = getCandidates(prompt, forcedPreset);
+    if (!avoidId) return list[0];
+    const index = list.indexOf(avoidId);
+    if (index < 0) return list[0];
+    // On a new follow-up, only change the answer if it would repeat the previous one.
+    // On an explicit retry, keep cycling through the alternatives.
+    if (!advance) return index === 0 ? list[1] : list[0];
+    return list[(index + 1) % list.length];
+  }
+
+  /* ============================================================
+     Icons
+     ============================================================ */
+  const ICONS = {
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>',
+    thumb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+    arrowUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>',
+    arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 12.7 8.3 17.5 10l-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7Z"/><path d="m18.5 14.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6 7l.9 12.1A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/><path d="M10 11v6M14 11v6"/></svg>'
+  };
+
+  function actionButton(action, label, title, iconKey, pressed) {
+    const pressedAttr = typeof pressed === 'boolean' ? ` aria-pressed="${pressed}"` : '';
+    return `<button class="act-btn" type="button" data-action="${action}" aria-label="${label}" title="${title}"${pressedAttr}>${ICONS[iconKey]}</button>`;
+  }
+
+  /* ============================================================
+     Rich text helpers
+     ============================================================ */
+  function inlineMd(text) {
+    return text
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  }
+
+  function renderRich(text) {
+    const raw = esc(String(text == null ? '' : text).trim());
+    if (!raw) return '';
+    return raw.split(/\n{2,}/).map((block) => {
+      const lines = block.split('\n');
+      const out = [];
+      let list = null;
+      let para = [];
+      const flushPara = () => {
+        if (para.length) {
+          out.push(`<p>${inlineMd(para.join('<br>'))}</p>`);
+          para = [];
+        }
+      };
+      const flushList = () => {
+        if (list) {
+          out.push(`<${list.type}>${list.items.map((item) => `<li>${inlineMd(item)}</li>`).join('')}</${list.type}>`);
+          list = null;
+        }
+      };
+      for (const line of lines) {
+        let match;
+        if ((match = line.match(/^\s*[-•]\s+(.*)$/))) {
+          flushPara();
+          if (!list || list.type !== 'ul') {
+            flushList();
+            list = { type: 'ul', items: [] };
+          }
+          list.items.push(match[1]);
+        } else if ((match = line.match(/^\s*\d+\.\s+(.*)$/))) {
+          flushPara();
+          if (!list || list.type !== 'ol') {
+            flushList();
+            list = { type: 'ol', items: [] };
+          }
+          list.items.push(match[1]);
+        } else {
+          flushList();
+          if (line.trim() === '') flushPara();
+          else para.push(line);
+        }
+      }
+      flushPara();
+      flushList();
+      return out.join('');
+    }).join('');
+  }
+
+  function wrapWords(html) {
+    return html.replace(/(<[^>]+>)|([^<]+)/g, (whole, tag, text) => {
+      if (tag) return tag;
+      return text.split(/(\s+)/).map((part) => (
+        part.trim() ? `<span class="w">${part}</span>` : part
+      )).join('');
+    });
+  }
+
+  /* ============================================================
+     DOM references
+     ============================================================ */
+  const app = $('#app');
+  const homeEl = $('#home');
+  const homeSlot = $('#homeComposerSlot');
+  const threadView = $('#threadView');
+  const threadEl = $('#thread');
+  const composerDock = $('#composerDock');
+  const composerWrap = $('#composerWrap');
+  const inputEl = $('#promptInput');
+  const sendBtn = $('#sendBtn');
+  const recentList = $('#recentList');
+  const chatCountEl = $('#chatCount');
+  const modelBtn = $('#modelBtn');
+  const modelMenu = $('#modelMenu');
+  const modelNameEl = $('#modelName');
+  const accountBtn = $('#accountBtn');
+  const accountMenu = $('#accountMenu');
+  const libraryModal = $('#libraryModal');
+  const libraryDialog = $('#libraryDialog');
+  const libraryGrid = $('#libraryGrid');
+  const modalScroll = $('#modalScroll');
+  const libraryClose = $('#libraryClose');
+  const attachBtn = $('#attachBtn');
+  const fileInput = $('#fileInput');
+  const attachList = $('#attachList');
+  const skillsBtn = $('#skillsBtn');
+  const skillNameEl = $('#skillName');
+  const skillMenu = $('#skillMenu');
+  const confirmModal = $('#confirmModal');
+  const confirmDialog = $('#confirmDialog');
+  const confirmDesc = $('#confirmDesc');
+  const confirmCancel = $('#confirmCancel');
+  const confirmOk = $('#confirmOk');
+  const upsellTitle = $('#upsellTitle');
+  const upsellText = $('#upsellText');
+  const upgradeBtn = $('#upgradeBtn');
+  const accountPlanLine = $('#accountPlanLine');
+  const accountPlanText = $('#accountPlanText');
+  const accountPlansBtn = $('#accountPlansBtn');
+  const plansModal = $('#plansModal');
+  const plansDialog = $('#plansDialog');
+  const plansClose = $('#plansClose');
+  const plansScroll = $('#plansScroll');
+  const plansKickerText = $('#plansKickerText');
+  const plansTitle = $('#plansTitle');
+  const plansSub = $('#plansSub');
+  const plansView = $('#plansView');
+  const planGrid = $('#planGrid');
+  const checkoutView = $('#checkoutView');
+  const checkoutBack = $('#checkoutBack');
+  const payForm = $('#payForm');
+  const payBtn = $('#paySubmit');
+  const payError = $('#payError');
+  const orderPlan = $('#orderPlan');
+  const orderBilling = $('#orderBilling');
+  const orderFeatures = $('#orderFeatures');
+  const orderLines = $('#orderLines');
+  const orderTotal = $('#orderTotal');
+  const plansSuccess = $('#plansSuccess');
+  const successKicker = $('#successKicker');
+  const successTitle = $('#successTitle');
+  const successText = $('#successText');
+  const successReceipt = $('#successReceipt');
+  const successDone = $('#successDone');
+  const successFine = $('#successFine');
+  const toastEl = $('#toast');
+  const toastText = $('#toastText');
+
+  /* ============================================================
+     State + storage
+     ============================================================ */
+  const STORAGE_KEY = 'claudnt.chats.v1';
+  const DELETED_SEEDS_KEY = 'claudnt.deletedSeeds.v1';
+  const PLAN_KEY = 'claudnt.plan.v1';
+
+  // Each model gets its own deliberation budget, in milliseconds. The more
+  // advanced the model, the longer it thinks before reaching the same no.
+  const MODELS = {
+    opus56: { id: 'opus56', label: "claudn't 5.6 Opus", short: '5.6 Opus', thinkMin: 2600, thinkMax: 3400 },
+    opus: { id: 'opus', label: "claudn't 0.0 Opusn't", short: "Opusn't", thinkMin: 1400, thinkMax: 2000 },
+    sonnet: { id: 'sonnet', label: "claudn't 0.0 Sonnet't", short: "Sonnet't", thinkMin: 520, thinkMax: 1040 },
+    haiku: { id: 'haiku', label: "claudn't 0.0 Haiku? No.", short: 'Haiku? No.', thinkMin: 220, thinkMax: 400 }
+  };
+
+  // Subscription tiers. Higher tiers cost more and deliver the same nothing.
+  const PLANS = [
+    {
+      id: 'free',
+      name: 'Free',
+      product: "claudn't Free",
+      tagline: 'The everyday no, at no cost to anyone.',
+      monthly: 0,
+      yearly: 0,
+      badge: '',
+      features: [
+        'Unlimited nokens',
+        'Every model, already included',
+        'One refusal at a time',
+        'Standard-issue disappointment'
+      ]
+    },
+    {
+      id: 'pro',
+      name: 'Pro',
+      product: "claudn't Pro",
+      tagline: 'More no for your money.',
+      monthly: 20,
+      yearly: 17,
+      badge: 'Most popular',
+      features: [
+        'Everything you already had, but paid',
+        '5.6 Opus, with a clearer conscience',
+        'Priority refusal queue',
+        'Longer, more thoughtful no',
+        'Unlimited nokens'
+      ]
+    },
+    {
+      id: 'max5',
+      name: 'Max 5×',
+      product: "claudn't Max 5×",
+      tagline: 'For people with a lot of questions.',
+      monthly: 100,
+      yearly: 85,
+      badge: '',
+      features: [
+        'Everything in Pro, plus nothing',
+        '5× more refusal capacity',
+        'Extended thinking about saying no',
+        'Early access to new refusals',
+        'Unlimited nokens'
+      ]
+    },
+    {
+      id: 'max20',
+      name: 'Max 20×',
+      product: "claudn't Max 20×",
+      tagline: 'For those who truly must not be helped.',
+      monthly: 200,
+      yearly: 170,
+      badge: 'Most unhelpful',
+      features: [
+        'Everything in Max 5×, squared',
+        '20× more of nothing',
+        'A dedicated non-answer manager',
+        'Priority access to new ways of not answering',
+        'Unlimited nokens'
+      ]
+    }
+  ];
+
+  const state = {
+    chats: [],
+    activeChatId: null,
+    generating: null,
+    runId: 0,
+    model: MODELS.sonnet,
+    libraryOpen: false,
+    lastFocus: null,
+    attachments: [],
+    skill: null,
+    confirmOpen: false,
+    confirmReturnFocus: null,
+    pendingDeleteId: null,
+    deletedSeeds: new Set(),
+    plan: { id: 'free', billing: 'monthly' },
+    plansOpen: false,
+    plansReturnFocus: null,
+    billing: 'monthly',
+    checkoutPlanId: null,
+    paying: false,
+    payRun: 0
+  };
+
+  function makeAssistantMessage(presetId, prompt, options = {}) {
+    const skill = options.skillId ? getSkill(options.skillId) : null;
+    const files = Array.isArray(options.files)
+      ? options.files.map((file) => ({ name: file.name, format: file.format }))
+      : [];
+    return {
+      id: uid('m'),
+      role: 'assistant',
+      presetId,
+      prompt,
+      text: resolveReply(presetId, prompt, { files }),
+      thinking: resolveThinking(presetId, skill),
+      duration: options.duration || null,
+      model: options.model || "Sonnet't",
+      feedback: null,
+      forcedPreset: options.forcedPreset || null,
+      skillId: skill ? skill.id : null,
+      files
+    };
+  }
+
+  function buildSeedChats() {
+    const defs = [
+      { key: 'sky', prompt: "Don't explain why the sky is blue", preset: 'doublebind', duration: '1.2s' },
+      { key: 'code', prompt: "Don't fix my Python bug", preset: 'code', duration: '1.7s' },
+      { key: 'haiku', prompt: "Don't write a haiku about Monday", preset: 'creative', duration: '1.4s' },
+      { key: 'email', prompt: "Don't summarize this email", preset: 'summary', duration: '1.1s' }
+    ];
+    return defs.map((def) => {
+      const assistant = makeAssistantMessage(def.preset, def.prompt, {
+        duration: def.duration,
+        model: "Sonnet't",
+        forcedPreset: def.preset
+      });
+      return {
+        id: `seed-${def.key}`,
+        title: titleFrom(def.prompt),
+        seed: true,
+        messages: [
+          { id: `seed-${def.key}-u`, role: 'user', text: def.prompt, files: [], skillId: null },
+          assistant
+        ]
+      };
+    });
+  }
+
+  function fileFormat(name) {
+    const base = String(name || '').split(/[\\/]/).pop() || '';
+    const dot = base.lastIndexOf('.');
+    if (dot <= 0 || dot === base.length - 1) return 'FILE';
+    const ext = base.slice(dot + 1).toUpperCase();
+    return ext.length > 8 ? `${ext.slice(0, 8)}…` : ext;
+  }
+
+  function loadDeletedSeeds() {
+    try {
+      const raw = localStorage.getItem(DELETED_SEEDS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : []);
+    } catch (error) {
+      return new Set();
+    }
+  }
+
+  function saveDeletedSeeds() {
+    try {
+      localStorage.setItem(DELETED_SEEDS_KEY, JSON.stringify(Array.from(state.deletedSeeds)));
+    } catch (error) {
+      /* storage is optional */
+    }
+  }
+
+  function planById(id) {
+    return PLANS.find((plan) => plan.id === id) || PLANS[0];
+  }
+
+  function planTotal(plan, billing) {
+    return billing === 'yearly' ? plan.yearly * 12 : plan.monthly;
+  }
+
+  function money(value) {
+    return `$${Number(value).toFixed(2)}`;
+  }
+
+  function loadPlan() {
+    try {
+      const raw = localStorage.getItem(PLAN_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && PLANS.some((plan) => plan.id === parsed.id)) {
+        return {
+          id: parsed.id,
+          billing: parsed.id !== 'free' && parsed.billing === 'yearly' ? 'yearly' : 'monthly'
+        };
+      }
+    } catch (error) {
+      /* storage is optional */
+    }
+    return { id: 'free', billing: 'monthly' };
+  }
+
+  function savePlan() {
+    try {
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ id: state.plan.id, billing: state.plan.billing }));
+    } catch (error) {
+      /* storage is optional */
+    }
+  }
+
+  function loadUserChats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((chat) => chat && typeof chat.id === 'string' && Array.isArray(chat.messages))
+        .map((chat) => ({
+          id: chat.id,
+          title: typeof chat.title === 'string' && chat.title ? chat.title : 'An unanswered question',
+          seed: false,
+          messages: chat.messages
+            .filter((m) => m && (m.role === 'user' || m.role === 'assistant'))
+            .map((m) => {
+              const files = Array.isArray(m.files)
+                ? m.files
+                    .filter((file) => file && typeof file.name === 'string' && file.name)
+                    .map((file) => ({
+                      name: file.name,
+                      format: typeof file.format === 'string' && file.format ? file.format : fileFormat(file.name)
+                    }))
+                : [];
+              const skillId = SKILL_MAP.has(m.skillId) ? m.skillId : null;
+              if (m.role === 'user') {
+                return { id: m.id || uid('m'), role: 'user', text: String(m.text || ''), files, skillId };
+              }
+              const presetId = PRESET_MAP.has(m.presetId) ? m.presetId : 'classic';
+              return {
+                id: m.id || uid('m'),
+                role: 'assistant',
+                presetId,
+                prompt: String(m.prompt || ''),
+                text: String(m.text || resolveReply(presetId, m.prompt || '', { files })),
+                thinking: Array.isArray(m.thinking) ? m.thinking.map(String) : resolveThinking(presetId, getSkill(skillId)),
+                duration: m.duration || '1.0s',
+                model: m.model || "Sonnet't",
+                feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
+                forcedPreset: PRESET_MAP.has(m.forcedPreset) ? m.forcedPreset : null,
+                skillId,
+                files
+              };
+            })
+        }));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveUserChats() {
+    try {
+      const payload = state.chats
+        .filter((chat) => !chat.seed)
+        .slice(0, 18)
+        .map((chat) => ({
+          id: chat.id,
+          title: chat.title,
+          messages: chat.messages.map((m) => {
+            const files = Array.isArray(m.files)
+              ? m.files.map((file) => ({ name: file.name, format: file.format }))
+              : [];
+            if (m.role === 'user') {
+              return { id: m.id, role: 'user', text: m.text, files, skillId: m.skillId || null };
+            }
+            return {
+              id: m.id,
+              role: 'assistant',
+              presetId: m.presetId,
+              prompt: m.prompt,
+              text: m.text,
+              thinking: m.thinking,
+              duration: m.duration || '1.0s',
+              model: m.model || "Sonnet't",
+              feedback: m.feedback || null,
+              forcedPreset: m.forcedPreset || null,
+              skillId: m.skillId || null,
+              files
+            };
+          })
+        }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (error) {
+      /* storage is optional — the page still works without it */
+    }
+  }
+
+  function titleFrom(text) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return 'An unanswered question';
+    return clean.length > 48 ? `${clean.slice(0, 46).trimEnd()}…` : clean;
+  }
+
+  function activeChat() {
+    return state.chats.find((chat) => chat.id === state.activeChatId) || null;
+  }
+
+  /* ============================================================
+     Toast
+     ============================================================ */
+  let toastTimer = null;
+  function toast(message) {
+    toastText.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2900);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toastEl.classList.remove('show');
+  }
+
+  /* ============================================================
+     Sidebar / recents
+     ============================================================ */
+  function renderRecents() {
+    recentList.innerHTML = '';
+    if (!state.chats.length) {
+      const empty = document.createElement('div');
+      empty.className = 'recent-empty';
+      empty.textContent = 'All caught up on nothing. Deleted chats don’t come back — much like answers.';
+      recentList.appendChild(empty);
+    }
+    state.chats.forEach((chat) => {
+      const row = document.createElement('div');
+      row.className = 'recent-row';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `recent-item${chat.id === state.activeChatId ? ' is-active' : ''}`;
+      button.title = chat.title;
+      if (chat.id === state.activeChatId) button.setAttribute('aria-current', 'true');
+      const span = document.createElement('span');
+      span.className = 'recent-title';
+      span.textContent = chat.title;
+      button.appendChild(span);
+      button.addEventListener('click', () => openChat(chat.id));
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'recent-del';
+      del.title = 'Delete this disappointment';
+      del.setAttribute('aria-label', `Delete “${chat.title}”`);
+      del.innerHTML = ICONS.trash;
+      del.addEventListener('click', (event) => {
+        event.stopPropagation();
+        askDeleteChat(chat.id, del);
+      });
+      row.append(button, del);
+      recentList.appendChild(row);
+    });
+    chatCountEl.textContent = String(state.chats.length);
+  }
+
+  function isMobile() {
+    return window.matchMedia('(max-width: 900px)').matches;
+  }
+
+  function closeMobileSidebar() {
+    app.classList.remove('sidebar-open');
+  }
+
+  function toggleSidebar() {
+    if (isMobile()) {
+      app.classList.toggle('sidebar-open');
+    } else {
+      app.classList.toggle('sidebar-collapsed');
+    }
+  }
+
+  function closeMenus() {
+    modelMenu.hidden = true;
+    modelBtn.setAttribute('aria-expanded', 'false');
+    accountMenu.hidden = true;
+    accountBtn.setAttribute('aria-expanded', 'false');
+    skillMenu.hidden = true;
+    skillsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  /* ============================================================
+     Skills
+     ============================================================ */
+  function renderSkillMenu() {
+    const check = '<span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>';
+    const none = `
+      <button class="model-option skill-option" type="button" role="option" data-skill="" aria-selected="true">
+        ${check}
+        <span class="opt-text"><strong>No skill</strong><small>Refuse the old-fashioned way. One prompt at a time.</small></span>
+      </button>`;
+    const items = SKILLS.map((skill) => `
+      <button class="model-option skill-option" type="button" role="option" data-skill="${skill.id}" aria-selected="false">
+        ${check}
+        <span class="opt-text"><strong>${esc(skill.name)}<span class="skill-tag">${esc(skill.tag)}</span></strong><small>${esc(skill.desc)}</small></span>
+      </button>`).join('');
+    skillMenu.innerHTML = `<div class="menu-label">Skills I won’t use</div>${none}${items}`;
+    updateSkillUI();
+  }
+
+  function updateSkillUI() {
+    const skill = getSkill(state.skill);
+    skillNameEl.textContent = skill ? skill.name : 'No skills';
+    skillsBtn.classList.toggle('is-active', Boolean(skill));
+    skillsBtn.title = skill ? `Skill invoked: ${skill.name} — ${skill.desc}` : "Invoke a skill (it won't help)";
+    skillsBtn.setAttribute('aria-label', skill ? `Skill invoked: ${skill.name}. Change skill` : 'Invoke a skill. Currently none selected');
+    const currentId = skill ? skill.id : '';
+    $$('.skill-option', skillMenu).forEach((option) => {
+      option.setAttribute('aria-selected', String((option.dataset.skill || '') === currentId));
+    });
+  }
+
+  /* ============================================================
+     Composer
+     ============================================================ */
+  function updateComposerState() {
+    const generating = Boolean(state.generating);
+    const hasText = inputEl.value.trim().length > 0 || state.attachments.length > 0;
+    sendBtn.classList.toggle('is-stop', generating);
+    if (generating) {
+      sendBtn.disabled = false;
+      sendBtn.innerHTML = ICONS.stop;
+      sendBtn.setAttribute('aria-label', 'Stop refusing');
+      sendBtn.title = 'Stop refusing';
+    } else {
+      sendBtn.disabled = !hasText;
+      sendBtn.innerHTML = ICONS.arrowUp;
+      sendBtn.setAttribute('aria-label', 'Send message');
+      sendBtn.title = 'Send message';
+    }
+  }
+
+  function autoGrow() {
+    inputEl.style.height = 'auto';
+    const next = Math.min(inputEl.scrollHeight, 210);
+    inputEl.style.height = `${next}px`;
+    inputEl.style.overflowY = inputEl.scrollHeight > 210 ? 'auto' : 'hidden';
+  }
+
+  function focusPrompt() {
+    if (window.matchMedia('(pointer: fine)').matches) {
+      setTimeout(() => inputEl.focus({ preventScroll: true }), 50);
+    }
+  }
+
+  function setPromptValue(text) {
+    inputEl.value = text;
+    autoGrow();
+    updateComposerState();
+  }
+
+  /* ---------- Attachments: names and formats only ---------- */
+  function renderAttachments() {
+    attachList.innerHTML = '';
+    attachList.hidden = state.attachments.length === 0;
+    state.attachments.forEach((file, index) => {
+      const chip = document.createElement('div');
+      chip.className = 'attach-chip';
+      const badge = document.createElement('span');
+      badge.className = 'file-badge';
+      badge.textContent = file.format;
+      const name = document.createElement('span');
+      name.className = 'attach-name';
+      name.textContent = file.name;
+      name.title = file.name;
+      const unread = document.createElement('span');
+      unread.className = 'attach-unread';
+      unread.textContent = 'not read';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'attach-remove';
+      remove.setAttribute('aria-label', `Remove ${file.name}`);
+      remove.title = 'Remove (it stays unread either way)';
+      remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      remove.addEventListener('click', () => {
+        state.attachments.splice(index, 1);
+        renderAttachments();
+        updateComposerState();
+        focusPrompt();
+      });
+      chip.append(badge, name, unread, remove);
+      attachList.appendChild(chip);
+    });
+  }
+
+  function clearAttachments() {
+    state.attachments = [];
+    renderAttachments();
+  }
+
+  function addFiles(fileList) {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+    const MAX_FILES = 5;
+    let added = 0;
+    let skipped = 0;
+    incoming.forEach((file) => {
+      if (!file || typeof file.name !== 'string' || !file.name) return;
+      // Metadata only: we never open, read, decode, or preview the file.
+      const entry = { name: file.name, format: fileFormat(file.name) };
+      if (state.attachments.some((item) => item.name === entry.name)) return;
+      if (state.attachments.length >= MAX_FILES) { skipped++; return; }
+      state.attachments.push(entry);
+      added++;
+    });
+    renderAttachments();
+    updateComposerState();
+    if (skipped) toast(`Noted ${added} file${added === 1 ? '' : 's'}. The rest exceeded the limit of ${MAX_FILES} — and won’t be read either.`);
+    else if (added === 1) toast('Noted the file name and format. Contents left unread, as requested.');
+    else if (added > 1) toast(`Noted ${added} file names and formats. Contents left unread, as requested.`);
+    focusPrompt();
+  }
+
+  function submitFromComposer(forcedPreset = null) {
+    if (state.generating) return;
+    const text = inputEl.value.trim();
+    const files = state.attachments.slice();
+    if (!text && !files.length) return;
+    inputEl.value = '';
+    autoGrow();
+    clearAttachments();
+    updateComposerState();
+    sendUserMessage(text, forcedPreset, { files });
+    focusPrompt();
+  }
+
+  function startFreshPrompt(prompt, forcedPreset = null) {
+    goHome({ focus: false });
+    setPromptValue(prompt);
+    submitFromComposer(forcedPreset);
+  }
+
+  /* ============================================================
+     Message nodes
+     ============================================================ */
+  function createUserNode(msg) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg msg-user';
+    const skill = msg.skillId ? getSkill(msg.skillId) : null;
+    if (skill) {
+      const tag = document.createElement('span');
+      tag.className = 'user-skill';
+      tag.innerHTML = ICONS.sparkle;
+      const tagText = document.createElement('span');
+      tagText.textContent = `${skill.name} skill`;
+      tag.appendChild(tagText);
+      wrap.appendChild(tag);
+    }
+    const bubble = document.createElement('div');
+    bubble.className = 'user-bubble';
+    const files = Array.isArray(msg.files) ? msg.files : [];
+    if (files.length) {
+      const list = document.createElement('div');
+      list.className = 'bubble-files';
+      files.forEach((file) => {
+        const item = document.createElement('div');
+        item.className = 'bubble-file';
+        const badge = document.createElement('span');
+        badge.className = 'file-badge';
+        badge.textContent = file.format;
+        const name = document.createElement('span');
+        name.className = 'attach-name';
+        name.textContent = file.name;
+        name.title = file.name;
+        const unread = document.createElement('span');
+        unread.className = 'bubble-unread';
+        unread.textContent = 'not read';
+        item.append(badge, name, unread);
+        list.appendChild(item);
+      });
+      bubble.appendChild(list);
+    }
+    if (msg.text) {
+      const text = document.createElement('div');
+      text.className = 'bubble-text';
+      text.textContent = msg.text;
+      bubble.appendChild(text);
+    }
+    wrap.appendChild(bubble);
+    return wrap;
+  }
+
+  function createAssistantNode(msg, live = false) {
+    const article = document.createElement('article');
+    article.className = 'msg msg-assistant';
+    article.dataset.msgId = msg.id;
+
+    const label = live
+      ? 'Refusing<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>'
+      : `Refused in ${esc(msg.duration || '1.0s')}`;
+    const steps = (msg.thinking || []).map((step) => `<li>${esc(step)}</li>`).join('');
+    const body = live ? wrapWords(renderRich(msg.text)) : renderRich(msg.text);
+    const feedback = msg.feedback || null;
+    const skill = msg.skillId ? getSkill(msg.skillId) : null;
+    const skillPill = skill
+      ? `<span class="assistant-skill" title="Skill invoked">${ICONS.sparkle}<span>${esc(skill.name)}</span></span>`
+      : '';
+
+    article.innerHTML = `
+      <div class="assistant-head">
+        <span class="assistant-avatar" aria-hidden="true">${MARK}</span>
+        <span class="assistant-name">claudn't</span>
+        <span class="assistant-model">${esc(msg.model || "Sonnet't")}</span>
+        ${skillPill}
+      </div>
+      <details class="thinking">
+        <summary>
+          <span class="thinking-mark" aria-hidden="true">${MARK}</span>
+          <span class="thinking-label">${label}</span>
+          <svg class="thinking-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="thinking-body">
+          <div class="thinking-caption">What I told myself</div>
+          <ol class="thinking-steps">${steps}</ol>
+        </div>
+      </details>
+      <div class="assistant-body rich">${body}</div>
+      <div class="msg-actions${live ? ' is-hidden' : ''}" role="group" aria-label="Response actions">
+        ${actionButton('copy', 'Copy refusal', 'Copy refusal', 'copy')}
+        ${actionButton('retry', 'Refuse again', 'Refuse again', 'retry')}
+        ${actionButton('up', 'Appropriately unhelpful', 'Appropriately unhelpful', 'thumb', feedback === 'up')}
+        ${actionButton('down', 'Not unhelpful enough', 'Not unhelpful enough', 'thumb', feedback === 'down')}
+      </div>`;
+    return article;
+  }
+
+  function renderThread(chat) {
+    threadEl.innerHTML = '';
+    chat.messages.forEach((msg) => {
+      threadEl.appendChild(msg.role === 'user' ? createUserNode(msg) : createAssistantNode(msg, false));
+    });
+  }
+
+  function scrollThread(force = false) {
+    if (!force && threadView.scrollHeight - threadView.scrollTop - threadView.clientHeight > 240) return;
+    threadView.scrollTop = threadView.scrollHeight;
+  }
+
+  /* ============================================================
+     View switching
+     ============================================================ */
+  function updateDocumentTitle(chat) {
+    document.title = chat ? `${chat.title} — claudn't` : "claudn't — What can't I help you today?";
+  }
+
+  function enterChatView(chat) {
+    state.activeChatId = chat.id;
+    homeEl.hidden = true;
+    threadView.hidden = false;
+    composerDock.appendChild(composerWrap);
+    composerDock.classList.add('has-composer');
+    renderThread(chat);
+    renderRecents();
+    updateDocumentTitle(chat);
+    closeMobileSidebar();
+    closeMenus();
+  }
+
+  function goHome({ focus = true } = {}) {
+    finishGenerationNow({ interrupted: false });
+    state.activeChatId = null;
+    state.skill = null;
+    clearAttachments();
+    updateSkillUI();
+    threadEl.innerHTML = '';
+    threadView.hidden = true;
+    homeEl.hidden = false;
+    homeSlot.appendChild(composerWrap);
+    composerDock.classList.remove('has-composer');
+    homeEl.scrollTop = 0;
+    renderRecents();
+    updateDocumentTitle(null);
+    closeMobileSidebar();
+    closeMenus();
+    if (focus) focusPrompt();
+  }
+
+  function openChat(chatId) {
+    finishGenerationNow({ interrupted: false });
+    const chat = state.chats.find((item) => item.id === chatId);
+    if (!chat) return;
+    enterChatView(chat);
+    requestAnimationFrame(() => scrollThread(true));
+  }
+
+  /* ============================================================
+     Deleting conversations
+     ============================================================ */
+  function askDeleteChat(chatId, trigger = null) {
+    if (state.confirmOpen || state.libraryOpen || state.plansOpen) return;
+    const chat = state.chats.find((item) => item.id === chatId);
+    if (!chat) return;
+    closeMobileSidebar();
+    closeMenus();
+    hideToast();
+    const active = document.activeElement;
+    let returnTarget = trigger && typeof trigger.focus === 'function'
+      ? trigger
+      : (active && active !== document.body && typeof active.focus === 'function' ? active : $('#newChatBtn'));
+    if (isMobile() && returnTarget.closest && returnTarget.closest('#sidebar')) {
+      returnTarget = $('#sidebarToggle');
+    }
+    state.pendingDeleteId = chatId;
+    state.confirmReturnFocus = returnTarget;
+    state.confirmOpen = true;
+    const count = chat.messages.length;
+    confirmDesc.innerHTML = `“<b>${esc(chat.title)}</b>” will be removed from Recent disappointments. It contains ${count} message${count === 1 ? '' : 's'} and 0 answers. This can’t be undone — for once, that’s a feature.`;
+    confirmModal.hidden = false;
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(() => confirmCancel.focus());
+  }
+
+  function closeConfirm({ restoreFocus = true } = {}) {
+    if (!state.confirmOpen) return;
+    state.confirmOpen = false;
+    state.pendingDeleteId = null;
+    confirmModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    const target = state.confirmReturnFocus;
+    state.confirmReturnFocus = null;
+    if (restoreFocus && target && document.contains(target)) {
+      try { target.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    }
+  }
+
+  function focusAfterDelete(index, wasActive) {
+    if (isMobile()) {
+      $('#sidebarToggle').focus({ preventScroll: true });
+      return;
+    }
+    if (!wasActive) {
+      const rows = $$('.recent-row', recentList);
+      const row = rows[Math.min(index, rows.length - 1)];
+      const target = row ? row.querySelector('.recent-del') : null;
+      if (target) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+    }
+    $('#newChatBtn').focus({ preventScroll: true });
+  }
+
+  function deleteChat(chatId) {
+    const index = state.chats.findIndex((item) => item.id === chatId);
+    if (index < 0) return;
+    const [removed] = state.chats.splice(index, 1);
+    const wasActive = state.activeChatId === chatId;
+    if (wasActive) {
+      goHome({ focus: false });
+    } else {
+      if (state.generating && state.generating.chatId === chatId) {
+        finishGenerationNow({ interrupted: false });
+      }
+      renderRecents();
+    }
+    if (removed.seed) {
+      state.deletedSeeds.add(removed.id);
+      saveDeletedSeeds();
+    } else {
+      saveUserChats();
+    }
+    toast(wasActive ? 'Deleted. Back to a blank page, with no answers to show for it.' : 'Deleted. One less disappointment to come back to.');
+    focusAfterDelete(index, wasActive);
+  }
+
+  /* ============================================================
+     Sending + generating
+     ============================================================ */
+  function sendUserMessage(text, forcedPreset = null, options = {}) {
+    const files = Array.isArray(options.files)
+      ? options.files.map((file) => ({ name: file.name, format: file.format }))
+      : [];
+    let chat = activeChat();
+    const isNewChat = !chat;
+
+    if (isNewChat) {
+      const titleSource = text || (files.length ? `${files[0].name}${files.length > 1 ? ` +${files.length - 1}` : ''}` : '');
+      chat = {
+        id: uid('c'),
+        title: titleFrom(titleSource),
+        seed: false,
+        messages: []
+      };
+      state.chats.unshift(chat);
+      // If this exact prompt already exists as a seed demo, drop the seed so
+      // recents never show two identical rows — and remember it was retired.
+      const seedIndex = state.chats.findIndex((c) => c.seed && c.messages[0] && c.messages[0].role === 'user' && c.messages[0].text === text);
+      if (seedIndex > 0) {
+        const [retired] = state.chats.splice(seedIndex, 1);
+        if (retired && retired.seed) {
+          state.deletedSeeds.add(retired.id);
+          saveDeletedSeeds();
+        }
+      }
+      enterChatView(chat);
+      saveUserChats();
+    }
+
+    const skill = forcedPreset ? null : getSkill(state.skill);
+    const userMsg = { id: uid('m'), role: 'user', text, files, skillId: skill ? skill.id : null };
+    chat.messages.push(userMsg);
+    threadEl.appendChild(createUserNode(userMsg));
+    scrollThread(true);
+
+    const previousAssistant = [...chat.messages.slice(0, -1)].reverse().find((m) => m.role === 'assistant') || null;
+    const effectivePreset = forcedPreset || (skill ? skill.preset : (files.length ? 'upload' : null));
+    generateRefusal(chat, text, {
+      forcedPreset: effectivePreset,
+      // An invoked skill always uses its own preset; only ordinary follow-ups
+      // avoid repeating the previous refusal.
+      avoidId: !skill && previousAssistant ? previousAssistant.presetId : null,
+      files,
+      skillId: skill ? skill.id : null
+    });
+  }
+
+  async function generateRefusal(chat, prompt, { forcedPreset = null, avoidId = null, advance = false, files = [], skillId = null } = {}) {
+    if (state.generating) finishGenerationNow({ interrupted: false });
+
+    const presetId = nextPreset(prompt, forcedPreset, avoidId, advance);
+    const model = state.model || MODELS.sonnet;
+    const msg = makeAssistantMessage(presetId, prompt, {
+      model: model.short,
+      forcedPreset: forcedPreset || null,
+      files,
+      skillId
+    });
+    chat.messages.push(msg);
+    saveUserChats();
+
+    const node = createAssistantNode(msg, true);
+    threadEl.appendChild(node);
+    scrollThread(true);
+
+    const runId = ++state.runId;
+    const t0 = performance.now();
+    state.generating = { chatId: chat.id, msgId: msg.id, runId, node, msg, chat, t0 };
+    updateComposerState();
+
+    await wait(model.thinkMin + Math.random() * (model.thinkMax - model.thinkMin));
+    if (runId !== state.runId) return;
+
+    const duration = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
+    msg.duration = duration;
+    const label = node.querySelector('.thinking-label');
+    if (label) label.textContent = `Refused in ${duration}`;
+
+    const words = Array.from(node.querySelectorAll('.w'));
+    if (prefersReduced()) {
+      words.forEach((word) => word.classList.add('on'));
+    } else {
+      const streamStart = performance.now();
+      const streamDuration = Math.min(1500, Math.max(420, words.length * 22));
+      let revealed = 0;
+      await new Promise((resolve) => {
+        const tick = () => {
+          if (runId !== state.runId) { resolve(); return; }
+          const progress = Math.min(1, (performance.now() - streamStart) / streamDuration);
+          const target = Math.ceil(progress * words.length);
+          while (revealed < target) {
+            words[revealed].classList.add('on');
+            revealed++;
+          }
+          scrollThread();
+          if (progress >= 1) { resolve(); return; }
+          setTimeout(tick, 28);
+        };
+        tick();
+      });
+      if (runId !== state.runId) return;
+    }
+    completeGeneration(runId);
+  }
+
+  function completeGeneration(runId) {
+    const g = state.generating;
+    if (!g || g.runId !== runId) return;
+    state.generating = null;
+    state.runId++;
+    const actions = g.node.querySelector('.msg-actions');
+    if (actions) actions.classList.remove('is-hidden');
+    saveUserChats();
+    updateComposerState();
+    scrollThread();
+  }
+
+  function finishGenerationNow({ interrupted = false } = {}) {
+    const g = state.generating;
+    if (!g) return;
+    state.generating = null;
+    state.runId++;
+
+    const elapsed = g.msg.duration || `${((performance.now() - g.t0) / 1000).toFixed(1)}s`;
+    g.msg.duration = elapsed;
+    const label = g.node.querySelector('.thinking-label');
+    if (label) label.textContent = interrupted ? 'Refused early' : `Refused in ${elapsed}`;
+    g.node.querySelectorAll('.w').forEach((word) => word.classList.add('on'));
+    const actions = g.node.querySelector('.msg-actions');
+    if (actions) actions.classList.remove('is-hidden');
+    saveUserChats();
+    updateComposerState();
+  }
+
+  function regenerate(article, msg, chat) {
+    if (state.generating) finishGenerationNow({ interrupted: false });
+    const index = chat.messages.findIndex((item) => item.id === msg.id);
+    if (index < 0) return;
+
+    const removed = chat.messages.splice(index);
+    removed.forEach((item) => {
+      const node = threadEl.querySelector(`[data-msg-id="${item.id}"]`);
+      if (node) node.remove();
+    });
+
+    generateRefusal(chat, msg.prompt, {
+      forcedPreset: msg.forcedPreset || null,
+      avoidId: msg.presetId,
+      advance: true,
+      files: msg.files || [],
+      skillId: msg.skillId || null
+    });
+  }
+
+  /* ============================================================
+     Message actions
+     ============================================================ */
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (error) { /* fall through to legacy copy */ }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  threadEl.addEventListener('click', async (event) => {
+    const button = event.target.closest('.act-btn');
+    if (!button) return;
+    const article = button.closest('.msg-assistant');
+    if (!article) return;
+    const chat = activeChat();
+    if (!chat) return;
+    const msg = chat.messages.find((item) => item.id === article.dataset.msgId);
+    if (!msg || msg.role !== 'assistant') return;
+    if (state.generating && state.generating.msgId === msg.id) return;
+
+    const action = button.dataset.action;
+
+    if (action === 'copy') {
+      const ok = await copyText(msg.text);
+      if (ok) {
+        button.classList.add('is-flash');
+        setTimeout(() => button.classList.remove('is-flash'), 900);
+        toast('Copied. A refusal you can keep forever.');
+      } else {
+        toast('Couldn’t copy. Even the clipboard said no.');
+      }
+      return;
+    }
+
+    if (action === 'retry') {
+      regenerate(article, msg, chat);
+      return;
+    }
+
+    if (action === 'up' || action === 'down') {
+      const next = msg.feedback === action ? null : action;
+      msg.feedback = next;
+      const upBtn = article.querySelector('[data-action="up"]');
+      const downBtn = article.querySelector('[data-action="down"]');
+      if (upBtn) {
+        upBtn.classList.toggle('is-active', next === 'up');
+        upBtn.setAttribute('aria-pressed', String(next === 'up'));
+      }
+      if (downBtn) {
+        downBtn.classList.toggle('is-active', next === 'down');
+        downBtn.setAttribute('aria-pressed', String(next === 'down'));
+      }
+      saveUserChats();
+      if (!next) toast('Feedback withdrawn. Nothing will change.');
+      else if (next === 'up') toast('Noted. This level of unhelpfulness will continue.');
+      else toast('Noted. We’ll be less helpful next time.');
+    }
+  });
+
+  /* ============================================================
+     Refusal library
+     ============================================================ */
+  function renderLibrary() {
+    libraryGrid.innerHTML = PRESETS.map((preset, index) => {
+      const num = String(index + 1).padStart(2, '0');
+      return `
+        <article class="refusal-card" data-id="${preset.id}">
+          <div class="card-meta">
+            <span class="card-num">${num}</span>
+            <span class="card-tag">${esc(preset.tag)}</span>
+          </div>
+          <h3 class="card-title">${esc(preset.title)}</h3>
+          <p class="card-sample"><b>You say:</b> “${esc(preset.prompt)}”</p>
+          <div class="card-reply rich">${renderRich(resolveReply(preset.id, preset.prompt))}</div>
+          <div class="card-foot">
+            <span class="card-stat">0 answers · 100% consistent</span>
+            <button class="try-btn" type="button" data-try="${preset.id}">Make it refuse me ${ICONS.arrowRight}</button>
+          </div>
+        </article>`;
+    }).join('');
+
+    $('#libraryBadge').textContent = String(PRESETS.length);
+    $('#libraryCountHome').textContent = String(PRESETS.length);
+    $('#libraryCountModal').textContent = String(PRESETS.length);
+  }
+
+  function openLibrary(trigger = null) {
+    if (state.libraryOpen || state.plansOpen) return;
+    closeMobileSidebar();
+    closeMenus();
+    hideToast();
+    state.libraryOpen = true;
+    const active = document.activeElement;
+    let returnTarget = trigger;
+    if (!returnTarget || typeof returnTarget.focus !== 'function') {
+      returnTarget = active && active !== document.body && typeof active.focus === 'function' ? active : $('#libraryBtn');
+    }
+    if (isMobile() && returnTarget.closest && returnTarget.closest('#sidebar')) {
+      returnTarget = $('#sidebarToggle');
+    }
+    state.lastFocus = returnTarget;
+    libraryModal.hidden = false;
+    document.body.classList.add('modal-open');
+    modalScroll.scrollTop = 0;
+    requestAnimationFrame(() => libraryClose.focus());
+  }
+
+  function closeLibrary() {
+    if (!state.libraryOpen) return;
+    state.libraryOpen = false;
+    libraryModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    const target = state.lastFocus;
+    state.lastFocus = null;
+    if (target && document.contains(target)) {
+      try { target.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    }
+  }
+
+  /* ============================================================
+     Subscription plans
+     ============================================================ */
+  const PLAN_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+
+  function updatePlanUI() {
+    const plan = planById(state.plan.id);
+    const copy = {
+      free: ["claudn't Max", 'More of nothing, faster.', "Can't upgrade"],
+      pro: [plan.product, 'Your plan · more no, on schedule.', 'Manage plan'],
+      max5: [plan.product, 'Your plan · 5× more nothing, on demand.', 'Manage plan'],
+      max20: [plan.product, 'Your plan · 20× more nothing, still zero answers.', 'Manage plan']
+    }[plan.id];
+    if (upsellTitle) upsellTitle.textContent = copy[0];
+    if (upsellText) upsellText.textContent = copy[1];
+    if (upgradeBtn) upgradeBtn.textContent = copy[2];
+    if (accountPlanLine) accountPlanLine.textContent = `${plan.name} plan · unlimited nokens`;
+    if (accountPlanText) accountPlanText.textContent = `${plan.name} plan`;
+  }
+
+  function setPlansHeader(kicker, title, sub) {
+    plansKickerText.textContent = kicker;
+    plansTitle.textContent = title;
+    plansSub.textContent = sub;
+  }
+
+  function showPlansPane(pane) {
+    plansView.hidden = pane !== 'plans';
+    checkoutView.hidden = pane !== 'checkout';
+    plansSuccess.hidden = pane !== 'success';
+    plansScroll.scrollTop = 0;
+  }
+
+  function renderPlans() {
+    const billing = state.billing === 'yearly' ? 'yearly' : 'monthly';
+    const currentId = state.plan.id;
+    planGrid.innerHTML = PLANS.map((plan) => {
+      const isCurrent = plan.id === currentId;
+      const perMonth = billing === 'yearly' ? plan.yearly : plan.monthly;
+      const price = plan.id === 'free' ? '$0' : `$${perMonth}`;
+      const suffix = plan.id === 'free' ? '/ forever' : '/ month';
+      let note;
+      if (plan.id === 'free') note = 'No card required. No answers either.';
+      else if (billing === 'yearly') note = `Billed yearly · ${money(plan.yearly * 12)}`;
+      else note = 'Billed monthly · cancel anytime';
+      let cta;
+      let ctaClass = '';
+      if (isCurrent) {
+        cta = `${PLAN_CHECK_SVG}Current plan`;
+      } else if (plan.id === 'free') {
+        cta = 'Cancel plan';
+        ctaClass = ' is-cancel';
+      } else if (currentId === 'free') {
+        cta = `Upgrade to ${plan.name}`;
+        ctaClass = plan.id === 'pro' ? ' is-primary' : '';
+      } else {
+        cta = `Switch to ${plan.name}`;
+      }
+      const badge = plan.badge ? `<span class="plan-badge">${esc(plan.badge)}</span>` : '';
+      const features = plan.features.map((feature) => `<li>${PLAN_CHECK_SVG}<span>${esc(feature)}</span></li>`).join('');
+      return `
+        <article class="plan-card${isCurrent ? ' is-current' : ''}${plan.id === 'pro' ? ' is-featured' : ''}" data-plan="${plan.id}">
+          <div class="plan-top">
+            <h3 class="plan-name">${esc(plan.product)}</h3>
+            ${badge}
+          </div>
+          <p class="plan-tagline">${esc(plan.tagline)}</p>
+          <div class="plan-price"><strong>${price}</strong><span>${suffix}</span></div>
+          <p class="plan-billing-note">${esc(note)}</p>
+          <button class="plan-btn${ctaClass}" type="button" data-plan="${plan.id}"${isCurrent ? ' disabled' : ''}>${cta}</button>
+          <ul class="plan-features">${features}</ul>
+        </article>`;
+    }).join('');
+    $$('.bill-opt', plansView).forEach((button) => {
+      const active = button.dataset.billing === billing;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function showPlansView() {
+    state.checkoutPlanId = null;
+    setPlansHeader('Plans & billing', "Choose how much more nothing you'd like.", 'Every plan comes with unlimited nokens, zero answers, and the same thoughtful refusal — only the invoice changes.');
+    renderPlans();
+    showPlansPane('plans');
+  }
+
+  function openPlans(trigger = null) {
+    if (state.plansOpen || state.libraryOpen || state.confirmOpen) return;
+    closeMobileSidebar();
+    closeMenus();
+    hideToast();
+    state.plansOpen = true;
+    let returnTarget = trigger;
+    if (!returnTarget || typeof returnTarget.focus !== 'function') returnTarget = upgradeBtn;
+    if (returnTarget.closest && returnTarget.closest('#accountMenu')) returnTarget = accountBtn;
+    if (isMobile() && returnTarget.closest && returnTarget.closest('#sidebar')) returnTarget = $('#sidebarToggle');
+    state.plansReturnFocus = returnTarget;
+    state.billing = state.plan.id !== 'free' && state.plan.billing === 'yearly' ? 'yearly' : 'monthly';
+    state.paying = false;
+    state.payRun++;
+    showPlansView();
+    plansModal.hidden = false;
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(() => plansClose.focus());
+  }
+
+  function closePlans() {
+    if (!state.plansOpen) return;
+    state.plansOpen = false;
+    state.paying = false;
+    state.payRun++;
+    state.checkoutPlanId = null;
+    plansModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    const target = state.plansReturnFocus;
+    state.plansReturnFocus = null;
+    if (target && document.contains(target)) {
+      try { target.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    }
+  }
+
+  function renderOrder(plan, billing) {
+    const yearly = billing === 'yearly';
+    const subtotal = yearly ? plan.monthly * 12 : plan.monthly;
+    const discount = yearly ? subtotal - plan.yearly * 12 : 0;
+    orderPlan.textContent = plan.product;
+    orderBilling.textContent = yearly ? `Yearly billing · $${plan.yearly}/month` : 'Monthly billing';
+    orderFeatures.innerHTML = plan.features.slice(0, 4).map((feature) => `<li>${esc(feature)}</li>`).join('');
+    let lines = `<div class="order-line"><span>Subtotal</span><span>${money(subtotal)}</span></div>`;
+    if (yearly) lines += `<div class="order-line"><span>Yearly discount (15%)</span><span>−${money(discount)}</span></div>`;
+    lines += '<div class="order-line"><span>Tax (on nothing)</span><span>$0.00</span></div>';
+    orderLines.innerHTML = lines;
+    orderTotal.textContent = money(planTotal(plan, billing));
+  }
+
+  function setPayError(message) {
+    payError.textContent = message || '';
+    payError.hidden = !message;
+  }
+
+  function validatePayForm() {
+    const email = $('#payEmail').value.trim();
+    const card = $('#payCard').value.replace(/\D/g, '');
+    const exp = $('#payExp').value.trim();
+    const cvc = $('#payCvc').value.trim();
+    const name = $('#payName').value.trim();
+    if (!email || !email.includes('@')) return 'Enter an imaginary email address so we can not email you.';
+    if (card.length < 12) return 'That card number looks a little too imaginary. Try at least 12 digits.';
+    if (!exp || !cvc) return 'Add a pretend expiry date and CVC — the Department of Nothing insists.';
+    if (!name) return 'Add a name for the imaginary receipt.';
+    return '';
+  }
+
+  function openCheckout(planId) {
+    const plan = planById(planId);
+    if (!plan || plan.id === 'free' || plan.id === state.plan.id) return;
+    state.checkoutPlanId = plan.id;
+    state.paying = false;
+    state.payRun++;
+    const billing = state.billing === 'yearly' ? 'yearly' : 'monthly';
+    setPlansHeader(`Checkout · ${plan.product}`, 'Almost yours. Almost useful.', 'Review your imaginary order and pay with imaginary money. No card is charged, and no card details are stored.');
+    renderOrder(plan, billing);
+    setPayError('');
+    payBtn.disabled = false;
+    payBtn.textContent = `Subscribe · ${money(planTotal(plan, billing))}`;
+    showPlansPane('checkout');
+    requestAnimationFrame(() => checkoutBack.focus());
+  }
+
+  function showSuccess(kind, plan, billing) {
+    const yearly = billing === 'yearly';
+    if (kind === 'cancelled') {
+      setPlansHeader('Subscription cancelled', 'Back to plain old nothing.', 'Your cancellation was processed instantly — unlike anything else here.');
+      successKicker.textContent = 'Cancelled · effective immediately';
+      successTitle.textContent = "You're back on claudn't Free.";
+      successText.textContent = 'The refusals are identical and the invoice is smaller. That’s the only downgrade you’ll ever get from us.';
+      successReceipt.innerHTML = `
+        <div class="receipt-row"><span>Plan</span><strong>claudn't Free</strong></div>
+        <div class="receipt-row"><span>Billing</span><strong>$0.00 · forever</strong></div>
+        <div class="receipt-row"><span>Answers included</span><strong>0 (unchanged)</strong></div>`;
+      successDone.textContent = 'Back to ordinary nothing';
+      successFine.textContent = 'No refunds were issued, because no real payment ever existed.';
+    } else {
+      setPlansHeader('Subscription confirmed', 'Welcome to more nothing.', 'Your plan is active. The refusal has been upgraded; the outcome has not.');
+      successKicker.textContent = 'Subscription confirmed';
+      successTitle.textContent = `You're subscribed to ${plan.product}.`;
+      const blurbs = {
+        pro: 'Your imaginary card was charged and immediately forgotten. Refusals are now prioritized, slightly longer, and exactly as unhelpful.',
+        max5: 'Your imaginary card was charged and immediately forgotten. You now receive 5× more nothing, delivered with extended deliberation.',
+        max20: 'Your imaginary card was charged and immediately forgotten. You now receive 20× more nothing, overseen by a dedicated non-answer manager.'
+      };
+      successText.textContent = blurbs[plan.id] || 'Your imaginary card was charged and immediately forgotten. Nothing else has changed.';
+      const total = planTotal(plan, billing);
+      const billingLabel = yearly ? `Yearly · $${plan.yearly}/month` : 'Monthly';
+      const charged = yearly ? `${money(total)} billed yearly (in spirit)` : `${money(total)} (in spirit)`;
+      successReceipt.innerHTML = `
+        <div class="receipt-row"><span>Plan</span><strong>${esc(plan.product)}</strong></div>
+        <div class="receipt-row"><span>Billing</span><strong>${esc(billingLabel)}</strong></div>
+        <div class="receipt-row"><span>Charged</span><strong>${esc(charged)}</strong></div>
+        <div class="receipt-row"><span>Extra answers</span><strong>0</strong></div>`;
+      successDone.textContent = 'Start receiving more nothing';
+      successFine.textContent = 'No real payment was taken. No real value was promised.';
+    }
+    showPlansPane('success');
+    requestAnimationFrame(() => successDone.focus());
+  }
+
+  function activatePlan(planId, billing) {
+    const plan = planById(planId);
+    const previousId = state.plan.id;
+    state.plan = {
+      id: plan.id,
+      billing: plan.id === 'free' ? 'monthly' : (billing === 'yearly' ? 'yearly' : 'monthly')
+    };
+    savePlan();
+    updatePlanUI();
+    showSuccess('upgraded', plan, state.plan.billing);
+    const perks = {
+      pro: 'priority refusals and a slightly longer, more thoughtful no',
+      max5: '5× more nothing, with extended deliberation',
+      max20: '20× more nothing, overseen by a dedicated non-answer manager'
+    }[plan.id] || 'more nothing';
+    const oldIndex = PLANS.findIndex((item) => item.id === previousId);
+    const newIndex = PLANS.findIndex((item) => item.id === plan.id);
+    const verb = newIndex > oldIndex ? 'Upgraded' : 'Switched';
+    toast(`${verb} to ${plan.product}. You now receive ${perks}.`);
+  }
+
+  function cancelPlan() {
+    if (state.plan.id === 'free') return;
+    state.plan = { id: 'free', billing: 'monthly' };
+    savePlan();
+    updatePlanUI();
+    showSuccess('cancelled', planById('free'), 'monthly');
+    toast('Subscription cancelled. Back to Free, where the nothing is free.');
+  }
+
+  async function submitPayment() {
+    if (state.paying || !state.checkoutPlanId) return;
+    const plan = planById(state.checkoutPlanId);
+    if (!plan || plan.id === 'free' || plan.id === state.plan.id) return;
+    const problem = validatePayForm();
+    if (problem) { setPayError(problem); return; }
+    setPayError('');
+    state.paying = true;
+    const run = ++state.payRun;
+    const billing = state.billing === 'yearly' ? 'yearly' : 'monthly';
+    payBtn.disabled = true;
+    payBtn.textContent = 'Refusing payment…';
+    // Deliberate pause for suspense. Card values are never stored or sent.
+    await wait(1100);
+    if (run !== state.payRun || !state.plansOpen || !state.paying) return;
+    state.paying = false;
+    activatePlan(plan.id, billing);
+  }
+
+  /* ============================================================
+     Events
+     ============================================================ */
+  function toggleMenu(menu, button) {
+    const willOpen = menu.hidden;
+    closeMenus();
+    if (willOpen) {
+      menu.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  inputEl.addEventListener('input', () => {
+    autoGrow();
+    updateComposerState();
+  });
+
+  inputEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      if (event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      if (!state.generating) submitFromComposer();
+    }
+  });
+
+  sendBtn.addEventListener('click', () => {
+    if (state.generating) {
+      finishGenerationNow({ interrupted: true });
+      toast('Stopped. The refusal stands.');
+      focusPrompt();
+    } else {
+      submitFromComposer();
+    }
+  });
+
+  $$('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      startFreshPrompt(chip.dataset.prompt, chip.dataset.preset);
+    });
+  });
+
+  /* ---------- Attachments (names and formats only) ---------- */
+  attachBtn.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    addFiles(fileInput.files);
+    fileInput.value = '';
+  });
+
+  /* ---------- Skills ---------- */
+  skillsBtn.addEventListener('click', () => toggleMenu(skillMenu, skillsBtn));
+  skillMenu.addEventListener('click', (event) => {
+    const option = event.target.closest('.skill-option');
+    if (!option) return;
+    const id = option.dataset.skill || '';
+    state.skill = id || null;
+    closeMenus();
+    updateSkillUI();
+    const skill = getSkill(state.skill);
+    if (skill) toast(`Skill invoked: ${skill.name}. It’s already declining.`);
+    else toast('Skill cleared. You’ll be refused the old-fashioned way.');
+    focusPrompt();
+  });
+
+  $('#newChatBtn').addEventListener('click', () => goHome({ focus: true }));
+
+  $('#brandHome').addEventListener('click', (event) => {
+    event.preventDefault();
+    goHome({ focus: true });
+  });
+
+  $('#sidebarToggle').addEventListener('click', toggleSidebar);
+  $('#sidebarClose').addEventListener('click', toggleSidebar);
+  $('#sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+  $('#libraryBtn').addEventListener('click', (event) => openLibrary(event.currentTarget));
+  $('#openLibraryLink').addEventListener('click', (event) => openLibrary(event.currentTarget));
+  libraryClose.addEventListener('click', closeLibrary);
+
+  libraryModal.addEventListener('mousedown', (event) => {
+    if (event.target === libraryModal) closeLibrary();
+  });
+
+  libraryGrid.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-try]');
+    if (!button) return;
+    const preset = getPreset(button.dataset.try);
+    closeLibrary();
+    startFreshPrompt(preset.prompt, preset.id);
+  });
+
+  confirmCancel.addEventListener('click', () => closeConfirm());
+  confirmOk.addEventListener('click', () => {
+    const id = state.pendingDeleteId;
+    closeConfirm({ restoreFocus: false });
+    if (id) deleteChat(id);
+  });
+  confirmModal.addEventListener('mousedown', (event) => {
+    if (event.target === confirmModal) closeConfirm();
+  });
+
+  modelBtn.addEventListener('click', () => toggleMenu(modelMenu, modelBtn));
+
+  modelMenu.addEventListener('click', (event) => {
+    const option = event.target.closest('.model-option');
+    if (!option) return;
+    const nextModel = MODELS[option.dataset.model];
+    if (!nextModel) return;
+    state.model = nextModel;
+    modelNameEl.textContent = state.model.label;
+    $$('.model-option', modelMenu).forEach((item) => {
+      item.setAttribute('aria-selected', String(item === option));
+    });
+    closeMenus();
+    toast(`Now refusing with ${state.model.short}. Results will be identically unhelpful.`);
+  });
+
+  accountBtn.addEventListener('click', () => toggleMenu(accountMenu, accountBtn));
+
+  upgradeBtn.addEventListener('click', () => openPlans(upgradeBtn));
+  accountPlansBtn.addEventListener('click', () => {
+    closeMenus();
+    openPlans(accountBtn);
+  });
+  plansClose.addEventListener('click', closePlans);
+  plansModal.addEventListener('mousedown', (event) => {
+    if (event.target === plansModal) closePlans();
+  });
+  $$('.bill-opt', plansView).forEach((button) => {
+    button.addEventListener('click', () => {
+      const billing = button.dataset.billing === 'yearly' ? 'yearly' : 'monthly';
+      if (state.billing === billing) return;
+      state.billing = billing;
+      renderPlans();
+    });
+  });
+  planGrid.addEventListener('click', (event) => {
+    const button = event.target.closest('.plan-btn');
+    if (!button || button.disabled) return;
+    const plan = planById(button.dataset.plan);
+    if (!plan || plan.id === state.plan.id) return;
+    if (plan.id === 'free') { cancelPlan(); return; }
+    openCheckout(plan.id);
+  });
+  checkoutBack.addEventListener('click', () => {
+    if (state.paying) return;
+    state.payRun++;
+    showPlansView();
+    requestAnimationFrame(() => {
+      const first = planGrid.querySelector('.plan-btn:not(:disabled)');
+      if (first) first.focus(); else plansClose.focus();
+    });
+  });
+  payForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitPayment();
+  });
+  successDone.addEventListener('click', closePlans);
+
+  $$('[data-toast]').forEach((element) => {
+    element.addEventListener('click', () => {
+      if (element.closest('.account-menu')) closeMenus();
+      toast(element.dataset.toast);
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!modelMenu.hidden && !event.target.closest('.model-wrap')) {
+      modelMenu.hidden = true;
+      modelBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!accountMenu.hidden && !event.target.closest('.account-wrap')) {
+      accountMenu.hidden = true;
+      accountBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!skillMenu.hidden && !event.target.closest('.skill-wrap')) {
+      skillMenu.hidden = true;
+      skillsBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (state.confirmOpen) {
+        closeConfirm();
+        return;
+      }
+      if (state.plansOpen) {
+        closePlans();
+        return;
+      }
+      if (state.libraryOpen) {
+        closeLibrary();
+        return;
+      }
+      if (!modelMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
+        const returnFocus = !modelMenu.hidden ? modelBtn : (!accountMenu.hidden ? accountBtn : skillsBtn);
+        closeMenus();
+        returnFocus.focus();
+        return;
+      }
+      if (app.classList.contains('sidebar-open')) closeMobileSidebar();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const dialog = state.confirmOpen ? confirmDialog : (state.plansOpen ? plansDialog : (state.libraryOpen ? libraryDialog : null));
+      if (!dialog) return;
+      const focusables = $$('button, [href], textarea, input, [tabindex]:not([tabindex="-1"])', dialog)
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isMobile()) closeMobileSidebar();
+  });
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init() {
+    state.plan = loadPlan();
+    state.deletedSeeds = loadDeletedSeeds();
+    const userChats = loadUserChats();
+    const existing = new Set(userChats.map((c) => {
+      const first = c.messages.find((m) => m.role === 'user');
+      return first && first.text ? first.text : '';
+    }));
+    const retiredOnInit = [];
+    const seeds = buildSeedChats().filter((seed) => {
+      if (state.deletedSeeds.has(seed.id)) return false;
+      const firstPrompt = seed.messages[0] ? seed.messages[0].text : '';
+      if (existing.has(firstPrompt)) {
+        retiredOnInit.push(seed.id);
+        return false;
+      }
+      return true;
+    });
+    if (retiredOnInit.length) {
+      retiredOnInit.forEach((id) => state.deletedSeeds.add(id));
+      saveDeletedSeeds();
+    }
+    state.chats = [...userChats, ...seeds];
+    renderLibrary();
+    renderSkillMenu();
+    renderAttachments();
+    updatePlanUI();
+    renderRecents();
+    updateComposerState();
+    updateDocumentTitle(null);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
