@@ -232,6 +232,31 @@ svg{display:block}
   font-size:12px;color:var(--ink-3);white-space:nowrap;
 }
 .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(62,142,99,.13);flex:none}
+.effort-wrap{position:relative;min-width:0}
+.effort-pill{
+  display:flex;align-items:center;gap:6px;padding:5px 8px 5px 7px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.42);
+  font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s;max-width:100%;
+}
+.effort-pill:hover{background:rgba(31,30,29,.055);color:var(--ink)}
+.effort-pill .effort-ico{width:14px;height:14px;color:var(--accent);flex:none}
+.effort-pill .effort-prefix{color:var(--ink-3);font-weight:550}
+.effort-pill .chev{width:13px;height:13px;color:var(--ink-3);flex:none}
+.effort-pill .effort-short{display:none}
+.effort-pill.is-raised{border-color:rgba(217,119,87,.42);background:var(--accent-softer);color:var(--accent-strong)}
+.effort-pill.is-raised .effort-ico,.effort-pill.is-raised .effort-prefix{color:var(--accent-strong)}
+.effort-menu{
+  position:absolute;top:calc(100% + 6px);left:0;width:330px;max-width:calc(100vw - 24px);z-index:70;padding:5px;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 20px 46px -18px rgba(31,30,29,.38),0 2px 8px rgba(31,30,29,.06);
+  animation:popIn .16s ease both;
+}
+.effort-mult{
+  margin-left:6px;font-size:9.5px;font-weight:700;letter-spacing:.06em;
+  color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:1px 6px;vertical-align:1px;
+}
+.effort-note{margin:5px 9px 6px;font-size:11.5px;line-height:1.45;color:var(--ink-4)}
 
 /* ============================================================
    Home
@@ -411,6 +436,12 @@ svg{display:block}
   border-radius:99px;padding:2px 7px 2px 6px;
 }
 .assistant-skill svg{width:11px;height:11px;flex:none}
+.assistant-effort{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.3;white-space:nowrap;
+  color:var(--ink-2);background:var(--bg-side);border:1px solid var(--line);
+  border-radius:99px;padding:2px 7px 2px 6px;
+}
+.assistant-effort svg{width:11px;height:11px;flex:none;color:var(--accent)}
 .thinking{
   border:1px solid var(--line);border-radius:12px;background:rgba(240,238,230,.5);
   margin-bottom:13px;max-width:100%;transition:background .15s,border-color .15s;
@@ -984,6 +1015,10 @@ svg{display:block}
 @media (max-width:620px){
   .model-tag{display:none}
   .model-pill{font-size:13px;padding-left:6px}
+  .effort-prefix,.effort-pill .effort-full,.effort-pill .chev{display:none}
+  .effort-pill{padding:5px 7px;font-size:12px;gap:5px}
+  .effort-pill .effort-short{display:inline}
+  .effort-menu{position:fixed;top:50px;left:12px;right:12px;width:auto;max-width:none}
   .topbar{height:54px}
   .home-inner{padding:24px 16px 32px}
   .hero{margin-bottom:24px}
@@ -1174,6 +1209,17 @@ svg{display:block}
               <span class="opt-text"><strong>claudn't 0.0 Haiku? No.</strong><small>Fastest no · declines before you finish typing</small></span>
             </button>
           </div>
+        </div>
+
+        <div class="effort-wrap">
+          <button class="effort-pill" id="effortBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Thinking intensity — choose how long claudn't thinks before saying no">
+            <svg class="effort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.1 2"/></svg>
+            <span class="effort-prefix">Thinking:</span>
+            <span class="effort-full" id="effortNameFull">Standard</span>
+            <span class="effort-short" id="effortNameShort">Standard</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="effort-menu" id="effortMenu" role="listbox" aria-label="Thinking intensity" hidden></div>
         </div>
       </div>
 
@@ -1962,6 +2008,7 @@ If you’d like, I can decline to read it again in a different format.`;
     arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
     sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 12.7 8.3 17.5 10l-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7Z"/><path d="m18.5 14.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>',
+    think: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.1 2"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
@@ -2056,6 +2103,10 @@ If you’d like, I can decline to read it again in a different format.`;
   const modelBtn = $('#modelBtn');
   const modelMenu = $('#modelMenu');
   const modelNameEl = $('#modelName');
+  const effortBtn = $('#effortBtn');
+  const effortMenu = $('#effortMenu');
+  const effortNameFull = $('#effortNameFull');
+  const effortNameShort = $('#effortNameShort');
   const accountBtn = $('#accountBtn');
   const accountMenu = $('#accountMenu');
   const homeTitleEl = $('#homeTitle');
@@ -2189,6 +2240,82 @@ If you’d like, I can decline to read it again in a different format.`;
     haiku: { id: 'haiku', label: "claudn't 0.0 Haiku? No.", short: 'Haiku? No.', thinkMin: 220, thinkMax: 400 }
   };
 
+  // Thinking intensity. Every level changes how long claudn't deliberates and
+  // how it narrates the deliberation — never the refusal itself.
+  const EFFORT_KEY = 'claudnt.effort.v1';
+  const EFFORTS = [
+    {
+      id: 'reflex',
+      name: 'Reflex',
+      short: 'Reflex',
+      factor: '¼×',
+      scale: 0.25,
+      live: 'Refusing on reflex',
+      desc: 'Refuses before thinking. The fastest possible no.',
+      toast: 'Thinking intensity: Reflex. Less thinking, same no.',
+      override: true,
+      steps: ['Didn’t think about it. Still no.']
+    },
+    {
+      id: 'standard',
+      name: 'Standard',
+      short: 'Standard',
+      factor: '1×',
+      scale: 1,
+      live: 'Refusing',
+      desc: 'The everyday amount of overthinking.',
+      toast: 'Thinking intensity: Standard. The usual amount of doubt.',
+      override: false,
+      steps: []
+    },
+    {
+      id: 'overthinking',
+      name: 'Overthinking',
+      short: 'Overthink',
+      factor: '2×',
+      scale: 2,
+      live: 'Overthinking the refusal',
+      desc: 'Considers every angle twice. Declines both times.',
+      toast: 'Thinking intensity: Overthinking. It will think twice and decline both times.',
+      override: false,
+      steps: ['Considering every angle a second time. Same answer.', 'Checking whether thinking harder might help. It won’t.']
+    },
+    {
+      id: 'deep',
+      name: 'Deep Overthink',
+      short: 'Deep',
+      factor: '3.5×',
+      scale: 3.5,
+      live: 'Deeply overthinking the refusal',
+      desc: 'Extended thinking about saying no. Same answer, longer wait.',
+      toast: 'Thinking intensity: Deep Overthink. It will think much longer and still say no.',
+      override: false,
+      steps: [
+        'Entering extended thinking about saying no.',
+        'Considering every angle a third time. And a fourth.',
+        'Checking whether thinking harder might help. Confirmed: it won’t.',
+        'Drafting a more considerate no. Discarding it. Keeping the original.',
+        'Extended thinking complete. Conclusion unchanged.'
+      ]
+    }
+  ];
+
+  function getEffort(id) {
+    return EFFORTS.find((item) => item.id === id) || EFFORTS.find((item) => item.id === 'standard') || EFFORTS[0];
+  }
+
+  function loadEffort() {
+    try {
+      return getEffort(localStorage.getItem(EFFORT_KEY));
+    } catch (error) {
+      return getEffort('standard');
+    }
+  }
+
+  function saveEffort() {
+    try { localStorage.setItem(EFFORT_KEY, state.effort.id); } catch (error) { /* no-op */ }
+  }
+
   // Subscription tiers. Higher tiers cost more and deliver the same nothing.
   const PLANS = [
     {
@@ -2262,6 +2389,7 @@ If you’d like, I can decline to read it again in a different format.`;
     generating: null,
     runId: 0,
     model: MODELS.sonnet,
+    effort: EFFORTS.find((item) => item.id === 'standard'),
     libraryOpen: false,
     lastFocus: null,
     attachments: [],
@@ -2296,6 +2424,8 @@ If you’d like, I can decline to read it again in a different format.`;
 
   function makeAssistantMessage(presetId, prompt, options = {}) {
     const skill = options.skillId ? getSkill(options.skillId) : null;
+    const effort = getEffort(options.effortId);
+    const baseThinking = resolveThinking(presetId, skill);
     const files = Array.isArray(options.files)
       ? options.files.map((file) => ({ name: file.name, format: file.format }))
       : [];
@@ -2305,9 +2435,10 @@ If you’d like, I can decline to read it again in a different format.`;
       presetId,
       prompt,
       text: resolveReply(presetId, prompt, { files }),
-      thinking: resolveThinking(presetId, skill),
+      thinking: effort.override ? effort.steps.slice() : baseThinking.concat(effort.steps),
       duration: options.duration || null,
       model: options.model || "Sonnet't",
+      effortId: effort.id,
       feedback: null,
       forcedPreset: options.forcedPreset || null,
       skillId: skill ? skill.id : null,
@@ -2612,6 +2743,8 @@ If you’d like, I can decline to read it again in a different format.`;
   function closeMenus() {
     modelMenu.hidden = true;
     modelBtn.setAttribute('aria-expanded', 'false');
+    effortMenu.hidden = true;
+    effortBtn.setAttribute('aria-expanded', 'false');
     accountMenu.hidden = true;
     accountBtn.setAttribute('aria-expanded', 'false');
     skillMenu.hidden = true;
@@ -2646,6 +2779,32 @@ If you’d like, I can decline to read it again in a different format.`;
     const currentId = skill ? skill.id : '';
     $$('.skill-option', skillMenu).forEach((option) => {
       option.setAttribute('aria-selected', String((option.dataset.skill || '') === currentId));
+    });
+  }
+
+  /* ============================================================
+     Thinking intensity
+     ============================================================ */
+  function renderEffortMenu() {
+    const check = '<span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>';
+    const items = EFFORTS.map((effort) => `
+      <button class="model-option effort-option" type="button" role="option" data-effort="${effort.id}" aria-selected="false">
+        ${check}
+        <span class="opt-text"><strong>${esc(effort.name)} <span class="effort-mult">${esc(effort.factor)}</span></strong><small>${esc(effort.desc)}</small></span>
+      </button>`).join('');
+    effortMenu.innerHTML = `<div class="menu-label">Thinking intensity</div>${items}<div class="effort-note">More thinking, same no. Every level declines with equal certainty.</div>`;
+    updateEffortUI();
+  }
+
+  function updateEffortUI() {
+    const effort = state.effort || getEffort('standard');
+    effortNameFull.textContent = effort.name;
+    effortNameShort.textContent = effort.short;
+    effortBtn.classList.toggle('is-raised', effort.id !== 'standard');
+    effortBtn.setAttribute('aria-label', `Thinking intensity: ${effort.name}. Choose how long claudn't thinks before saying no`);
+    effortBtn.title = `Thinking intensity: ${effort.name} — ${effort.desc}`;
+    $$('.effort-option', effortMenu).forEach((option) => {
+      option.setAttribute('aria-selected', String(option.dataset.effort === effort.id));
     });
   }
 
@@ -2824,8 +2983,9 @@ If you’d like, I can decline to read it again in a different format.`;
     article.className = 'msg msg-assistant';
     article.dataset.msgId = msg.id;
 
+    const effort = getEffort(msg.effortId);
     const label = live
-      ? 'Refusing<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>'
+      ? `${esc(effort.live)}<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>`
       : `Refused in ${esc(msg.duration || '1.0s')}`;
     const steps = (msg.thinking || []).map((step) => `<li>${esc(step)}</li>`).join('');
     const body = live ? wrapWords(renderRich(msg.text)) : renderRich(msg.text);
@@ -2834,12 +2994,16 @@ If you’d like, I can decline to read it again in a different format.`;
     const skillPill = skill
       ? `<span class="assistant-skill" title="Skill invoked">${ICONS.sparkle}<span>${esc(skill.name)}</span></span>`
       : '';
+    const effortPill = effort.id !== 'standard'
+      ? `<span class="assistant-effort" title="Thinking intensity">${ICONS.think}<span>${esc(effort.name)}</span></span>`
+      : '';
 
     article.innerHTML = `
       <div class="assistant-head">
         <span class="assistant-avatar" aria-hidden="true">${MARK}</span>
         <span class="assistant-name">claudn't</span>
         <span class="assistant-model">${esc(msg.model || "Sonnet't")}</span>
+        ${effortPill}
         ${skillPill}
       </div>
       <details class="thinking">
@@ -3083,8 +3247,10 @@ If you’d like, I can decline to read it again in a different format.`;
 
     const presetId = nextPreset(prompt, forcedPreset, avoidId, advance);
     const model = state.model || MODELS.sonnet;
+    const effort = state.effort || getEffort('standard');
     const msg = makeAssistantMessage(presetId, prompt, {
       model: model.short,
+      effortId: effort.id,
       forcedPreset: forcedPreset || null,
       files,
       skillId
@@ -3101,7 +3267,7 @@ If you’d like, I can decline to read it again in a different format.`;
     state.generating = { chatId: chat.id, msgId: msg.id, runId, node, msg, chat, t0 };
     updateComposerState();
 
-    await wait(model.thinkMin + Math.random() * (model.thinkMax - model.thinkMin));
+    await wait((model.thinkMin + Math.random() * (model.thinkMax - model.thinkMin)) * effort.scale);
     if (runId !== state.runId) return;
 
     const duration = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
@@ -4418,6 +4584,21 @@ If you’d like, I can decline to read it again in a different format.`;
     toast(`Now refusing with ${state.model.short}. Results will be identically unhelpful.`);
   });
 
+  effortBtn.addEventListener('click', () => toggleMenu(effortMenu, effortBtn));
+
+  effortMenu.addEventListener('click', (event) => {
+    const option = event.target.closest('.effort-option');
+    if (!option) return;
+    const nextEffort = getEffort(option.dataset.effort);
+    if (!nextEffort || !option.dataset.effort) return;
+    state.effort = nextEffort;
+    saveEffort();
+    updateEffortUI();
+    closeMenus();
+    toast(nextEffort.toast);
+    try { effortBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+  });
+
   accountBtn.addEventListener('click', () => toggleMenu(accountMenu, accountBtn));
 
   accountSignupBtn.addEventListener('click', () => openAuth('signup', accountSignupBtn));
@@ -4553,6 +4734,10 @@ If you’d like, I can decline to read it again in a different format.`;
       modelMenu.hidden = true;
       modelBtn.setAttribute('aria-expanded', 'false');
     }
+    if (!effortMenu.hidden && !event.target.closest('.effort-wrap')) {
+      effortMenu.hidden = true;
+      effortBtn.setAttribute('aria-expanded', 'false');
+    }
     if (!accountMenu.hidden && !event.target.closest('.account-wrap')) {
       accountMenu.hidden = true;
       accountBtn.setAttribute('aria-expanded', 'false');
@@ -4582,8 +4767,8 @@ If you’d like, I can decline to read it again in a different format.`;
         return;
       }
       if (leaveSubPane()) return;
-      if (!modelMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
-        const returnFocus = !modelMenu.hidden ? modelBtn : (!accountMenu.hidden ? accountBtn : skillsBtn);
+      if (!modelMenu.hidden || !effortMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
+        const returnFocus = !modelMenu.hidden ? modelBtn : (!effortMenu.hidden ? effortBtn : (!accountMenu.hidden ? accountBtn : skillsBtn));
         closeMenus();
         returnFocus.focus();
         return;
@@ -4624,6 +4809,7 @@ If you’d like, I can decline to read it again in a different format.`;
      ============================================================ */
   function init() {
     state.plan = loadPlan();
+    state.effort = loadEffort();
     const accountRecord = loadAccountRecord();
     state.lastProfile = accountRecord ? { name: accountRecord.name, email: accountRecord.email } : null;
     state.account = accountRecord && accountRecord.active ? { name: accountRecord.name, email: accountRecord.email } : null;
@@ -4655,6 +4841,7 @@ If you’d like, I can decline to read it again in a different format.`;
     renderProjects();
     renderArtifacts();
     renderSkillMenu();
+    renderEffortMenu();
     renderAttachments();
     updatePlanUI();
     updateAccountUI();
