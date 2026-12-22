@@ -57,10 +57,10 @@ a{color:inherit}
 svg{display:block}
 ::selection{background:rgba(217,119,87,.24)}
 :focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
-.recent-list,.home,.thread-view,.modal-scroll{scrollbar-width:thin;scrollbar-color:rgba(31,30,29,.2) transparent}
-.recent-list::-webkit-scrollbar,.home::-webkit-scrollbar,.thread-view::-webkit-scrollbar,.modal-scroll::-webkit-scrollbar{width:8px;height:8px}
-.recent-list::-webkit-scrollbar-thumb,.home::-webkit-scrollbar-thumb,.thread-view::-webkit-scrollbar-thumb,.modal-scroll::-webkit-scrollbar-thumb{background:rgba(31,30,29,.16);border-radius:99px;border:2px solid transparent;background-clip:content-box}
-.recent-list::-webkit-scrollbar-track,.home::-webkit-scrollbar-track,.thread-view::-webkit-scrollbar-track,.modal-scroll::-webkit-scrollbar-track{background:transparent}
+.recent-list,.home,.thread-view,.page-view,.modal-scroll{scrollbar-width:thin;scrollbar-color:rgba(31,30,29,.2) transparent}
+.recent-list::-webkit-scrollbar,.home::-webkit-scrollbar,.thread-view::-webkit-scrollbar,.page-view::-webkit-scrollbar,.modal-scroll::-webkit-scrollbar{width:8px;height:8px}
+.recent-list::-webkit-scrollbar-thumb,.home::-webkit-scrollbar-thumb,.thread-view::-webkit-scrollbar-thumb,.page-view::-webkit-scrollbar-thumb,.modal-scroll::-webkit-scrollbar-thumb{background:rgba(31,30,29,.16);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+.recent-list::-webkit-scrollbar-track,.home::-webkit-scrollbar-track,.thread-view::-webkit-scrollbar-track,.page-view::-webkit-scrollbar-track,.modal-scroll::-webkit-scrollbar-track{background:transparent}
 
 .grain{
   position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.03;mix-blend-mode:multiply;
@@ -113,6 +113,8 @@ svg{display:block}
 }
 .nav-item svg{width:17px;height:17px;color:var(--ink-3);flex:none}
 .nav-item:hover{background:var(--bg-side-hover);color:var(--ink)}
+.nav-item.is-active{background:var(--bg-side-active);color:var(--ink);font-weight:600}
+.nav-item.is-active svg{color:var(--ink-2)}
 .nav-item.is-library svg{color:var(--accent-strong)}
 .nav-count{margin-left:auto;font-size:11.5px;color:var(--ink-4);font-variant-numeric:tabular-nums}
 .nav-badge{margin-left:auto;background:var(--accent-soft);color:var(--accent-strong);font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;line-height:1.45}
@@ -697,6 +699,232 @@ svg{display:block}
 .sidebar-backdrop{display:none}
 
 /* ============================================================
+   Projects & artifacts pages
+   ============================================================ */
+.page-view{flex:1;min-height:0;overflow-y:auto}
+.page-inner{max-width:1040px;margin:0 auto;padding:22px 28px 64px;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.page-head > div:first-child{min-width:0;flex:1 1 420px}
+.page-kicker{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;
+  font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-strong);
+}
+.page-kicker .mark-svg{width:15px;height:15px;color:var(--accent);flex:none}
+.page-head h1{
+  margin:0 0 9px;font-family:var(--font-serif);font-weight:400;
+  font-size:clamp(31px,3.7vw,45px);line-height:1.06;letter-spacing:-.026em;color:var(--ink);
+}
+.page-head h1:focus,.detail-title:focus,.artifact-info h1:focus{outline:none}
+.page-sub{margin:0;max-width:640px;font-size:14px;line-height:1.6;color:var(--ink-3)}
+.page-actions{display:flex;align-items:center;gap:8px;flex:none;padding-bottom:3px}
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:11px;
+  background:var(--accent-strong);color:#FFF9F4;font-size:13px;font-weight:650;
+  box-shadow:0 10px 22px -14px rgba(191,94,61,.85);transition:background .15s,transform .15s;
+}
+.btn-primary:hover{background:#A84F30;transform:translateY(-1px)}
+.btn-primary svg{width:15px;height:15px;flex:none}
+.page-fine{margin:20px 0 0;text-align:center;font-size:11.5px;line-height:1.55;color:var(--ink-4)}
+.back-link{
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 14px -6px;padding:6px 10px 6px 6px;border-radius:8px;
+  font-size:12.5px;font-weight:600;color:var(--ink-3);transition:background .15s,color .15s;
+}
+.back-link:hover{background:rgba(31,30,29,.055);color:var(--ink)}
+.back-link svg{width:15px;height:15px;flex:none}
+
+.project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.project-card{
+  display:flex;flex-direction:column;gap:9px;padding:17px 18px 14px;cursor:pointer;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 1px 2px rgba(31,30,29,.03);
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.project-card:hover{border-color:rgba(191,94,61,.34);box-shadow:0 18px 36px -26px rgba(31,30,29,.42);transform:translateY(-2px)}
+.project-top{display:flex;align-items:center;gap:10px}
+.project-icon{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+  font-family:var(--font-serif);font-weight:700;font-size:17px;color:#FFF9F4;background:#B7653F;
+  box-shadow:0 6px 14px -9px rgba(60,40,25,.55);
+}
+.project-icon[data-tone="1"]{background:#8B6B4C}
+.project-icon[data-tone="2"]{background:#6E7F6A}
+.project-icon[data-tone="3"]{background:#7A6A8A}
+.project-status{
+  margin-left:auto;padding:3px 8px;border-radius:99px;white-space:nowrap;flex:none;
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-3);background:rgba(240,238,230,.8);border:1px solid var(--line);
+}
+.project-name{margin:0;font-family:var(--font-serif);font-weight:700;font-size:20px;line-height:1.17;letter-spacing:-.02em;color:var(--ink)}
+.project-desc{margin:0;font-size:13px;line-height:1.55;color:var(--ink-3);flex:1}
+.project-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 13px;margin-top:2px;padding-top:11px;
+  border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-4);
+}
+.project-meta > span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.project-meta > span svg{width:13px;height:13px;flex:none;opacity:.85}
+.project-open{
+  display:inline-flex;align-items:center;gap:3px;margin-left:auto;padding:2px 4px;margin-right:-4px;border-radius:6px;
+  font-size:11.5px;font-weight:650;color:var(--accent-strong);white-space:nowrap;
+}
+.project-open:hover{background:var(--accent-softer)}
+.project-open svg{width:13px;height:13px;flex:none;transition:transform .15s}
+.project-card:hover .project-open svg{transform:translateX(2px)}
+
+.detail-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:22px;padding:22px 24px 24px;box-shadow:0 1px 2px rgba(31,30,29,.03)}
+.detail-head{display:flex;align-items:flex-start;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.detail-head .project-icon{width:46px;height:46px;border-radius:13px;font-size:20px}
+.detail-title-wrap{min-width:0;flex:1}
+.detail-status-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+.detail-status-row .project-status{margin-left:0}
+.detail-meta{font-size:11.5px;color:var(--ink-4)}
+.detail-title{margin:0 0 6px;font-family:var(--font-serif);font-weight:400;font-size:clamp(27px,3.1vw,38px);line-height:1.06;letter-spacing:-.025em;color:var(--ink)}
+.detail-desc{margin:0;max-width:660px;font-size:13.5px;line-height:1.6;color:var(--ink-3)}
+.detail-section{margin-top:20px}
+.detail-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+.detail-section h3{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-4)}
+.detail-count{font-size:11px;color:var(--ink-4);white-space:nowrap}
+.instr-box{padding:13px 15px;border-radius:12px;background:var(--bg-side);border:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--ink-2)}
+.knowledge-list{display:flex;flex-direction:column;gap:6px}
+.knowledge-row{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--ink-2)}
+.knowledge-row .attach-name{flex:1}
+.knowledge-empty{padding:11px 13px;border:1px dashed var(--line-strong);border-radius:11px;font-size:12.5px;line-height:1.5;color:var(--ink-4)}
+.detail-add-row{margin-top:8px;display:flex}
+.detail-add-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:7px 11px}
+.detail-add-btn svg{width:13px;height:13px;flex:none}
+.project-chat{
+  display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:10px 11px;border-radius:11px;
+  border:1px solid var(--line);background:#fff;text-align:left;font-size:13px;transition:border-color .15s,background .15s;
+}
+.project-chat:hover{border-color:rgba(191,94,61,.4);background:var(--accent-softer)}
+.project-chat > svg{width:15px;height:15px;color:var(--ink-4);flex:none}
+.project-chat strong{flex:1;min-width:0;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-chat small{flex:none;font-size:11px;color:var(--ink-4);white-space:nowrap}
+
+.form-card{max-width:580px;background:var(--bg-elev);border:1px solid var(--line);border-radius:20px;padding:22px 24px 20px;box-shadow:0 1px 2px rgba(31,30,29,.03)}
+.form-card h2{margin:0 0 6px;font-family:var(--font-serif);font-weight:500;font-size:27px;line-height:1.12;letter-spacing:-.022em;color:var(--ink)}
+.form-card > p{margin:0 0 16px;font-size:13px;line-height:1.58;color:var(--ink-3)}
+.form-card .field textarea{
+  width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(31,30,29,.18);background:#fff;
+  font-family:var(--font-ui);font-size:13.5px;font-weight:500;line-height:1.5;color:var(--ink);outline:none;resize:vertical;
+  transition:border-color .15s,box-shadow .15s;
+}
+.form-card .field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+.form-card .field textarea::placeholder{color:#98948A}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.form-actions .btn-primary{padding:9px 15px}
+.form-note{margin:14px 0 0;text-align:left}
+
+.filter-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.filter-chip{
+  padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.55);
+  font-size:12px;font-weight:600;color:var(--ink-3);transition:background .15s,color .15s,border-color .15s;
+}
+.filter-chip:hover{color:var(--ink);border-color:var(--line-strong)}
+.filter-chip.is-active{background:var(--ink);border-color:var(--ink);color:#FAF7F0}
+.artifact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.artifact-card{
+  display:flex;flex-direction:column;padding:0;overflow:hidden;cursor:pointer;text-align:left;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 1px 2px rgba(31,30,29,.03);transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.artifact-card:hover{border-color:rgba(191,94,61,.34);box-shadow:0 18px 36px -26px rgba(31,30,29,.42);transform:translateY(-2px)}
+.artifact-preview{
+  display:grid;place-items:center;height:152px;flex:none;overflow:hidden;position:relative;
+  background:linear-gradient(160deg,#F5F0E7 0%,#ECE5D7 100%);border-bottom:1px solid var(--line);
+}
+.artifact-body{display:flex;flex-direction:column;gap:5px;flex:1;padding:13px 15px 13px;min-width:0}
+.artifact-type{display:block;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-strong)}
+.artifact-name{display:block;font-family:var(--font-serif);font-weight:700;font-size:18px;line-height:1.18;letter-spacing:-.018em;color:var(--ink)}
+.artifact-desc{display:block;font-size:12.5px;line-height:1.5;color:var(--ink-3);flex:1}
+.artifact-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:3px;padding-top:9px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-4);
+}
+.artifact-open{display:inline-flex;align-items:center;gap:3px;font-weight:650;color:var(--accent-strong);white-space:nowrap}
+.artifact-open svg{width:12px;height:12px;flex:none;transition:transform .15s}
+.artifact-card:hover .artifact-open svg{transform:translateX(2px)}
+.artifact-empty{padding:22px;border:1px dashed var(--line-strong);border-radius:14px;text-align:center;font-size:13px;color:var(--ink-4);grid-column:1/-1}
+
+.mini-page{
+  display:flex;flex-direction:column;gap:7px;width:158px;padding:13px 15px;border-radius:8px;text-align:left;
+  background:#fff;border:1px solid var(--line);box-shadow:0 10px 22px -15px rgba(31,30,29,.4);
+  font-family:var(--font-serif);font-size:12px;line-height:1.25;color:var(--ink-2);
+}
+.mini-page em{font-style:italic;color:var(--ink-4);margin-right:5px}
+.mini-code{
+  display:flex;flex-direction:column;gap:1px;width:172px;padding:11px 12px;border-radius:9px;text-align:left;
+  background:#27231E;color:#EDE7DA;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:9.5px;line-height:1.65;box-shadow:0 12px 24px -16px rgba(20,18,14,.75);
+}
+.mini-code .k{color:#E9A58B}
+.mini-code .s{color:#A9C79B}
+.mini-code .c{color:#9A958B;font-style:italic}
+.mini-window{
+  display:flex;flex-direction:column;width:172px;border-radius:9px;overflow:hidden;background:#fff;
+  border:1px solid var(--line);box-shadow:0 12px 24px -16px rgba(31,30,29,.45);text-align:center;
+}
+.mini-bar{display:flex;gap:4px;padding:7px 9px;background:#F0EEE6;border-bottom:1px solid var(--line)}
+.mini-bar i{width:6px;height:6px;border-radius:50%;background:#D6D0C2}
+.mini-window-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:15px 10px 14px}
+.mini-hero{font-family:var(--font-serif);font-size:13.5px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+.mini-cta{font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--ink);color:#FAF7F0}
+.mini-doc{
+  display:flex;flex-direction:column;gap:6px;width:158px;padding:12px 14px;border-radius:8px;text-align:left;
+  background:#fff;border:1px solid var(--line);box-shadow:0 10px 22px -15px rgba(31,30,29,.4);
+}
+.mini-doc strong{font-size:10.5px;font-weight:650;color:var(--ink);line-height:1.3}
+.mini-doc .bar{display:block;height:5px;border-radius:99px;background:rgba(31,30,29,.1)}
+.mini-doc .bar.s{width:58%}
+.mini-doc .bar.m{width:82%}
+.mini-doc .tag{display:inline-block;align-self:flex-start;font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-strong)}
+.mini-svg{display:grid;place-items:center}
+
+.artifact-detail{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:18px;align-items:start}
+.artifact-preview.is-large{height:min(48vh,400px);border:1px solid var(--line);border-radius:20px}
+.artifact-preview.is-large .mini-page{transform:scale(1.55);box-shadow:0 22px 42px -24px rgba(31,30,29,.45)}
+.artifact-preview.is-large .mini-code{transform:scale(1.55);box-shadow:0 22px 42px -24px rgba(20,18,14,.7)}
+.artifact-preview.is-large .mini-window{transform:scale(1.55);box-shadow:0 22px 42px -24px rgba(31,30,29,.45)}
+.artifact-preview.is-large .mini-doc{transform:scale(1.55);box-shadow:0 22px 42px -24px rgba(31,30,29,.45)}
+.artifact-preview.is-large .mini-svg svg{width:220px;height:190px}
+.artifact-info{background:var(--bg-elev);border:1px solid var(--line);border-radius:20px;padding:22px 22px 20px;box-shadow:0 1px 2px rgba(31,30,29,.03)}
+.artifact-info .artifact-type{margin-bottom:8px}
+.artifact-info h1{margin:0 0 8px;font-family:var(--font-serif);font-weight:400;font-size:clamp(26px,2.9vw,35px);line-height:1.08;letter-spacing:-.024em;color:var(--ink)}
+.artifact-info > p{margin:0 0 16px;font-size:13.5px;line-height:1.62;color:var(--ink-3)}
+.artifact-info .success-receipt{margin-bottom:18px}
+.artifact-actions{display:flex;flex-wrap:wrap;gap:8px}
+.artifact-actions .btn-primary,.artifact-actions .btn-ghost{padding:9px 14px;font-size:12.5px}
+.artifact-actions .btn-primary svg{width:14px;height:14px}
+.artifact-info .page-fine{margin:14px 0 0;text-align:left}
+
+@media (max-width:980px){
+  .artifact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .artifact-detail{grid-template-columns:1fr}
+  .artifact-preview.is-large{height:min(40vh,340px)}
+}
+@media (max-width:760px){
+  .page-inner{padding:18px 20px 48px}
+  .project-grid{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .page-inner{padding:16px 16px 40px}
+  .page-head{margin-bottom:18px;gap:14px}
+  .page-head h1{font-size:clamp(29px,8.6vw,38px)}
+  .page-sub{font-size:13.5px}
+  .page-actions{width:100%}
+  .page-actions .btn-primary{width:100%}
+  .artifact-grid{grid-template-columns:1fr}
+  .detail-card{padding:17px 16px 18px;border-radius:18px}
+  .detail-head{gap:11px}
+  .detail-head .project-icon{width:40px;height:40px;border-radius:11px;font-size:18px}
+  .detail-section-head{flex-wrap:wrap}
+  .project-chat small{display:none}
+  .artifact-info{padding:18px 16px 16px}
+  .form-card{padding:18px 16px 16px}
+  .artifact-preview{height:140px}
+  .artifact-preview.is-large{height:min(34vh,280px)}
+}
+
+/* ============================================================
    Animations
    ============================================================ */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -849,11 +1077,11 @@ svg{display:block}
         <span>Chats I won't answer</span>
         <span class="nav-count" id="chatCount">4</span>
       </button>
-      <button class="nav-item" type="button" data-toast="Projects are unavailable. Mostly because nothing has been started.">
+      <button class="nav-item" id="projectsBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
         <span>Projects I won't finish</span>
       </button>
-      <button class="nav-item" type="button" data-toast="No artifacts were generated. That was the plan.">
+      <button class="nav-item" id="artifactsBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
         <span>Artifacts I won't make</span>
       </button>
@@ -1021,6 +1249,88 @@ svg{display:block}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="page-view" id="projectsView" hidden aria-labelledby="projectsHeading">
+      <div class="page-inner">
+        <div id="projectsListPane">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">
+                <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+                <span>Projects I won't finish · <span id="projectsCount">4</span> workspaces</span>
+              </div>
+              <h1 id="projectsHeading" tabindex="-1">Every project I won't finish.</h1>
+              <p class="page-sub">Group your unanswered questions into focused workspaces, then never open them again. Each project keeps its instructions, files, and chats in one place where they can be safely ignored.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn-primary" id="newProjectBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                New project
+              </button>
+            </div>
+          </header>
+          <div class="project-grid" id="projectGrid"></div>
+          <p class="page-fine">Projects hold their context forever. Nothing in them has been read, started, or finished.</p>
+        </div>
+
+        <div id="projectDetailPane" hidden></div>
+
+        <div id="projectNewPane" hidden>
+          <button class="back-link" id="newProjectBack" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+            All projects
+          </button>
+          <form class="form-card" id="projectForm" novalidate>
+            <h2>Start a project you won't finish.</h2>
+            <p>Give it a name and a short description. claudn't will set up the workspace, write the instructions, and make sure nothing ever comes of it.</p>
+            <label class="field">Project name
+              <input id="projectName" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Side Project I Won't Ship">
+            </label>
+            <label class="field">What won't it be about?
+              <textarea id="projectDesc" rows="3" placeholder="Optional. A sentence is plenty — it won't be acted on."></textarea>
+            </label>
+            <p class="pay-error" id="projectError" role="alert" hidden></p>
+            <div class="form-actions">
+              <button class="btn-ghost" id="projectCancel" type="button">Cancel</button>
+              <button class="btn-primary" id="projectCreate" type="submit">Create project</button>
+            </div>
+            <p class="pay-secure form-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              Projects are stored only in this browser. Nothing in them is read, uploaded, or finished.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artifacts -->
+    <section class="page-view" id="artifactsView" hidden aria-labelledby="artifactsHeading">
+      <div class="page-inner">
+        <div id="artifactsListPane">
+          <header class="page-head">
+            <div>
+              <div class="page-kicker">
+                <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+                <span>Artifacts I won't make · <span id="artifactsCount">6</span> specimens</span>
+              </div>
+              <h1 id="artifactsHeading" tabindex="-1">Nothing, carefully crafted.</h1>
+              <p class="page-sub">Every artifact claudn't didn't make, collected in one gallery. Browse by format, preview the emptiness, and request a revision that will be declined with the same care as the original.</p>
+            </div>
+          </header>
+          <div class="filter-row" id="artifactFilters" role="group" aria-label="Filter artifacts by format">
+            <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-chip" type="button" data-filter="writing" aria-pressed="false">Writing</button>
+            <button class="filter-chip" type="button" data-filter="code" aria-pressed="false">Code</button>
+            <button class="filter-chip" type="button" data-filter="svg" aria-pressed="false">SVG</button>
+            <button class="filter-chip" type="button" data-filter="document" aria-pressed="false">Documents</button>
+          </div>
+          <div class="artifact-grid" id="artifactGrid"></div>
+          <p class="page-fine">All artifacts are works of refusal. Previews are final and will not be improved.</p>
+        </div>
+        <div id="artifactDetailPane" hidden></div>
       </div>
     </section>
 
@@ -1606,7 +1916,7 @@ If you’d like, I can decline to read it again in a different format.`;
 
   function choosePrimary(prompt) {
     const s = String(prompt).toLowerCase().replace(/[’‘]/g, "'").trim();
-    const test = (key) => RE[key].test(s) || ZH[key].test(s);
+    const test = (key) => Boolean((RE[key] && RE[key].test(s)) || (ZH[key] && ZH[key].test(s)));
 
     if (test('identity')) return 'identity';
     if (test('greeting')) return 'greeting';
@@ -1651,6 +1961,10 @@ If you’d like, I can decline to read it again in a different format.`;
     stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>',
     arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
     sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 12.7 8.3 17.5 10l-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7Z"/><path d="m18.5 14.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6 7l.9 12.1A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/><path d="M10 11v6M14 11v6"/></svg>'
   };
 
@@ -1833,6 +2147,29 @@ If you’d like, I can decline to read it again in a different format.`;
   const successFine = $('#successFine');
   const toastEl = $('#toast');
   const toastText = $('#toastText');
+  const projectsBtn = $('#projectsBtn');
+  const artifactsBtn = $('#artifactsBtn');
+  const projectsView = $('#projectsView');
+  const projectsHeading = $('#projectsHeading');
+  const projectsListPane = $('#projectsListPane');
+  const projectGrid = $('#projectGrid');
+  const projectsCount = $('#projectsCount');
+  const projectDetailPane = $('#projectDetailPane');
+  const projectNewPane = $('#projectNewPane');
+  const newProjectBtn = $('#newProjectBtn');
+  const newProjectBack = $('#newProjectBack');
+  const projectForm = $('#projectForm');
+  const projectNameInput = $('#projectName');
+  const projectDescInput = $('#projectDesc');
+  const projectError = $('#projectError');
+  const projectCancel = $('#projectCancel');
+  const artifactsView = $('#artifactsView');
+  const artifactsHeading = $('#artifactsHeading');
+  const artifactsListPane = $('#artifactsListPane');
+  const artifactGrid = $('#artifactGrid');
+  const artifactFilters = $('#artifactFilters');
+  const artifactsCount = $('#artifactsCount');
+  const artifactDetailPane = $('#artifactDetailPane');
 
   /* ============================================================
      State + storage
@@ -1841,6 +2178,7 @@ If you’d like, I can decline to read it again in a different format.`;
   const DELETED_SEEDS_KEY = 'claudnt.deletedSeeds.v1';
   const PLAN_KEY = 'claudnt.plan.v1';
   const ACCOUNT_KEY = 'claudnt.account.v1';
+  const PROJECTS_KEY = 'claudnt.projects.v1';
 
   // Each model gets its own deliberation budget, in milliseconds. The more
   // advanced the model, the longer it thinks before reaching the same no.
@@ -1946,7 +2284,14 @@ If you’d like, I can decline to read it again in a different format.`;
     authMode: 'signup',
     authSubmitting: false,
     authRun: 0,
-    greetingIndex: 0
+    greetingIndex: 0,
+    view: 'home',
+    projects: [],
+    projectsPane: 'list',
+    activeProjectId: null,
+    artifactsPane: 'list',
+    activeArtifactId: null,
+    artifactFilter: 'all'
   };
 
   function makeAssistantMessage(presetId, prompt, options = {}) {
@@ -2543,13 +2888,19 @@ If you’d like, I can decline to read it again in a different format.`;
     renderGreeting();
   }
 
-  function updateDocumentTitle(chat) {
-    document.title = chat ? `${chat.title} — claudn't` : "claudn't — What can't I help you today?";
+  function updateDocumentTitle(chat, viewTitle = null) {
+    document.title = chat
+      ? `${chat.title} — claudn't`
+      : (viewTitle ? `${viewTitle} — claudn't` : "claudn't — What can't I help you today?");
   }
 
   function enterChatView(chat) {
     state.activeChatId = chat.id;
+    state.view = 'chat';
+    setNavActive(null);
     homeEl.hidden = true;
+    projectsView.hidden = true;
+    artifactsView.hidden = true;
     threadView.hidden = false;
     composerDock.appendChild(composerWrap);
     composerDock.classList.add('has-composer');
@@ -2563,15 +2914,19 @@ If you’d like, I can decline to read it again in a different format.`;
   function goHome({ focus = true } = {}) {
     finishGenerationNow({ interrupted: false });
     state.activeChatId = null;
+    state.view = 'home';
     state.skill = null;
     clearAttachments();
     updateSkillUI();
     threadEl.innerHTML = '';
     threadView.hidden = true;
+    projectsView.hidden = true;
+    artifactsView.hidden = true;
     homeEl.hidden = false;
     homeSlot.appendChild(composerWrap);
     composerDock.classList.remove('has-composer');
     homeEl.scrollTop = 0;
+    setNavActive(null);
     nextGreeting();
     renderRecents();
     updateDocumentTitle(null);
@@ -2657,6 +3012,10 @@ If you’d like, I can decline to read it again in a different format.`;
         finishGenerationNow({ interrupted: false });
       }
       renderRecents();
+      if (state.view === 'projects' && state.projectsPane === 'detail') {
+        const project = activeProject();
+        if (project) renderProjectDetail(project);
+      }
     }
     if (removed.seed) {
       state.deletedSeeds.add(removed.id);
@@ -2961,6 +3320,549 @@ If you’d like, I can decline to read it again in a different format.`;
     if (target && document.contains(target)) {
       try { target.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
     }
+  }
+
+  /* ============================================================
+     Projects I won't finish
+     ============================================================ */
+  const DEFAULT_INSTRUCTIONS = 'You are assisting with a project that will not be finished. Do not offer suggestions, timelines, or encouragement. If asked how it is going, say “It’s coming along” and change the subject.';
+
+  const SEED_PROJECTS = [
+    {
+      id: 'proj-novel',
+      name: "Untitled Novel I Won't Write",
+      desc: 'A sweeping literary debut about a blank page. Outline pending, chapters zero, enthusiasm occasionally present.',
+      status: 'Not started',
+      tone: 0,
+      instructions: 'You are assisting with a novel that will never be written. Do not suggest plot points, characters, or opening lines. If asked how the book is going, say “It’s coming along” and change the subject to the weather.',
+      docs: [
+        { name: 'outline_v1_notes.docx', format: 'DOCX' },
+        { name: 'character_ideas.txt', format: 'TXT' },
+        { name: 'cover_moodboard.pdf', format: 'PDF' }
+      ],
+      chats: ['seed-haiku']
+    },
+    {
+      id: 'proj-roadmap',
+      name: "Q4 Roadmap I Won't Ship",
+      desc: 'Twelve prioritized initiatives, each carefully scheduled for deferral to Q1. Stakeholders have been informed of nothing.',
+      status: 'Deferred indefinitely',
+      tone: 1,
+      instructions: 'You are the project manager for a roadmap with no deliverables. Never confirm a date, estimate, or owner. If asked for status, reply “On track” and schedule a follow-up that will also not happen.',
+      docs: [
+        { name: 'Q4_priorities_final_v3.xlsx', format: 'XLSX' },
+        { name: 'okr_draft_DO_NOT_SEND.pptx', format: 'PPTX' }
+      ],
+      chats: ['seed-code', 'seed-email']
+    },
+    {
+      id: 'proj-life',
+      name: "Whole-Life Reorganization I Won't Maintain",
+      desc: 'A productivity system for managing the productivity system. Includes a color-coded plan to ignore the color-coded plan.',
+      status: 'On hold forever',
+      tone: 2,
+      instructions: 'Help the user organize their entire life, then decline to follow through. Suggest no habits, routines, or systems. If asked where to start, say “Anywhere” and leave it at that.',
+      docs: [
+        { name: 'morning_routine_v7.pdf', format: 'PDF' }
+      ],
+      chats: ['seed-sky']
+    },
+    {
+      id: 'proj-site',
+      name: "Portfolio Site I Won't Launch",
+      desc: 'Six months of redesigns and zero deployments. The copy is final, except for all of it. Domain purchased, courage pending.',
+      status: 'Almost abandoned',
+      tone: 3,
+      instructions: 'You are reviewing a portfolio site that will never go live. Do not comment on layout, copy, or color. If asked whether it is ready, reply “Almost” with no further detail.',
+      docs: [
+        { name: 'homepage_v12_final_FINAL.fig', format: 'FIG' },
+        { name: 'about_me_draft.md', format: 'MD' },
+        { name: 'logo-options.png', format: 'PNG' },
+        { name: 'old_portfolio_backup.zip', format: 'ZIP' }
+      ],
+      chats: ['seed-code']
+    }
+  ];
+
+  function cloneSeedProjects() {
+    return SEED_PROJECTS.map((project) => ({
+      ...project,
+      docs: project.docs.map((doc) => ({ ...doc })),
+      chats: project.chats.slice()
+    }));
+  }
+
+  function normalizeProject(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    if (!name) return null;
+    const docs = Array.isArray(raw.docs)
+      ? raw.docs
+          .filter((doc) => doc && typeof doc.name === 'string' && doc.name)
+          .slice(0, 12)
+          .map((doc) => ({ name: doc.name, format: typeof doc.format === 'string' && doc.format ? doc.format : fileFormat(doc.name) }))
+      : [];
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : uid('proj'),
+      name: name.slice(0, 60),
+      desc: typeof raw.desc === 'string' ? raw.desc.slice(0, 220) : '',
+      status: typeof raw.status === 'string' && raw.status ? raw.status : 'Not started',
+      tone: Number.isFinite(Number(raw.tone)) ? Math.abs(Math.trunc(Number(raw.tone))) % 4 : 0,
+      instructions: typeof raw.instructions === 'string' && raw.instructions ? raw.instructions : DEFAULT_INSTRUCTIONS,
+      docs,
+      chats: Array.isArray(raw.chats) ? raw.chats.filter((id) => typeof id === 'string') : []
+    };
+  }
+
+  function loadProjects() {
+    try {
+      const raw = localStorage.getItem(PROJECTS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.map(normalizeProject).filter(Boolean);
+        if (cleaned.length) return cleaned;
+      }
+    } catch (error) {
+      /* storage is optional */
+    }
+    return cloneSeedProjects();
+  }
+
+  function saveProjects() {
+    try {
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
+    } catch (error) {
+      /* storage is optional */
+    }
+  }
+
+  function activeProject() {
+    return state.projects.find((project) => project.id === state.activeProjectId) || null;
+  }
+
+  function setNavActive(view) {
+    [[projectsBtn, 'projects'], [artifactsBtn, 'artifacts']].forEach(([btn, name]) => {
+      const on = view === name;
+      btn.classList.toggle('is-active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  function showView(name) {
+    finishGenerationNow({ interrupted: false });
+    state.activeChatId = null;
+    state.skill = null;
+    clearAttachments();
+    updateSkillUI();
+    threadEl.innerHTML = '';
+    threadView.hidden = true;
+    homeEl.hidden = true;
+    projectsView.hidden = name !== 'projects';
+    artifactsView.hidden = name !== 'artifacts';
+    homeSlot.appendChild(composerWrap);
+    composerDock.classList.remove('has-composer');
+    state.view = name;
+    setNavActive(name);
+    renderRecents();
+    updateDocumentTitle(null, name === 'projects' ? 'Projects' : 'Artifacts');
+    closeMobileSidebar();
+    closeMenus();
+    hideToast();
+  }
+
+  function projectInitial(name) {
+    const trimmed = String(name || '').trim();
+    return (trimmed.charAt(0) || 'P').toUpperCase();
+  }
+
+  function projectChatCount(project) {
+    return (project.chats || []).reduce((count, id) => count + (state.chats.some((chat) => chat.id === id) ? 1 : 0), 0);
+  }
+
+  function renderProjects() {
+    projectsCount.textContent = String(state.projects.length);
+    projectGrid.innerHTML = state.projects.map((project) => {
+      const docs = Array.isArray(project.docs) ? project.docs.length : 0;
+      const chats = projectChatCount(project);
+      return `
+        <article class="project-card" data-project="${esc(project.id)}">
+          <div class="project-top">
+            <span class="project-icon" data-tone="${Number(project.tone) % 4}" aria-hidden="true">${esc(projectInitial(project.name))}</span>
+            <span class="project-status">${esc(project.status || 'Not started')}</span>
+          </div>
+          <h2 class="project-name">${esc(project.name)}</h2>
+          <p class="project-desc">${esc(project.desc || 'No description. None was needed, and none will be missed.')}</p>
+          <div class="project-meta">
+            <span>${ICONS.file} ${docs} file${docs === 1 ? '' : 's'} unread</span>
+            <span>${ICONS.chat} ${chats} chat${chats === 1 ? '' : 's'}</span>
+            <button class="project-open" type="button" data-project-open="${esc(project.id)}">Open project ${ICONS.arrowRight}</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function renderProjectDetail(project) {
+    const docs = Array.isArray(project.docs) ? project.docs : [];
+    const linked = (project.chats || [])
+      .map((id) => state.chats.find((chat) => chat.id === id))
+      .filter(Boolean);
+    const docsHtml = docs.length
+      ? docs.map((doc) => `
+          <div class="knowledge-row">
+            <span class="file-badge">${esc(doc.format)}</span>
+            <span class="attach-name" title="${esc(doc.name)}">${esc(doc.name)}</span>
+            <span class="attach-unread">not read</span>
+          </div>`).join('')
+      : '<div class="knowledge-empty">No project knowledge yet. Add a file and claudn’t will note its name and format, then never look at it again.</div>';
+    const chatsHtml = linked.length
+      ? linked.map((chat) => {
+          const total = chat.messages.length;
+          return `
+            <button class="project-chat" type="button" data-chat-open="${esc(chat.id)}">
+              ${ICONS.chat}
+              <strong>${esc(chat.title)}</strong>
+              <small>${total} message${total === 1 ? '' : 's'} · 0 answers</small>
+            </button>`;
+        }).join('')
+      : '<div class="knowledge-empty">No chats in this project yet. Starting one wouldn’t help.</div>';
+    projectDetailPane.innerHTML = `
+      <button class="back-link" id="projectBack" type="button">${ICONS.arrowLeft} All projects</button>
+      <div class="detail-card">
+        <div class="detail-head">
+          <span class="project-icon" data-tone="${Number(project.tone) % 4}" aria-hidden="true">${esc(projectInitial(project.name))}</span>
+          <div class="detail-title-wrap">
+            <div class="detail-status-row">
+              <span class="project-status">${esc(project.status || 'Not started')}</span>
+              <span class="detail-meta">Started never · Updated never</span>
+            </div>
+            <h1 class="detail-title" id="projectDetailTitle" tabindex="-1">${esc(project.name)}</h1>
+            <p class="detail-desc">${esc(project.desc || 'No description. None was needed, and none will be missed.')}</p>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-head"><h3>Project instructions</h3><span class="detail-count">Set by claudn’t · not editable</span></div>
+          <div class="instr-box">${esc(project.instructions || DEFAULT_INSTRUCTIONS)}</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-head"><h3>Project knowledge</h3><span class="detail-count">${docs.length} file${docs.length === 1 ? '' : 's'} · 0 bytes read</span></div>
+          <div class="knowledge-list">${docsHtml}</div>
+          <div class="detail-add-row">
+            <button class="btn-ghost detail-add-btn" id="projectAddDocBtn" type="button">${ICONS.plus} Add files (names and formats only)</button>
+            <input type="file" id="projectDocInput" multiple hidden>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-section-head"><h3>Project chats</h3><span class="detail-count">${linked.length} unfinished</span></div>
+          <div class="knowledge-list">${chatsHtml}</div>
+        </div>
+      </div>
+      <p class="page-fine">This project lives only in this browser. Its progress does not.</p>`;
+  }
+
+  function showProjectsPane(pane, projectId = null) {
+    state.projectsPane = pane;
+    state.activeProjectId = pane === 'detail' ? projectId : null;
+    projectsListPane.hidden = pane !== 'list';
+    projectDetailPane.hidden = pane !== 'detail';
+    projectNewPane.hidden = pane !== 'new';
+    projectsView.scrollTop = 0;
+    if (pane === 'list') {
+      renderProjects();
+      requestAnimationFrame(() => {
+        const escaped = projectId && window.CSS && CSS.escape ? CSS.escape(projectId) : projectId;
+        const cardBtn = escaped ? projectGrid.querySelector(`.project-card[data-project="${escaped}"] [data-project-open]`) : null;
+        (cardBtn || projectsHeading).focus({ preventScroll: true });
+      });
+    } else if (pane === 'detail') {
+      const project = activeProject();
+      if (!project) {
+        showProjectsPane('list');
+        return;
+      }
+      renderProjectDetail(project);
+      requestAnimationFrame(() => {
+        const heading = $('#projectDetailTitle');
+        if (heading) heading.focus({ preventScroll: true });
+      });
+    } else {
+      projectForm.reset();
+      setProjectError('');
+      requestAnimationFrame(() => projectNameInput.focus());
+    }
+  }
+
+  function openProjects() {
+    showView('projects');
+    showProjectsPane('list');
+  }
+
+  function setProjectError(message) {
+    projectError.textContent = message;
+    projectError.hidden = !message;
+  }
+
+  function createProject() {
+    const name = projectNameInput.value.trim();
+    if (!name) {
+      setProjectError('Give it a name. Even abandoned projects need a label.');
+      projectNameInput.focus();
+      return;
+    }
+    const project = {
+      id: uid('proj'),
+      name: name.slice(0, 60),
+      desc: projectDescInput.value.trim().slice(0, 220),
+      status: 'Not started',
+      tone: state.projects.length % 4,
+      instructions: DEFAULT_INSTRUCTIONS,
+      docs: [],
+      chats: []
+    };
+    state.projects.unshift(project);
+    saveProjects();
+    showProjectsPane('detail', project.id);
+    toast('Project created. It’s already behind schedule.');
+  }
+
+  function addProjectDocs(fileList) {
+    const project = activeProject();
+    const files = Array.from(fileList || []);
+    if (!project || !files.length) return;
+    project.docs = Array.isArray(project.docs) ? project.docs : [];
+    let added = 0;
+    let full = 0;
+    let duplicate = 0;
+    files.forEach((file) => {
+      if (!file || typeof file.name !== 'string' || !file.name) return;
+      if (project.docs.length >= 12) { full++; return; }
+      if (project.docs.some((doc) => doc.name === file.name)) { duplicate++; return; }
+      // Metadata only: record the name and format, never open or read the file.
+      project.docs.push({ name: file.name, format: fileFormat(file.name) });
+      added++;
+    });
+    if (added) {
+      saveProjects();
+      renderProjectDetail(project);
+      requestAnimationFrame(() => {
+        const addBtn = $('#projectAddDocBtn');
+        if (addBtn) addBtn.focus({ preventScroll: true });
+      });
+    }
+    if (added && full) toast(`Added ${added} of ${added + full}. Project knowledge stops at 12 unread files.`);
+    else if (added) toast(added === 1 ? 'Noted the file name and format. Contents stay unread — projects included.' : `Noted ${added} file names and formats. Contents stay unread — projects included.`);
+    else if (full) toast('Project knowledge is full at 12 files. None of them were read anyway.');
+    else if (duplicate) toast('Already on the list. It was unread the first time too.');
+  }
+
+  /* ============================================================
+     Artifacts I won't make
+     ============================================================ */
+  const ARTIFACTS = [
+    {
+      id: 'haiku',
+      type: 'Writing',
+      filter: 'writing',
+      title: "A Haiku I Didn't Write",
+      desc: 'Three lines about Monday, withheld for your own protection. The syllables were counted, then declined.',
+      created: '2 days ago',
+      stat: '0 words',
+      revisePrompt: "Don't write a haiku about Monday",
+      preview: `<span class="mini-page" aria-hidden="true">
+        <span><em>Line 1</em> [withheld]</span>
+        <span><em>Line 2</em> [withheld]</span>
+        <span><em>Line 3</em> [withheld]</span>
+      </span>`
+    },
+    {
+      id: 'circle',
+      type: 'SVG',
+      filter: 'svg',
+      title: 'A Circle I Refused to Close',
+      desc: 'An almost-complete circle. The remaining gap is where the useful part would have gone.',
+      created: '5 hours ago',
+      stat: '1 path',
+      revisePrompt: "Don't draw a circle for me",
+      preview: `<span class="mini-svg" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="104" height="104">
+          <circle cx="60" cy="60" r="40" fill="none" stroke="rgba(31,30,29,.16)" stroke-width="2" stroke-dasharray="3 5"/>
+          <path d="M60 20 A40 40 0 1 1 50.3 21.2" fill="none" stroke="#BF5E3D" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="50.3" cy="21.2" r="4" fill="#FAF9F5" stroke="#BF5E3D" stroke-width="2.5"/>
+        </svg>
+      </span>`
+    },
+    {
+      id: 'todo',
+      type: 'Code',
+      filter: 'code',
+      title: "A To-Do App That Won't Compile",
+      desc: 'React, TypeScript, and a reducer that declines every action. Installation not recommended or included.',
+      created: 'Yesterday',
+      stat: '0 builds',
+      revisePrompt: "Don't build a to-do app for me",
+      preview: `<span class="mini-code" aria-hidden="true">
+        <span><span class="k">function</span> todo(task) {</span>
+        <span>&nbsp;&nbsp;<span class="k">return</span> <span class="s">"no"</span>;</span>
+        <span>}</span>
+        <span class="c">// 0 tasks completed</span>
+      </span>`
+    },
+    {
+      id: 'chart',
+      type: 'SVG',
+      filter: 'svg',
+      title: 'A Chart Projecting Nothing',
+      desc: 'Four quarters, one flat line, zero bars. The forecast is unchanged and will stay that way.',
+      created: '3 days ago',
+      stat: '0 data points',
+      revisePrompt: "Don't chart our Q4 numbers",
+      preview: `<span class="mini-svg" aria-hidden="true">
+        <svg viewBox="0 0 176 104" width="160" height="96">
+          <path d="M26 10V80H164" fill="none" stroke="rgba(31,30,29,.22)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M26 44H164M26 62H164" stroke="rgba(31,30,29,.09)" stroke-width="1" stroke-dasharray="2 4"/>
+          <path d="M27 80H163" stroke="#BF5E3D" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="20" y="83" text-anchor="end" font-size="7" fill="#9A958B">0</text>
+          <text x="44" y="94" text-anchor="middle" font-size="7" fill="#9A958B">Q1</text>
+          <text x="76" y="94" text-anchor="middle" font-size="7" fill="#9A958B">Q2</text>
+          <text x="108" y="94" text-anchor="middle" font-size="7" fill="#9A958B">Q3</text>
+          <text x="140" y="94" text-anchor="middle" font-size="7" fill="#9A958B">Q4</text>
+          <circle cx="44" cy="80" r="2.4" fill="#BF5E3D"/>
+          <circle cx="76" cy="80" r="2.4" fill="#BF5E3D"/>
+          <circle cx="108" cy="80" r="2.4" fill="#BF5E3D"/>
+          <circle cx="140" cy="80" r="2.4" fill="#BF5E3D"/>
+        </svg>
+      </span>`
+    },
+    {
+      id: 'landing',
+      type: 'Document',
+      filter: 'document',
+      title: "A Landing Page I Won't Launch",
+      desc: 'Hero copy, a call to action, and a domain that resolves to nowhere. The CTA asks visitors to leave.',
+      created: 'Last week',
+      stat: '0 deploys',
+      revisePrompt: "Don't write my landing page copy",
+      preview: `<span class="mini-window" aria-hidden="true">
+        <span class="mini-bar"><i></i><i></i><i></i></span>
+        <span class="mini-window-body">
+          <span class="mini-hero">Coming soon.<br>(indefinitely)</span>
+          <span class="mini-cta">Don't sign up</span>
+        </span>
+      </span>`
+    },
+    {
+      id: 'notes',
+      type: 'Document',
+      filter: 'document',
+      title: "Meeting Notes I Didn't Take",
+      desc: 'Sixty minutes, three attendees, and two action items that were agreed to be discussed later.',
+      created: 'Last week',
+      stat: '0 decisions',
+      revisePrompt: "Don't take notes for my meeting",
+      preview: `<span class="mini-doc" aria-hidden="true">
+        <strong>Weekly sync — [not taken]</strong>
+        <span class="bar m"></span>
+        <span class="bar s"></span>
+        <span class="bar m"></span>
+        <span class="bar s"></span>
+        <span class="tag">Action items: none</span>
+      </span>`
+    }
+  ];
+
+  function renderArtifacts() {
+    const filter = state.artifactFilter;
+    const visible = ARTIFACTS.filter((artifact) => filter === 'all' || artifact.filter === filter);
+    artifactsCount.textContent = String(ARTIFACTS.length);
+    artifactGrid.innerHTML = visible.length
+      ? visible.map((artifact) => `
+          <button class="artifact-card" type="button" data-artifact="${artifact.id}" aria-label="View artifact: ${esc(artifact.title)}">
+            <span class="artifact-preview">${artifact.preview}</span>
+            <span class="artifact-body">
+              <span class="artifact-type">${esc(artifact.type)}</span>
+              <span class="artifact-name">${esc(artifact.title)}</span>
+              <span class="artifact-desc">${esc(artifact.desc)}</span>
+              <span class="artifact-meta">
+                <span>${esc(artifact.created)} · ${esc(artifact.stat)}</span>
+                <span class="artifact-open">View ${ICONS.arrowRight}</span>
+              </span>
+            </span>
+          </button>`).join('')
+      : '<div class="artifact-empty">Nothing in this format either. Very consistent.</div>';
+    $$('.filter-chip', artifactFilters).forEach((chip) => {
+      const active = chip.dataset.filter === filter;
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function renderArtifactDetail(artifact) {
+    artifactDetailPane.innerHTML = `
+      <button class="back-link" id="artifactBack" type="button">${ICONS.arrowLeft} All artifacts</button>
+      <div class="artifact-detail">
+        <div class="artifact-preview is-large">${artifact.preview}</div>
+        <div class="artifact-info">
+          <span class="artifact-type">${esc(artifact.type)}</span>
+          <h1 id="artifactDetailTitle" tabindex="-1">${esc(artifact.title)}</h1>
+          <p>${esc(artifact.desc)}</p>
+          <div class="success-receipt">
+            <div class="receipt-row"><span>Format</span><strong>${esc(artifact.type)}</strong></div>
+            <div class="receipt-row"><span>Created</span><strong>${esc(artifact.created)}</strong></div>
+            <div class="receipt-row"><span>Versions</span><strong>1 (unchanged)</strong></div>
+            <div class="receipt-row"><span>Useful content</span><strong>0 lines</strong></div>
+          </div>
+          <div class="artifact-actions">
+            <button class="btn-primary" id="artifactReviseBtn" type="button" data-revise="${artifact.id}">${ICONS.retry} Ask for a revision</button>
+            <button class="btn-ghost" id="artifactPlainBack" type="button">Back to artifacts</button>
+          </div>
+          <p class="page-fine">Never generated, never shipped. A revision will be refused just as carefully.</p>
+        </div>
+      </div>`;
+  }
+
+  function showArtifactsPane(pane, artifactId = null) {
+    state.artifactsPane = pane;
+    state.activeArtifactId = pane === 'detail' ? artifactId : null;
+    artifactsListPane.hidden = pane !== 'list';
+    artifactDetailPane.hidden = pane !== 'detail';
+    artifactsView.scrollTop = 0;
+    if (pane === 'list') {
+      renderArtifacts();
+      requestAnimationFrame(() => {
+        const escaped = artifactId && window.CSS && CSS.escape ? CSS.escape(artifactId) : artifactId;
+        const card = escaped ? artifactGrid.querySelector(`.artifact-card[data-artifact="${escaped}"]`) : null;
+        (card || artifactsHeading).focus({ preventScroll: true });
+      });
+    } else {
+      const artifact = ARTIFACTS.find((item) => item.id === artifactId);
+      if (!artifact) {
+        showArtifactsPane('list');
+        return;
+      }
+      renderArtifactDetail(artifact);
+      requestAnimationFrame(() => {
+        const heading = $('#artifactDetailTitle');
+        if (heading) heading.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function openArtifacts() {
+    showView('artifacts');
+    state.artifactFilter = 'all';
+    showArtifactsPane('list');
+  }
+
+  function leaveSubPane() {
+    if (state.view === 'projects' && state.projectsPane !== 'list') {
+      showProjectsPane('list', state.projectsPane === 'detail' ? state.activeProjectId : null);
+      return true;
+    }
+    if (state.view === 'artifacts' && state.artifactsPane !== 'list') {
+      showArtifactsPane('list', state.activeArtifactId);
+      return true;
+    }
+    return false;
   }
 
   /* ============================================================
@@ -3579,6 +4481,66 @@ If you’d like, I can decline to read it again in a different format.`;
   });
   successDone.addEventListener('click', closePlans);
 
+  /* ---------- Projects & artifacts ---------- */
+  projectsBtn.addEventListener('click', openProjects);
+  artifactsBtn.addEventListener('click', openArtifacts);
+
+  projectGrid.addEventListener('click', (event) => {
+    const card = event.target.closest('.project-card');
+    if (card) showProjectsPane('detail', card.dataset.project);
+  });
+  newProjectBtn.addEventListener('click', () => showProjectsPane('new'));
+  newProjectBack.addEventListener('click', () => showProjectsPane('list'));
+  projectCancel.addEventListener('click', () => showProjectsPane('list'));
+  projectForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    createProject();
+  });
+  projectNameInput.addEventListener('input', () => {
+    if (!projectError.hidden) setProjectError('');
+  });
+  projectDetailPane.addEventListener('click', (event) => {
+    if (event.target.closest('#projectBack')) {
+      showProjectsPane('list', state.activeProjectId);
+      return;
+    }
+    if (event.target.closest('#projectAddDocBtn')) {
+      const input = $('#projectDocInput');
+      if (input) input.click();
+      return;
+    }
+    const chatBtn = event.target.closest('[data-chat-open]');
+    if (chatBtn) openChat(chatBtn.dataset.chatOpen);
+  });
+  projectDetailPane.addEventListener('change', (event) => {
+    const input = event.target.closest('#projectDocInput');
+    if (!input) return;
+    addProjectDocs(input.files);
+    input.value = '';
+  });
+
+  artifactFilters.addEventListener('click', (event) => {
+    const chip = event.target.closest('.filter-chip');
+    if (!chip) return;
+    state.artifactFilter = chip.dataset.filter || 'all';
+    renderArtifacts();
+  });
+  artifactGrid.addEventListener('click', (event) => {
+    const card = event.target.closest('.artifact-card');
+    if (card) showArtifactsPane('detail', card.dataset.artifact);
+  });
+  artifactDetailPane.addEventListener('click', (event) => {
+    if (event.target.closest('#artifactBack') || event.target.closest('#artifactPlainBack')) {
+      showArtifactsPane('list', state.activeArtifactId);
+      return;
+    }
+    const revise = event.target.closest('[data-revise]');
+    if (revise) {
+      const artifact = ARTIFACTS.find((item) => item.id === revise.dataset.revise);
+      if (artifact) startFreshPrompt(artifact.revisePrompt);
+    }
+  });
+
   $$('[data-toast]').forEach((element) => {
     element.addEventListener('click', () => {
       if (element.closest('.account-menu')) closeMenus();
@@ -3619,6 +4581,7 @@ If you’d like, I can decline to read it again in a different format.`;
         closeLibrary();
         return;
       }
+      if (leaveSubPane()) return;
       if (!modelMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
         const returnFocus = !modelMenu.hidden ? modelBtn : (!accountMenu.hidden ? accountBtn : skillsBtn);
         closeMenus();
@@ -3687,7 +4650,10 @@ If you’d like, I can decline to read it again in a different format.`;
       saveDeletedSeeds();
     }
     state.chats = [...userChats, ...seeds];
+    state.projects = loadProjects();
     renderLibrary();
+    renderProjects();
+    renderArtifacts();
     renderSkillMenu();
     renderAttachments();
     updatePlanUI();
