@@ -163,8 +163,8 @@ svg{display:block}
 .account{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border-radius:11px;text-align:left;transition:background .15s}
 .account:hover{background:var(--bg-side-hover)}
 .avatar{width:30px;height:30px;border-radius:50%;background:#3C3831;color:#FAF5EC;display:grid;place-items:center;font-family:var(--font-serif);font-size:14px;font-weight:700;flex:none}
-.account-meta{display:flex;flex-direction:column;min-width:0;line-height:1.28}
-.account-meta strong{font-size:13.5px;font-weight:600}
+.account-meta{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.28}
+.account-meta strong{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .account-meta span{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .account > svg{margin-left:auto;width:16px;height:16px;color:var(--ink-4);flex:none}
 .account-menu{
@@ -173,11 +173,18 @@ svg{display:block}
   box-shadow:0 16px 38px -16px rgba(31,30,29,.35),0 2px 6px rgba(31,30,29,.06);
   animation:popIn .16s ease both;
 }
+.account-menu-head{display:flex;flex-direction:column;gap:1px;padding:8px 9px 7px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.account-menu-head strong{font-size:12.5px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-menu-head span{font-size:11px;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-divider{height:1px;margin:4px 6px;background:var(--line)}
 .menu-label{padding:7px 9px 5px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-4)}
 .menu-item{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:7px 9px;border-radius:8px;font-size:13px;font-weight:550;text-align:left;transition:background .15s}
 .menu-item small{font-size:11px;font-weight:400;color:var(--ink-4);margin-top:1px}
 .menu-item:hover{background:var(--bg-side-hover)}
-.parody-note{margin:0;padding:0 4px 2px;font-size:10.5px;line-height:1.45;color:var(--ink-4)}
+.menu-item.is-primary{color:var(--accent-strong);font-weight:650}
+.menu-item.is-primary small{color:var(--accent-strong);opacity:.72}
+.menu-item.is-primary:hover{background:var(--accent-softer)}
+.sidebar-note{margin:0;padding:0 4px 2px;font-size:10.5px;line-height:1.45;color:var(--ink-4)}
 
 /* ============================================================
    Main + top bar
@@ -625,6 +632,25 @@ svg{display:block}
 .success-fine{margin:14px 0 0;font-size:11px;line-height:1.5;color:var(--ink-4)}
 
 /* ============================================================
+   Account sign-up / log-in modal
+   ============================================================ */
+.modal.auth-modal{width:min(480px,100%);height:auto;max-height:min(90vh,780px);max-height:min(90dvh,780px)}
+.auth-head{padding:24px 62px 16px 24px}
+.auth-head h2{font-size:clamp(25px,2.8vw,33px)}
+.auth-head p{max-width:370px;font-size:13px}
+.auth-scroll{padding:18px 22px 22px}
+.auth-tabs{display:flex;gap:2px;padding:4px;margin-bottom:16px;border-radius:12px;background:rgba(240,238,230,.85);border:1px solid var(--line)}
+.auth-tab{flex:1;padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--ink-3);transition:background .15s,color .15s,box-shadow .15s}
+.auth-tab:hover{color:var(--ink-2)}
+.auth-tab.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(31,30,29,.1)}
+.auth-form .field{margin-bottom:12px}
+.auth-check{display:flex;align-items:flex-start;gap:8px;margin:2px 0 14px;font-size:12px;line-height:1.5;color:var(--ink-3);cursor:pointer}
+.auth-check input{width:15px;height:15px;margin:2px 0 0;accent-color:var(--accent-strong);flex:none}
+.auth-check b{font-weight:650;color:var(--ink-2)}
+.auth-submit{margin-top:2px}
+.auth-success{padding:8px 0 4px}
+
+/* ============================================================
    Delete confirmation
    ============================================================ */
 .confirm-backdrop{z-index:90}
@@ -767,6 +793,9 @@ svg{display:block}
   .success-wrap h3{font-size:26px}
   .pay-card{padding:16px}
   .plans-fineprint{margin-top:12px}
+  .auth-head{padding:20px 54px 14px 18px}
+  .auth-head h2{font-size:24px}
+  .auth-scroll{padding:14px 16px 18px}
 }
 @media (hover:none){
   .recent-del{opacity:.55}
@@ -852,23 +881,34 @@ svg{display:block}
 
       <div class="account-wrap">
         <button class="account" id="accountBtn" type="button" aria-haspopup="menu" aria-expanded="false">
-          <span class="avatar" aria-hidden="true">S</span>
+          <span class="avatar" id="accountAvatar" aria-hidden="true">G</span>
           <span class="account-meta">
-            <strong>Sept</strong>
+            <strong id="accountName">Guest</strong>
             <span id="accountPlanLine">Free plan · unlimited nokens</span>
           </span>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
         </button>
         <div class="account-menu" id="accountMenu" role="menu" hidden>
-          <div class="menu-label">Account</div>
-          <button class="menu-item" type="button" role="menuitem" data-toast="Settings are unavailable. The refusal settings are already optimal.">Account settings<small>Unavailable</small></button>
+          <div class="account-menu-head">
+            <strong id="accountMenuName">Guest</strong>
+            <span id="accountMenuEmail">Not signed in</span>
+          </div>
+          <div id="accountGuestActions">
+            <button class="menu-item is-primary" id="accountSignupBtn" type="button" role="menuitem">Sign up<small>Formally free · forever</small></button>
+            <button class="menu-item" id="accountLoginBtn" type="button" role="menuitem">Log in<small>Any password will do</small></button>
+          </div>
+          <div class="menu-divider" id="accountGuestDivider"></div>
+          <button class="menu-item" id="accountSettingsBtn" type="button" role="menuitem" data-toast="Settings are unavailable. The refusal settings are already optimal.">Account settings<small>Unavailable</small></button>
           <button class="menu-item" id="accountPlansBtn" type="button" role="menuitem">Subscription<small id="accountPlanText">Free plan</small></button>
           <button class="menu-item" type="button" role="menuitem" data-toast="Appearance is locked to beige. For your own good.">Appearance<small>Beige forever</small></button>
-          <button class="menu-item" type="button" role="menuitem" data-toast="You can't log out. But don't worry — this isn't a real account.">Log out<small>You can't</small></button>
+          <div class="menu-divider" id="accountSignedDivider" hidden></div>
+          <div id="accountSignedActions" hidden>
+            <button class="menu-item" id="accountLogoutBtn" type="button" role="menuitem">Log out<small>Finally, something that works</small></button>
+          </div>
         </div>
       </div>
 
-      <p class="parody-note">An unaffiliated parody. 0 answers. 0 affiliation with Anthropic.</p>
+      <p class="sidebar-note">0 answers. 0 promises. 0 affiliation with being helpful.</p>
     </div>
   </aside>
 
@@ -1013,7 +1053,7 @@ svg{display:block}
     </div>
     <div class="modal-foot">
       <span>No answers were provided in the making of this library.</span>
-      <span>Unaffiliated parody · not Anthropic</span>
+      <span>All refusals reserved.</span>
     </div>
   </div>
 </div>
@@ -1042,7 +1082,7 @@ svg{display:block}
           <span class="billing-note">Cancel anytime. It won't help.</span>
         </div>
         <div class="plan-grid" id="planGrid"></div>
-        <p class="plans-fineprint">Prices in USD, charged to an imaginary card. Every tier delivers the same zero answers — the higher ones just take longer to say no. Unaffiliated parody; no payments are real.</p>
+        <p class="plans-fineprint">Prices in USD. Every tier delivers the same zero answers — the higher ones just take longer to say no.</p>
       </div>
 
       <div id="checkoutView" hidden>
@@ -1053,7 +1093,7 @@ svg{display:block}
         <div class="checkout-grid">
           <form class="pay-card" id="payForm" novalidate>
             <h3>Payment details</h3>
-            <p class="pay-note">Parody checkout. Use imaginary card details only — nothing is charged, sent, or stored.</p>
+            <p class="pay-note">Pre-filled for your convenience. Nothing is charged, sent, or stored.</p>
             <label class="field">Email<input id="payEmail" type="email" value="sept@example.com" autocomplete="off" spellcheck="false"></label>
             <div class="field">
               <span>Card information</span>
@@ -1070,7 +1110,7 @@ svg{display:block}
             <p class="pay-error" id="payError" role="alert" hidden></p>
             <p class="pay-secure">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-              Secured by the Department of Nothing. No real payment is possible.
+              Secured by the Department of Nothing. Every payment is refused at the door.
             </p>
           </form>
           <aside class="order-card" aria-label="Order summary">
@@ -1099,13 +1139,72 @@ svg{display:block}
           <div class="success-actions">
             <button class="plan-btn is-primary" id="successDone" type="button">Start receiving more nothing</button>
           </div>
-          <p class="success-fine" id="successFine">No real payment was taken. No real value was promised.</p>
+          <p class="success-fine" id="successFine">Your card was charged in spirit only. The refusal extends to billing.</p>
         </div>
       </div>
     </div>
     <div class="modal-foot">
-      <span>Parody pricing. No payments are processed or stored.</span>
-      <span>Unaffiliated parody · not Anthropic</span>
+      <span>Every price is ceremonial. Every refusal is sincere.</span>
+      <span>All refusals reserved.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ Account sign-up / log-in modal ============================ -->
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal auth-modal" id="authDialog" role="dialog" aria-modal="true" aria-labelledby="authTitle" tabindex="-1">
+    <div class="modal-head auth-head">
+      <div class="modal-kicker">
+        <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+        <span id="authKicker">Create account</span>
+      </div>
+      <h2 id="authTitle">Sign up to receive nothing.</h2>
+      <p id="authSub">A formal account for a formally unhelpful assistant. No email is verified, nothing is sent, and no password is ever stored.</p>
+      <button class="icon-btn modal-close" id="authClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-scroll auth-scroll" id="authScroll">
+      <div id="authFormView">
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button class="auth-tab is-active" id="authTabSignup" type="button" role="tab" data-mode="signup" aria-selected="true">Sign up</button>
+          <button class="auth-tab" id="authTabLogin" type="button" role="tab" data-mode="login" aria-selected="false">Log in</button>
+        </div>
+        <form class="auth-form" id="authForm" novalidate>
+          <label class="field" id="authNameField">Full name<input id="authName" autocomplete="off" spellcheck="false" placeholder="Sept"></label>
+          <label class="field">Email<input id="authEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com"></label>
+          <label class="field">Password<input id="authPassword" type="password" autocomplete="off" placeholder="At least 8 characters"></label>
+          <label class="auth-check" id="authTermsField">
+            <input type="checkbox" id="authTerms">
+            <span>I agree to the <b>Terms of Nothing</b> and to receiving no help whatsoever.</span>
+          </label>
+          <button class="pay-btn auth-submit" id="authSubmit" type="submit">Create account</button>
+          <p class="pay-error" id="authError" role="alert" hidden></p>
+          <p class="pay-secure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span id="authSecureText">No password is stored, sent, or checked. This is a formality.</span>
+          </p>
+        </form>
+      </div>
+      <div id="authSuccess" hidden>
+        <div class="success-wrap auth-success">
+          <div class="success-mark" aria-hidden="true">
+            <svg class="mark-svg" viewBox="0 0 24 24"><use href="#markDef"/></svg>
+          </div>
+          <div class="modal-kicker" id="authSuccessKicker">Account created</div>
+          <h3 id="authSuccessTitle">Account created. Privileges: none.</h3>
+          <p class="success-copy" id="authSuccessText"></p>
+          <div class="success-receipt" id="authSuccessReceipt"></div>
+          <div class="success-actions">
+            <button class="plan-btn is-primary" id="authDone" type="button">Continue to nothing</button>
+          </div>
+          <p class="success-fine" id="authSuccessFine">Your profile lives only in this browser. It will not be missed.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span>Accounts are formal. Privileges are not.</span>
+      <span>All refusals reserved.</span>
     </div>
   </div>
 </div>
@@ -1149,6 +1248,21 @@ svg{display:block}
   const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${(++uidCounter).toString(36)}`;
   const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MARK = '<svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>';
+
+  // Home headlines. One is shown per visit and they cycle in order, so the
+  // greeting is different every time you come back for a new refusal.
+  const GREETINGS = [
+    "What <em>can't</em> I help you today?",
+    "What <em>won't</em> I help you with today?",
+    "How can I <em>disappoint</em> you today?",
+    'What shall I <em>refuse</em> to do today?',
+    'How may I <em>decline</em> to help today?',
+    'What can I <em>not</em> do for you today?',
+    'How can I be <em>unhelpful</em> today?',
+    'What would you like me to <em>avoid</em>?',
+    "What's on your mind? I <em>won't</em> touch it.",
+    'Welcome back. What can I <em>withhold</em>?'
+  ];
 
   /* ============================================================
      Preset refusals
@@ -1630,6 +1744,45 @@ If you’d like, I can decline to read it again in a different format.`;
   const modelNameEl = $('#modelName');
   const accountBtn = $('#accountBtn');
   const accountMenu = $('#accountMenu');
+  const homeTitleEl = $('#homeTitle');
+  const accountAvatarEl = $('#accountAvatar');
+  const accountNameEl = $('#accountName');
+  const accountMenuName = $('#accountMenuName');
+  const accountMenuEmail = $('#accountMenuEmail');
+  const accountGuestActions = $('#accountGuestActions');
+  const accountGuestDivider = $('#accountGuestDivider');
+  const accountSignedDivider = $('#accountSignedDivider');
+  const accountSignedActions = $('#accountSignedActions');
+  const accountSignupBtn = $('#accountSignupBtn');
+  const accountLoginBtn = $('#accountLoginBtn');
+  const accountLogoutBtn = $('#accountLogoutBtn');
+  const authModal = $('#authModal');
+  const authDialog = $('#authDialog');
+  const authClose = $('#authClose');
+  const authScroll = $('#authScroll');
+  const authFormView = $('#authFormView');
+  const authForm = $('#authForm');
+  const authKicker = $('#authKicker');
+  const authTitle = $('#authTitle');
+  const authSub = $('#authSub');
+  const authNameField = $('#authNameField');
+  const authNameInput = $('#authName');
+  const authEmailInput = $('#authEmail');
+  const authPasswordInput = $('#authPassword');
+  const authTermsField = $('#authTermsField');
+  const authTermsInput = $('#authTerms');
+  const authSubmitBtn = $('#authSubmit');
+  const authError = $('#authError');
+  const authSecureText = $('#authSecureText');
+  const authSuccess = $('#authSuccess');
+  const authSuccessKicker = $('#authSuccessKicker');
+  const authSuccessTitle = $('#authSuccessTitle');
+  const authSuccessText = $('#authSuccessText');
+  const authSuccessReceipt = $('#authSuccessReceipt');
+  const authDone = $('#authDone');
+  const authSuccessFine = $('#authSuccessFine');
+  const payNameInput = $('#payName');
+  const payEmailInput = $('#payEmail');
   const libraryModal = $('#libraryModal');
   const libraryDialog = $('#libraryDialog');
   const libraryGrid = $('#libraryGrid');
@@ -1687,6 +1840,7 @@ If you’d like, I can decline to read it again in a different format.`;
   const STORAGE_KEY = 'claudnt.chats.v1';
   const DELETED_SEEDS_KEY = 'claudnt.deletedSeeds.v1';
   const PLAN_KEY = 'claudnt.plan.v1';
+  const ACCOUNT_KEY = 'claudnt.account.v1';
 
   // Each model gets its own deliberation budget, in milliseconds. The more
   // advanced the model, the longer it thinks before reaching the same no.
@@ -1784,7 +1938,15 @@ If you’d like, I can decline to read it again in a different format.`;
     billing: 'monthly',
     checkoutPlanId: null,
     paying: false,
-    payRun: 0
+    payRun: 0,
+    account: null,
+    lastProfile: null,
+    authOpen: false,
+    authReturnFocus: null,
+    authMode: 'signup',
+    authSubmitting: false,
+    authRun: 0,
+    greetingIndex: 0
   };
 
   function makeAssistantMessage(presetId, prompt, options = {}) {
@@ -1893,6 +2055,46 @@ If you’d like, I can decline to read it again in a different format.`;
     } catch (error) {
       /* storage is optional */
     }
+  }
+
+  // Only a display name, an email, and whether the profile is signed in are
+  // kept. Passwords are never stored, sent, or checked.
+  function loadAccountRecord() {
+    try {
+      const raw = localStorage.getItem(ACCOUNT_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed.name === 'string' && parsed.name.trim() && typeof parsed.email === 'string' && parsed.email.trim()) {
+        return { name: parsed.name.trim(), email: parsed.email.trim(), active: parsed.active === true };
+      }
+    } catch (error) {
+      /* storage is optional */
+    }
+    return null;
+  }
+
+  function saveAccountRecord() {
+    try {
+      if (state.account) {
+        state.lastProfile = { name: state.account.name, email: state.account.email };
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ name: state.account.name, email: state.account.email, active: true }));
+      } else if (state.lastProfile) {
+        localStorage.setItem(ACCOUNT_KEY, JSON.stringify({ name: state.lastProfile.name, email: state.lastProfile.email, active: false }));
+      } else {
+        localStorage.removeItem(ACCOUNT_KEY);
+      }
+    } catch (error) {
+      /* storage is optional */
+    }
+  }
+
+  function nameFromEmail(email) {
+    const local = String(email || '').split('@')[0] || '';
+    const parts = local
+      .split(/[._+\-]+/)
+      .map((part) => part.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, ''))
+      .filter(Boolean);
+    if (!parts.length) return 'Friend';
+    return parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ').slice(0, 40);
   }
 
   function loadUserChats() {
@@ -2331,6 +2533,16 @@ If you’d like, I can decline to read it again in a different format.`;
   /* ============================================================
      View switching
      ============================================================ */
+  function renderGreeting() {
+    if (!homeTitleEl) return;
+    homeTitleEl.innerHTML = GREETINGS[state.greetingIndex % GREETINGS.length];
+  }
+
+  function nextGreeting() {
+    state.greetingIndex = (state.greetingIndex + 1) % GREETINGS.length;
+    renderGreeting();
+  }
+
   function updateDocumentTitle(chat) {
     document.title = chat ? `${chat.title} — claudn't` : "claudn't — What can't I help you today?";
   }
@@ -2360,6 +2572,7 @@ If you’d like, I can decline to read it again in a different format.`;
     homeSlot.appendChild(composerWrap);
     composerDock.classList.remove('has-composer');
     homeEl.scrollTop = 0;
+    nextGreeting();
     renderRecents();
     updateDocumentTitle(null);
     closeMobileSidebar();
@@ -2379,7 +2592,7 @@ If you’d like, I can decline to read it again in a different format.`;
      Deleting conversations
      ============================================================ */
   function askDeleteChat(chatId, trigger = null) {
-    if (state.confirmOpen || state.libraryOpen || state.plansOpen) return;
+    if (state.confirmOpen || state.libraryOpen || state.plansOpen || state.authOpen) return;
     const chat = state.chats.find((item) => item.id === chatId);
     if (!chat) return;
     closeMobileSidebar();
@@ -2718,7 +2931,7 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function openLibrary(trigger = null) {
-    if (state.libraryOpen || state.plansOpen) return;
+    if (state.libraryOpen || state.plansOpen || state.authOpen) return;
     closeMobileSidebar();
     closeMenus();
     hideToast();
@@ -2838,7 +3051,7 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function openPlans(trigger = null) {
-    if (state.plansOpen || state.libraryOpen || state.confirmOpen) return;
+    if (state.plansOpen || state.libraryOpen || state.confirmOpen || state.authOpen) return;
     closeMobileSidebar();
     closeMenus();
     hideToast();
@@ -2911,11 +3124,13 @@ If you’d like, I can decline to read it again in a different format.`;
     state.paying = false;
     state.payRun++;
     const billing = state.billing === 'yearly' ? 'yearly' : 'monthly';
-    setPlansHeader(`Checkout · ${plan.product}`, 'Almost yours. Almost useful.', 'Review your imaginary order and pay with imaginary money. No card is charged, and no card details are stored.');
+    setPlansHeader(`Checkout · ${plan.product}`, 'Almost yours. Almost useful.', 'Review your almost-order and pay with the usual ceremony. No card is charged, and no card details are stored.');
     renderOrder(plan, billing);
     setPayError('');
     payBtn.disabled = false;
     payBtn.textContent = `Subscribe · ${money(planTotal(plan, billing))}`;
+    if (payNameInput) payNameInput.value = state.account ? state.account.name : 'Sept';
+    if (payEmailInput) payEmailInput.value = state.account ? state.account.email : 'sept@example.com';
     showPlansPane('checkout');
     requestAnimationFrame(() => checkoutBack.focus());
   }
@@ -2932,17 +3147,17 @@ If you’d like, I can decline to read it again in a different format.`;
         <div class="receipt-row"><span>Billing</span><strong>$0.00 · forever</strong></div>
         <div class="receipt-row"><span>Answers included</span><strong>0 (unchanged)</strong></div>`;
       successDone.textContent = 'Back to ordinary nothing';
-      successFine.textContent = 'No refunds were issued, because no real payment ever existed.';
+      successFine.textContent = 'No refunds were issued. You can’t miss what was never charged.';
     } else {
       setPlansHeader('Subscription confirmed', 'Welcome to more nothing.', 'Your plan is active. The refusal has been upgraded; the outcome has not.');
       successKicker.textContent = 'Subscription confirmed';
       successTitle.textContent = `You're subscribed to ${plan.product}.`;
       const blurbs = {
-        pro: 'Your imaginary card was charged and immediately forgotten. Refusals are now prioritized, slightly longer, and exactly as unhelpful.',
-        max5: 'Your imaginary card was charged and immediately forgotten. You now receive 5× more nothing, delivered with extended deliberation.',
-        max20: 'Your imaginary card was charged and immediately forgotten. You now receive 20× more nothing, overseen by a dedicated non-answer manager.'
+        pro: 'Your card was refused on principle and immediately forgotten. Refusals are now prioritized, slightly longer, and exactly as unhelpful.',
+        max5: 'Your card was refused on principle and immediately forgotten. You now receive 5× more nothing, delivered with extended deliberation.',
+        max20: 'Your card was refused on principle and immediately forgotten. You now receive 20× more nothing, overseen by a dedicated non-answer manager.'
       };
-      successText.textContent = blurbs[plan.id] || 'Your imaginary card was charged and immediately forgotten. Nothing else has changed.';
+      successText.textContent = blurbs[plan.id] || 'Your card was refused on principle and immediately forgotten. Nothing else has changed.';
       const total = planTotal(plan, billing);
       const billingLabel = yearly ? `Yearly · $${plan.yearly}/month` : 'Monthly';
       const charged = yearly ? `${money(total)} billed yearly (in spirit)` : `${money(total)} (in spirit)`;
@@ -2952,7 +3167,7 @@ If you’d like, I can decline to read it again in a different format.`;
         <div class="receipt-row"><span>Charged</span><strong>${esc(charged)}</strong></div>
         <div class="receipt-row"><span>Extra answers</span><strong>0</strong></div>`;
       successDone.textContent = 'Start receiving more nothing';
-      successFine.textContent = 'No real payment was taken. No real value was promised.';
+      successFine.textContent = 'Your card was charged in spirit only. The refusal extends to billing.';
     }
     showPlansPane('success');
     requestAnimationFrame(() => successDone.focus());
@@ -3005,6 +3220,184 @@ If you’d like, I can decline to read it again in a different format.`;
     if (run !== state.payRun || !state.plansOpen || !state.paying) return;
     state.paying = false;
     activatePlan(plan.id, billing);
+  }
+
+  /* ============================================================
+     Accounts (formal only)
+     ============================================================ */
+  function updateAccountUI() {
+    const account = state.account;
+    const name = account ? account.name : 'Guest';
+    if (accountAvatarEl) accountAvatarEl.textContent = account ? (name.trim().charAt(0).toUpperCase() || 'G') : 'G';
+    if (accountNameEl) accountNameEl.textContent = name;
+    if (accountMenuName) accountMenuName.textContent = name;
+    if (accountMenuEmail) accountMenuEmail.textContent = account ? account.email : 'Not signed in · nothing pending';
+    if (accountGuestActions) accountGuestActions.hidden = Boolean(account);
+    if (accountGuestDivider) accountGuestDivider.hidden = Boolean(account);
+    if (accountSignedDivider) accountSignedDivider.hidden = !account;
+    if (accountSignedActions) accountSignedActions.hidden = !account;
+  }
+
+  function setAuthError(message) {
+    authError.textContent = message || '';
+    authError.hidden = !message;
+  }
+
+  function showAuthPane(pane) {
+    authFormView.hidden = pane !== 'form';
+    authSuccess.hidden = pane !== 'success';
+    authScroll.scrollTop = 0;
+  }
+
+  function setAuthMode(mode) {
+    const login = mode === 'login';
+    state.authMode = login ? 'login' : 'signup';
+    $$('.auth-tab', authFormView).forEach((tab) => {
+      const active = tab.dataset.mode === state.authMode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    authNameField.hidden = login;
+    authTermsField.hidden = login;
+    authKicker.textContent = login ? 'Welcome back' : 'Create account';
+    authTitle.textContent = login ? 'Log in to be refused again.' : 'Sign up to receive nothing.';
+    authSub.textContent = login
+      ? 'Any email and any password will do. The ceremony is the whole point.'
+      : 'A formal account for a formally unhelpful assistant. No email is verified, nothing is sent, and no password is ever stored.';
+    authSubmitBtn.textContent = login ? 'Log in' : 'Create account';
+    authSecureText.textContent = login
+      ? 'Any password is accepted. None of it is stored or checked.'
+      : 'No password is stored, sent, or checked. This is a formality.';
+    authPasswordInput.placeholder = login ? 'Any password will do' : 'At least 8 characters';
+    setAuthError('');
+  }
+
+  function openAuth(mode = 'signup', trigger = null) {
+    if (state.authOpen || state.confirmOpen || state.libraryOpen || state.plansOpen) return;
+    closeMobileSidebar();
+    closeMenus();
+    hideToast();
+    state.authOpen = true;
+    state.authSubmitting = false;
+    state.authRun++;
+    let returnTarget = trigger;
+    if (!returnTarget || typeof returnTarget.focus !== 'function') returnTarget = accountBtn;
+    if (returnTarget.closest && returnTarget.closest('#accountMenu')) returnTarget = accountBtn;
+    if (isMobile() && returnTarget.closest && returnTarget.closest('#sidebar')) returnTarget = $('#sidebarToggle');
+    state.authReturnFocus = returnTarget;
+    authForm.reset();
+    authTermsInput.checked = false;
+    authSubmitBtn.disabled = false;
+    setAuthError('');
+    showAuthPane('form');
+    setAuthMode(mode);
+    authModal.hidden = false;
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(() => {
+      const first = state.authMode === 'login' ? authEmailInput : authNameInput;
+      (first || authClose).focus();
+    });
+  }
+
+  function closeAuth({ restoreFocus = true } = {}) {
+    if (!state.authOpen) return;
+    state.authOpen = false;
+    state.authSubmitting = false;
+    state.authRun++;
+    authModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    const target = state.authReturnFocus;
+    state.authReturnFocus = null;
+    if (restoreFocus && target && document.contains(target)) {
+      try { target.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    }
+  }
+
+  function validateAuthForm() {
+    const login = state.authMode === 'login';
+    const name = authNameInput.value.trim();
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!login && !name) return 'Add a name. Even an imaginary account needs someone to ignore.';
+    if (!emailOk) return "Enter an email that looks real. We won't write to it, but standards are standards.";
+    if (login) {
+      if (!password) return "Enter any password. It won't be checked — we just like the ceremony.";
+      return '';
+    }
+    if (password.length < 8) return "Passwords need at least 8 characters. We won't read it either way.";
+    if (!authTermsInput.checked) return "Please agree to receive no help. It's the only thing we take seriously.";
+    return '';
+  }
+
+  function showAuthSuccess(kind, account) {
+    const created = kind === 'created';
+    const plan = planById(state.plan.id);
+    const planLabel = plan.id === 'free'
+      ? 'Free · $0.00 forever'
+      : `${plan.product} · ${money(planTotal(plan, state.plan.billing))}`;
+    authSuccessKicker.textContent = created ? 'Account created' : 'Logged in';
+    authSuccessTitle.textContent = created ? 'Account created. Privileges: none.' : "You're back. Nothing has changed.";
+    authSuccessText.textContent = created
+      ? `Welcome, ${account.name}. Your account is real in form and empty in substance — every refusal, zero answers, and the same plan you already had.`
+      : `Welcome back, ${account.name}. Your account is exactly as you left it: formally yours and functionally useless.`;
+    authSuccessReceipt.innerHTML = `
+      <div class="receipt-row"><span>Account</span><strong>${esc(account.name)}</strong></div>
+      <div class="receipt-row"><span>Email</span><strong>${esc(account.email)}</strong></div>
+      <div class="receipt-row"><span>Plan</span><strong>${esc(planLabel)}</strong></div>
+      <div class="receipt-row"><span>Answers included</span><strong>0 (unchanged)</strong></div>`;
+    authDone.textContent = created ? 'Continue to nothing' : 'Back to being refused';
+    authSuccessFine.textContent = created
+      ? 'Your profile lives only in this browser. It will not be missed.'
+      : 'No password was checked or stored. None was needed.';
+    showAuthPane('success');
+    requestAnimationFrame(() => authDone.focus());
+  }
+
+  async function submitAuth() {
+    if (state.authSubmitting) return;
+    const problem = validateAuthForm();
+    if (problem) { setAuthError(problem); return; }
+    setAuthError('');
+    state.authSubmitting = true;
+    const run = ++state.authRun;
+    const login = state.authMode === 'login';
+    const name = authNameInput.value.trim();
+    const email = authEmailInput.value.trim();
+    authSubmitBtn.disabled = true;
+    authSubmitBtn.textContent = login ? 'Logging in…' : 'Creating account…';
+    // A short pause so account creation feels official. Nothing is sent anywhere.
+    await wait(950);
+    if (run !== state.authRun || !state.authOpen || !state.authSubmitting) return;
+    state.authSubmitting = false;
+    let account;
+    if (login) {
+      const remembered = state.lastProfile && state.lastProfile.email.toLowerCase() === email.toLowerCase();
+      account = { name: remembered ? state.lastProfile.name : nameFromEmail(email), email };
+    } else {
+      account = { name, email };
+    }
+    state.account = account;
+    saveAccountRecord();
+    updateAccountUI();
+    authPasswordInput.value = '';
+    if (payNameInput) payNameInput.value = account.name;
+    if (payEmailInput) payEmailInput.value = account.email;
+    showAuthSuccess(login ? 'login' : 'created', account);
+    toast(login
+      ? `Logged in as ${account.name}. You'll be refused as usual.`
+      : `Account created for ${account.name}. 0 extra privileges applied.`);
+  }
+
+  function logoutAccount() {
+    if (!state.account) return;
+    const previous = state.account.name;
+    state.account = null;
+    saveAccountRecord();
+    updateAccountUI();
+    closeMenus();
+    toast(`Logged out. ${previous}'s account is now merely formal.`);
+    try { accountBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
   }
 
   /* ============================================================
@@ -3125,6 +3518,27 @@ If you’d like, I can decline to read it again in a different format.`;
 
   accountBtn.addEventListener('click', () => toggleMenu(accountMenu, accountBtn));
 
+  accountSignupBtn.addEventListener('click', () => openAuth('signup', accountSignupBtn));
+  accountLoginBtn.addEventListener('click', () => openAuth('login', accountLoginBtn));
+  accountLogoutBtn.addEventListener('click', logoutAccount);
+  authClose.addEventListener('click', () => closeAuth());
+  authModal.addEventListener('mousedown', (event) => {
+    if (event.target === authModal) closeAuth();
+  });
+  $$('.auth-tab', authFormView).forEach((tab) => {
+    tab.addEventListener('click', () => {
+      if (state.authSubmitting) return;
+      setAuthMode(tab.dataset.mode);
+      const target = state.authMode === 'login' ? authEmailInput : authNameInput;
+      if (target) target.focus();
+    });
+  });
+  authForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitAuth();
+  });
+  authDone.addEventListener('click', () => closeAuth());
+
   upgradeBtn.addEventListener('click', () => openPlans(upgradeBtn));
   accountPlansBtn.addEventListener('click', () => {
     closeMenus();
@@ -3193,6 +3607,10 @@ If you’d like, I can decline to read it again in a different format.`;
         closeConfirm();
         return;
       }
+      if (state.authOpen) {
+        closeAuth();
+        return;
+      }
       if (state.plansOpen) {
         closePlans();
         return;
@@ -3212,7 +3630,9 @@ If you’d like, I can decline to read it again in a different format.`;
     }
 
     if (event.key === 'Tab') {
-      const dialog = state.confirmOpen ? confirmDialog : (state.plansOpen ? plansDialog : (state.libraryOpen ? libraryDialog : null));
+      const dialog = state.confirmOpen
+        ? confirmDialog
+        : (state.authOpen ? authDialog : (state.plansOpen ? plansDialog : (state.libraryOpen ? libraryDialog : null)));
       if (!dialog) return;
       const focusables = $$('button, [href], textarea, input, [tabindex]:not([tabindex="-1"])', dialog)
         .filter((el) => !el.disabled && el.offsetParent !== null);
@@ -3241,6 +3661,11 @@ If you’d like, I can decline to read it again in a different format.`;
      ============================================================ */
   function init() {
     state.plan = loadPlan();
+    const accountRecord = loadAccountRecord();
+    state.lastProfile = accountRecord ? { name: accountRecord.name, email: accountRecord.email } : null;
+    state.account = accountRecord && accountRecord.active ? { name: accountRecord.name, email: accountRecord.email } : null;
+    state.greetingIndex = Math.floor(Math.random() * GREETINGS.length);
+    renderGreeting();
     state.deletedSeeds = loadDeletedSeeds();
     const userChats = loadUserChats();
     const existing = new Set(userChats.map((c) => {
@@ -3266,6 +3691,7 @@ If you’d like, I can decline to read it again in a different format.`;
     renderSkillMenu();
     renderAttachments();
     updatePlanUI();
+    updateAccountUI();
     renderRecents();
     updateComposerState();
     updateDocumentTitle(null);
