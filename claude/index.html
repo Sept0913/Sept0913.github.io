@@ -684,6 +684,112 @@ svg{display:block}
 .auth-success{padding:8px 0 4px}
 
 /* ============================================================
+   Account settings modal
+   ============================================================ */
+.modal.settings-modal{width:min(900px,100%);height:min(88vh,840px);height:min(88dvh,840px)}
+.settings-head{padding:22px 64px 16px 26px}
+.settings-head h2{font-size:clamp(25px,2.7vw,33px)}
+.settings-head p{max-width:600px;font-size:13px}
+.settings-body{flex:1;min-height:0;display:flex}
+.settings-nav{
+  width:208px;flex:none;display:flex;flex-direction:column;gap:2px;
+  padding:14px 10px;border-right:1px solid var(--line);background:rgba(240,238,230,.42);overflow-y:auto;
+}
+.settings-tab{
+  display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;
+  font-size:13px;font-weight:600;color:var(--ink-3);text-align:left;white-space:nowrap;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.settings-tab svg{width:16px;height:16px;flex:none;opacity:.85}
+.settings-tab:hover{background:rgba(255,255,255,.6);color:var(--ink-2)}
+.settings-tab.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(31,30,29,.1)}
+.settings-tab.is-active svg{color:var(--accent-strong);opacity:1}
+.settings-shortcut{margin:auto 6px 2px;padding-top:14px;font-size:10.5px;line-height:1.6;color:var(--ink-4)}
+.settings-shortcut kbd{font:inherit;font-weight:650;color:var(--ink-3);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+.settings-main{flex:1;min-width:0;overflow-y:auto;padding:22px 26px 28px}
+.settings-pane{animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
+.settings-title{margin:0 0 6px;font-family:var(--font-serif);font-weight:500;font-size:25px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);outline:none}
+.settings-desc{margin:0 0 18px;max-width:560px;font-size:13px;line-height:1.6;color:var(--ink-3)}
+.settings-group{margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg-elev);overflow:hidden}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 15px;border-bottom:1px solid rgba(31,30,29,.06)}
+.settings-row:last-child{border-bottom:0}
+.settings-row-text{min-width:0}
+.settings-row-text strong{display:block;font-size:13.5px;font-weight:650;line-height:1.35;color:var(--ink)}
+.settings-row-text span{display:block;margin-top:2px;font-size:12px;line-height:1.5;color:var(--ink-3)}
+.settings-note{margin:12px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-4)}
+.switch{
+  position:relative;width:38px;height:22px;flex:none;border-radius:99px;
+  background:rgba(31,30,29,.16);transition:background .18s;
+}
+.switch::after{
+  content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(31,30,29,.28);transition:transform .18s cubic-bezier(.2,.7,.2,1);
+}
+.switch[aria-checked="true"]{background:var(--accent-strong)}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.settings-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:10px;
+  font-size:13px;font-weight:650;line-height:1.25;white-space:nowrap;
+  border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink-2);
+  transition:background .15s,border-color .15s,color .15s,transform .15s;
+}
+.settings-btn:hover{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+.settings-btn.is-primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#FFF9F4}
+.settings-btn.is-primary:hover{background:#A84F30;border-color:#A84F30}
+.settings-btn.is-danger{border-color:rgba(191,94,61,.36);color:var(--accent-strong);background:transparent}
+.settings-btn.is-danger:hover{background:#fff;border-color:var(--accent)}
+.settings-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.settings-actions.tight{margin-top:0}
+.settings-divider{margin:22px 0 14px;border:0;border-top:1px solid var(--line)}
+.settings-sub{display:block;margin:0 0 10px;font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-4)}
+.profile-card{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg-elev);margin-bottom:14px}
+.profile-avatar{width:50px;height:50px;border-radius:50%;background:#3C3831;color:#FAF5EC;display:grid;place-items:center;font-family:var(--font-serif);font-size:22px;font-weight:700;flex:none}
+.profile-avatar.is-guest{background:rgba(31,30,29,.07);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
+.profile-meta{min-width:0}
+.profile-meta strong{display:block;font-family:var(--font-serif);font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
+.profile-meta > span{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-3);overflow-wrap:anywhere}
+.profile-meta .profile-badge{display:inline-flex;margin-top:6px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-strong);background:var(--accent-soft)}
+.profile-form .field{margin-bottom:12px}
+.profile-form .settings-actions{margin-top:4px}
+.settings-confirm{margin-top:14px;padding:13px 14px;border:1px solid rgba(191,94,61,.32);border-radius:13px;background:rgba(248,237,230,.55)}
+.settings-confirm p{margin:0 0 11px;font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.settings-confirm p b{font-weight:650;color:var(--ink)}
+.settings-confirm .settings-actions{margin-top:0}
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.theme-option{
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 13px 13px;border-radius:14px;text-align:left;
+  border:1px solid var(--line);background:var(--bg-elev);transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.theme-option:hover{border-color:rgba(191,94,61,.3)}
+.theme-option.is-active{border-color:rgba(191,94,61,.5);background:linear-gradient(180deg,rgba(248,237,230,.55),var(--bg-elev) 70%)}
+.theme-option[aria-disabled="true"]{cursor:not-allowed}
+.theme-option[aria-disabled="true"]:hover{border-color:var(--line)}
+.theme-swatch{display:flex;gap:5px}
+.theme-swatch i{display:block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(31,30,29,.12)}
+.theme-swatch i:first-child{width:26px;height:26px;margin-right:2px}
+.theme-option[aria-disabled="true"] .theme-swatch{opacity:.6}
+.theme-option strong{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;color:var(--ink)}
+.theme-option small{font-size:11.5px;line-height:1.45;color:var(--ink-3)}
+.theme-flag{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent-strong)}
+.theme-option[aria-disabled="true"] .theme-flag{background:rgba(31,30,29,.06);color:var(--ink-4)}
+.plan-summary{display:flex;align-items:flex-start;gap:13px;padding:17px 16px 15px;border:1px solid rgba(217,119,87,.26);border-radius:16px;background:linear-gradient(180deg,#F8EDE6 0%,#F4ECE4 100%);margin-bottom:14px}
+.plan-summary-mark{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.72);display:grid;place-items:center;flex:none}
+.plan-summary-mark .mark-svg{width:20px;height:20px;color:var(--accent)}
+.plan-summary-body{min-width:0;flex:1}
+.plan-summary-body strong{display:block;font-family:var(--font-serif);font-size:21px;font-weight:700;line-height:1.15;letter-spacing:-.018em;color:var(--ink)}
+.plan-summary-body > span{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-3)}
+.plan-summary-tagline{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.plan-perks{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
+.plan-perks li{display:flex;gap:7px;font-size:12.5px;line-height:1.42;color:var(--ink-2)}
+.plan-perks li::before{content:'✓';color:var(--accent-strong);font-weight:700;font-size:11px;line-height:1.6;flex:none}
+.plan-perks:empty{display:none}
+.data-list{display:flex;flex-direction:column;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg-elev);overflow:hidden}
+.data-row{display:flex;gap:14px;padding:12px 15px;border-bottom:1px solid rgba(31,30,29,.06);font-size:12.5px;line-height:1.5}
+.data-row:last-child{border-bottom:0}
+.data-row strong{flex:none;width:82px;font-weight:650;color:var(--ink)}
+.data-row span{min-width:0;color:var(--ink-3)}
+
+/* ============================================================
    Delete confirmation
    ============================================================ */
 .confirm-backdrop{z-index:90}
@@ -1007,6 +1113,21 @@ svg{display:block}
   .modal-scroll{padding:14px 14px 18px}
   .modal-foot{padding:10px 16px}
   .modal-foot span:last-child{display:none}
+  .modal.settings-modal{height:92vh;height:92dvh}
+  .settings-body{flex-direction:column}
+  .settings-nav{
+    width:auto;flex:none;flex-direction:row;flex-wrap:wrap;gap:4px;padding:8px 10px;
+    border-right:0;border-bottom:1px solid var(--line);overflow:visible;
+  }
+  .settings-tab{padding:7px 10px;font-size:12.5px;gap:6px;border-radius:9px;flex:none}
+  .settings-tab svg{display:none}
+  .settings-shortcut{display:none}
+  .settings-main{padding:16px 16px 22px}
+  .settings-title{font-size:22px}
+  .theme-grid{grid-template-columns:1fr}
+  .theme-option{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 11px}
+  .theme-option small{flex-basis:100%}
+  .plan-perks{grid-template-columns:1fr}
   .thread{padding:20px 16px 24px;gap:22px}
   .composer-dock{padding:4px 12px 8px}
   .user-bubble{max-width:88%;font-size:15.6px;padding:10px 15px}
@@ -1059,6 +1180,11 @@ svg{display:block}
   .auth-head{padding:20px 54px 14px 18px}
   .auth-head h2{font-size:24px}
   .auth-scroll{padding:14px 16px 18px}
+  .settings-head{padding:20px 54px 14px 18px}
+  .settings-head h2{font-size:24px}
+  .settings-head p{font-size:12.5px}
+  .data-row{flex-direction:column;gap:2px}
+  .data-row strong{width:auto}
 }
 @media (hover:none){
   .recent-del{opacity:.55}
@@ -1161,7 +1287,7 @@ svg{display:block}
             <button class="menu-item" id="accountLoginBtn" type="button" role="menuitem">Log in<small>Any password will do</small></button>
           </div>
           <div class="menu-divider" id="accountGuestDivider"></div>
-          <button class="menu-item" id="accountSettingsBtn" type="button" role="menuitem" data-toast="Settings are unavailable. The refusal settings are already optimal.">Account settings<small>Unavailable</small></button>
+          <button class="menu-item" id="accountSettingsBtn" type="button" role="menuitem">Account settings<small>Profile &amp; prefs</small></button>
           <button class="menu-item" id="accountPlansBtn" type="button" role="menuitem">Subscription<small id="accountPlanText">Free plan</small></button>
           <button class="menu-item" type="button" role="menuitem" data-toast="Appearance is locked to beige. For your own good.">Appearance<small>Beige forever</small></button>
           <div class="menu-divider" id="accountSignedDivider" hidden></div>
@@ -1560,6 +1686,235 @@ svg{display:block}
     </div>
     <div class="modal-foot">
       <span>Accounts are formal. Privileges are not.</span>
+      <span>All refusals reserved.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ Account settings modal ============================ -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal settings-modal" id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
+    <div class="modal-head settings-head">
+      <div class="modal-kicker">
+        <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+        <span>Account settings</span>
+      </div>
+      <h2 id="settingsTitle">Everything you can't set, in one place.</h2>
+      <p>Your formal profile, ceremonial preferences, and the plan you're on. Change anything you like — the answer stays no.</p>
+      <button class="icon-btn modal-close" id="settingsClose" type="button" aria-label="Close settings" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="settings-body">
+      <nav class="settings-nav" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
+        <button class="settings-tab is-active" type="button" role="tab" data-pane="profile" aria-selected="true" aria-controls="settingsPaneProfile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-3.4 3.4-5.2 7-5.2s6.3 1.8 7 5.2"/></svg>
+          Profile
+        </button>
+        <button class="settings-tab" type="button" role="tab" data-pane="general" aria-selected="false" aria-controls="settingsPaneGeneral">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+          General
+        </button>
+        <button class="settings-tab" type="button" role="tab" data-pane="appearance" aria-selected="false" aria-controls="settingsPaneAppearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>
+          Appearance
+        </button>
+        <button class="settings-tab" type="button" role="tab" data-pane="notifications" aria-selected="false" aria-controls="settingsPaneNotifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2.2H4.5L6 16Z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg>
+          Notifications
+        </button>
+        <button class="settings-tab" type="button" role="tab" data-pane="billing" aria-selected="false" aria-controls="settingsPaneBilling">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>
+          Plan &amp; billing
+        </button>
+        <button class="settings-tab" type="button" role="tab" data-pane="privacy" aria-selected="false" aria-controls="settingsPanePrivacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.2c0 4.3 2.9 7.6 7 9.3 4.1-1.7 7-5 7-9.3V6l-7-3Z"/><path d="m9.2 12 2 2 3.6-3.8"/></svg>
+          Privacy &amp; data
+        </button>
+        <p class="settings-shortcut"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>,</kbd> reopens this panel from anywhere.</p>
+      </nav>
+      <div class="settings-main" id="settingsMain">
+        <section class="settings-pane" id="settingsPaneProfile" data-pane="profile" role="tabpanel" tabindex="-1">
+          <h3 class="settings-title">Profile</h3>
+          <p class="settings-desc">The formal facts about you. They appear on receipts, never on answers.</p>
+
+          <div id="settingsProfileSigned" hidden>
+            <div class="profile-card">
+              <span class="profile-avatar" id="settingsAvatar" aria-hidden="true">A</span>
+              <div class="profile-meta">
+                <strong id="settingsProfileName">—</strong>
+                <span id="settingsProfileEmail">—</span>
+                <span class="profile-badge">Formal account · 0 privileges</span>
+              </div>
+            </div>
+            <form class="profile-form" id="profileForm" novalidate>
+              <label class="field">Full name<input id="profileName" autocomplete="off" spellcheck="false" placeholder="Sept"></label>
+              <label class="field">Email<input id="profileEmail" type="email" autocomplete="off" spellcheck="false" placeholder="you@example.com"></label>
+              <button class="settings-btn is-primary" id="profileSave" type="submit">Save changes</button>
+              <p class="pay-error" id="profileError" role="alert" hidden></p>
+            </form>
+            <p class="settings-note">Your name also appears on receipts and in the sidebar. No password is stored, sent, or checked — ever.</p>
+            <hr class="settings-divider">
+            <span class="settings-sub">Session</span>
+            <div class="settings-actions tight">
+              <button class="settings-btn" id="settingsLogoutBtn" type="button">Log out</button>
+              <button class="settings-btn is-danger" id="settingsDeleteBtn" type="button">Delete account</button>
+            </div>
+            <div class="settings-confirm" id="settingsDeleteConfirm" hidden>
+              <p><b>Delete your formal account?</b> The name, the email, and every privilege you never had will be removed from this browser.</p>
+              <div class="settings-actions">
+                <button class="settings-btn" id="settingsDeleteCancel" type="button">Keep it</button>
+                <button class="settings-btn is-danger" id="settingsDeleteOk" type="button">Delete it anyway</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="settingsProfileGuest" hidden>
+            <div class="profile-card">
+              <span class="profile-avatar is-guest" aria-hidden="true">G</span>
+              <div class="profile-meta">
+                <strong>Guest</strong>
+                <span>Not signed in · nothing pending</span>
+              </div>
+            </div>
+            <p class="settings-desc">You're browsing as a Guest. A formal account adds a name, an email, and no privileges at all — the refusal is the same either way.</p>
+            <div class="settings-actions tight">
+              <button class="settings-btn is-primary" id="settingsSignupBtn" type="button">Sign up</button>
+              <button class="settings-btn" id="settingsLoginBtn" type="button">Log in</button>
+            </div>
+            <p class="settings-note">Accounts are formal. Nothing is verified, sent, or stored beyond a display name and an email.</p>
+          </div>
+        </section>
+
+        <section class="settings-pane" id="settingsPaneGeneral" data-pane="general" role="tabpanel" tabindex="-1" hidden>
+          <h3 class="settings-title">General</h3>
+          <p class="settings-desc">Small conveniences around the edges of the refusal. None of them get you an answer.</p>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Rotating greetings</strong>
+                <span>A different home greeting on every visit. Turn it off for the same warm no, forever.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-pref="rotateGreetings" aria-label="Rotating greetings"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Enter sends the message</strong>
+                <span>When off, Enter adds a new line and Ctrl / ⌘ + Enter sends.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-pref="enterSends" aria-label="Enter sends the message"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Sound effects</strong>
+                <span>Ceremonial only. claudn't has never made a sound and won't start now.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="false" data-pref="soundEffects" aria-label="Sound effects"></button>
+            </div>
+          </div>
+          <p class="settings-note">These preferences are saved in this browser. Clearing site data resets them, which is the most decisive thing this page can do.</p>
+        </section>
+
+        <section class="settings-pane" id="settingsPaneAppearance" data-pane="appearance" role="tabpanel" tabindex="-1" hidden>
+          <h3 class="settings-title">Appearance</h3>
+          <p class="settings-desc">Themes were proposed. Beige was approved. The others were reviewed and declined.</p>
+          <div class="theme-grid" role="group" aria-label="Theme">
+            <button class="theme-option is-active" type="button" data-theme="beige" aria-pressed="true">
+              <span class="theme-swatch" aria-hidden="true"><i style="background:#F2EDE2"></i><i style="background:#D97757"></i><i style="background:#3C3831"></i></span>
+              <strong>Beige <span class="theme-flag">Current</span></strong>
+              <small>The approved palette. Warm, papery, and non-negotiable.</small>
+            </button>
+            <button class="theme-option" type="button" data-theme="dark" aria-pressed="false" aria-disabled="true">
+              <span class="theme-swatch" aria-hidden="true"><i style="background:#1F1E1D"></i><i style="background:#3A3733"></i><i style="background:#D97757"></i></span>
+              <strong>Dark <span class="theme-flag">Declined</span></strong>
+              <small>Reviewed and declined. It clashed with the refusals.</small>
+            </button>
+            <button class="theme-option" type="button" data-theme="system" aria-pressed="false" aria-disabled="true">
+              <span class="theme-swatch" aria-hidden="true"><i style="background:#F2EDE2"></i><i style="background:#1F1E1D"></i></span>
+              <strong>System <span class="theme-flag">Pending</span></strong>
+              <small>Waiting on your operating system to decide. It won't.</small>
+            </button>
+          </div>
+          <p class="settings-note">Appearance is locked to beige. For your own good.</p>
+        </section>
+
+        <section class="settings-pane" id="settingsPaneNotifications" data-pane="notifications" role="tabpanel" tabindex="-1" hidden>
+          <h3 class="settings-title">Notifications</h3>
+          <p class="settings-desc">Choose how you'd like to hear nothing. No notification has ever been sent.</p>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Weekly Refusal Digest</strong>
+                <span>A weekly email summarizing nothing that happened. Unsubscribing changes very little.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-pref="digest" aria-label="Weekly Refusal Digest"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Desktop notifications</strong>
+                <span>Alerts whenever claudn't decides not to help. Permission is permanently denied, by design.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="false" data-pref="desktop" aria-label="Desktop notifications"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Product updates</strong>
+                <span>Occasional news about features that will never ship.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="false" data-pref="product" aria-label="Product updates"></button>
+            </div>
+          </div>
+          <p class="settings-note">Notifications are ceremonial. Nothing is sent, scheduled, or queued — here or anywhere else.</p>
+        </section>
+
+        <section class="settings-pane" id="settingsPaneBilling" data-pane="billing" role="tabpanel" tabindex="-1" hidden>
+          <h3 class="settings-title">Plan &amp; billing</h3>
+          <p class="settings-desc">Every plan includes unlimited nokens and zero answers. Only the invoice changes.</p>
+          <div class="plan-summary">
+            <span class="plan-summary-mark" aria-hidden="true"><svg class="mark-svg" viewBox="0 0 24 24"><use href="#markDef"/></svg></span>
+            <div class="plan-summary-body">
+              <strong id="settingsPlanName">claudn't Free</strong>
+              <span id="settingsPlanMeta">Free plan · $0.00 forever</span>
+              <p class="plan-summary-tagline" id="settingsPlanTagline">The everyday no, at no cost to anyone.</p>
+            </div>
+          </div>
+          <ul class="plan-perks" id="settingsPlanPerks"></ul>
+          <div class="settings-actions tight">
+            <button class="settings-btn is-primary" id="settingsManageBtn" type="button">View plans</button>
+          </div>
+          <p class="settings-note">Prices are ceremonial. Payment is refused at the door, and the refusal is free.</p>
+        </section>
+
+        <section class="settings-pane" id="settingsPanePrivacy" data-pane="privacy" role="tabpanel" tabindex="-1" hidden>
+          <h3 class="settings-title">Privacy &amp; data</h3>
+          <p class="settings-desc">Everything claudn't knows about you lives in this browser. It isn't much, and none of it is useful.</p>
+          <div class="data-list">
+            <div class="data-row"><strong>Chats</strong><span id="settingsChatNote">Stored in this browser only.</span></div>
+            <div class="data-row"><strong>Files</strong><span>Only the file name and format are kept. Contents are never read, stored, or sent.</span></div>
+            <div class="data-row"><strong>Account</strong><span>A display name and an email. No password is ever stored, sent, or checked.</span></div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Export my data</strong>
+                <span>Download a JSON copy of your formal profile, preferences, and chats.</span>
+              </div>
+              <button class="settings-btn" id="settingsExportBtn" type="button">Export</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Reset preferences</strong>
+                <span>Return the model, thinking intensity, and every switch to their defaults. Chats are left alone.</span>
+              </div>
+              <button class="settings-btn" id="settingsResetBtn" type="button">Reset</button>
+            </div>
+          </div>
+          <p class="settings-note" id="settingsExportNote">No export has been requested. Nothing is uploaded, synced, or trained on — there is nothing to upload.</p>
+        </section>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span>Settings live in this browser only. None of them change the answer.</span>
       <span>All refusals reserved.</span>
     </div>
   </div>
@@ -2146,6 +2501,36 @@ If you’d like, I can decline to read it again in a different format.`;
   const authSuccessReceipt = $('#authSuccessReceipt');
   const authDone = $('#authDone');
   const authSuccessFine = $('#authSuccessFine');
+  const settingsModal = $('#settingsModal');
+  const settingsDialog = $('#settingsDialog');
+  const settingsClose = $('#settingsClose');
+  const settingsNav = $('.settings-nav', settingsModal);
+  const settingsMain = $('#settingsMain');
+  const settingsProfileSigned = $('#settingsProfileSigned');
+  const settingsProfileGuest = $('#settingsProfileGuest');
+  const settingsAvatar = $('#settingsAvatar');
+  const settingsProfileName = $('#settingsProfileName');
+  const settingsProfileEmail = $('#settingsProfileEmail');
+  const profileForm = $('#profileForm');
+  const profileNameInput = $('#profileName');
+  const profileEmailInput = $('#profileEmail');
+  const profileError = $('#profileError');
+  const settingsLogoutBtn = $('#settingsLogoutBtn');
+  const settingsDeleteBtn = $('#settingsDeleteBtn');
+  const settingsDeleteConfirm = $('#settingsDeleteConfirm');
+  const settingsDeleteCancel = $('#settingsDeleteCancel');
+  const settingsDeleteOk = $('#settingsDeleteOk');
+  const settingsSignupBtn = $('#settingsSignupBtn');
+  const settingsLoginBtn = $('#settingsLoginBtn');
+  const settingsPlanName = $('#settingsPlanName');
+  const settingsPlanMeta = $('#settingsPlanMeta');
+  const settingsPlanTagline = $('#settingsPlanTagline');
+  const settingsPlanPerks = $('#settingsPlanPerks');
+  const settingsManageBtn = $('#settingsManageBtn');
+  const settingsChatNote = $('#settingsChatNote');
+  const settingsExportBtn = $('#settingsExportBtn');
+  const settingsResetBtn = $('#settingsResetBtn');
+  const settingsExportNote = $('#settingsExportNote');
   const payNameInput = $('#payName');
   const payEmailInput = $('#payEmail');
   const libraryModal = $('#libraryModal');
@@ -2230,6 +2615,44 @@ If you’d like, I can decline to read it again in a different format.`;
   const PLAN_KEY = 'claudnt.plan.v1';
   const ACCOUNT_KEY = 'claudnt.account.v1';
   const PROJECTS_KEY = 'claudnt.projects.v1';
+  const PREFS_KEY = 'claudnt.prefs.v1';
+
+  // Account settings preferences. Two of these change real behaviour (rotating
+  // greetings, Enter-to-send); the rest are ceremonial, like most promises.
+  const DEFAULT_PREFS = {
+    rotateGreetings: true,
+    enterSends: true,
+    soundEffects: false,
+    digest: true,
+    desktop: false,
+    product: false
+  };
+  const PREF_TOASTS = {
+    rotateGreetings: {
+      on: 'Rotating greetings on. A fresh disappointment every visit.',
+      off: 'Rotating greetings off. Same warm no, every time.'
+    },
+    enterSends: {
+      on: 'Enter sends again. Back to the usual speed.',
+      off: 'Enter now adds a line. Ctrl / ⌘ + Enter sends.'
+    },
+    soundEffects: {
+      on: 'Sound effects on. There are no sound effects.',
+      off: 'Sound effects off. Silence, as requested.'
+    },
+    digest: {
+      on: 'Weekly Refusal Digest on. It will contain no news.',
+      off: 'Weekly Refusal Digest off. You will miss nothing.'
+    },
+    desktop: {
+      on: 'Desktop notifications on. None will ever arrive.',
+      off: 'Desktop notifications off. Nothing was pending.'
+    },
+    product: {
+      on: 'Product updates on. You will hear about nothing first.',
+      off: 'Product updates off. The features weren’t coming anyway.'
+    }
+  };
 
   // Each model gets its own deliberation budget, in milliseconds. The more
   // advanced the model, the longer it thinks before reaching the same no.
@@ -2314,6 +2737,30 @@ If you’d like, I can decline to read it again in a different format.`;
 
   function saveEffort() {
     try { localStorage.setItem(EFFORT_KEY, state.effort.id); } catch (error) { /* no-op */ }
+  }
+
+  function loadPrefs() {
+    const prefs = { ...DEFAULT_PREFS };
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') {
+        Object.keys(DEFAULT_PREFS).forEach((key) => {
+          if (typeof parsed[key] === 'boolean') prefs[key] = parsed[key];
+        });
+      }
+    } catch (error) {
+      /* storage is optional */
+    }
+    return prefs;
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state.prefs));
+    } catch (error) {
+      /* storage is optional */
+    }
   }
 
   // Subscription tiers. Higher tiers cost more and deliver the same nothing.
@@ -2412,6 +2859,10 @@ If you’d like, I can decline to read it again in a different format.`;
     authMode: 'signup',
     authSubmitting: false,
     authRun: 0,
+    prefs: { ...DEFAULT_PREFS },
+    settingsOpen: false,
+    settingsReturnFocus: null,
+    settingsPane: 'profile',
     greetingIndex: 0,
     view: 'home',
     projects: [],
@@ -2808,6 +3259,17 @@ If you’d like, I can decline to read it again in a different format.`;
     });
   }
 
+  function applyModel(modelId) {
+    const nextModel = MODELS[modelId];
+    if (!nextModel) return null;
+    state.model = nextModel;
+    modelNameEl.textContent = state.model.label;
+    $$('.model-option', modelMenu).forEach((item) => {
+      item.setAttribute('aria-selected', String(item.dataset.model === state.model.id));
+    });
+    return nextModel;
+  }
+
   /* ============================================================
      Composer
      ============================================================ */
@@ -3044,7 +3506,8 @@ If you’d like, I can decline to read it again in a different format.`;
      ============================================================ */
   function renderGreeting() {
     if (!homeTitleEl) return;
-    homeTitleEl.innerHTML = GREETINGS[state.greetingIndex % GREETINGS.length];
+    const index = state.prefs.rotateGreetings ? state.greetingIndex % GREETINGS.length : 0;
+    homeTitleEl.innerHTML = GREETINGS[index];
   }
 
   function nextGreeting() {
@@ -3111,7 +3574,7 @@ If you’d like, I can decline to read it again in a different format.`;
      Deleting conversations
      ============================================================ */
   function askDeleteChat(chatId, trigger = null) {
-    if (state.confirmOpen || state.libraryOpen || state.plansOpen || state.authOpen) return;
+    if (state.confirmOpen || state.libraryOpen || state.plansOpen || state.authOpen || state.settingsOpen) return;
     const chat = state.chats.find((item) => item.id === chatId);
     if (!chat) return;
     closeMobileSidebar();
@@ -3456,7 +3919,7 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function openLibrary(trigger = null) {
-    if (state.libraryOpen || state.plansOpen || state.authOpen) return;
+    if (state.libraryOpen || state.plansOpen || state.authOpen || state.settingsOpen) return;
     closeMobileSidebar();
     closeMenus();
     hideToast();
@@ -4119,7 +4582,7 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function openPlans(trigger = null) {
-    if (state.plansOpen || state.libraryOpen || state.confirmOpen || state.authOpen) return;
+    if (state.plansOpen || state.libraryOpen || state.confirmOpen || state.authOpen || state.settingsOpen) return;
     closeMobileSidebar();
     closeMenus();
     hideToast();
@@ -4341,7 +4804,7 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function openAuth(mode = 'signup', trigger = null) {
-    if (state.authOpen || state.confirmOpen || state.libraryOpen || state.plansOpen) return;
+    if (state.authOpen || state.confirmOpen || state.libraryOpen || state.plansOpen || state.settingsOpen) return;
     closeMobileSidebar();
     closeMenus();
     hideToast();
@@ -4457,7 +4920,7 @@ If you’d like, I can decline to read it again in a different format.`;
       : `Account created for ${account.name}. 0 extra privileges applied.`);
   }
 
-  function logoutAccount() {
+  function logoutAccount({ fromSettings = false } = {}) {
     if (!state.account) return;
     const previous = state.account.name;
     state.account = null;
@@ -4465,7 +4928,200 @@ If you’d like, I can decline to read it again in a different format.`;
     updateAccountUI();
     closeMenus();
     toast(`Logged out. ${previous}'s account is now merely formal.`);
+    if (fromSettings) {
+      if (state.settingsOpen) renderSettingsProfile();
+      try { settingsSignupBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+      return;
+    }
     try { accountBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+  }
+
+  /* ============================================================
+     Account settings
+     ============================================================ */
+  function setProfileError(message) {
+    profileError.textContent = message || '';
+    profileError.hidden = !message;
+  }
+
+  function syncSettingsToggles() {
+    $$('.switch[data-pref]', settingsModal).forEach((sw) => {
+      sw.setAttribute('aria-checked', String(Boolean(state.prefs[sw.dataset.pref])));
+    });
+  }
+
+  function renderSettingsProfile() {
+    const account = state.account;
+    settingsProfileSigned.hidden = !account;
+    settingsProfileGuest.hidden = Boolean(account);
+    settingsDeleteConfirm.hidden = true;
+    setProfileError('');
+    if (account) {
+      settingsAvatar.textContent = account.name.trim().charAt(0).toUpperCase() || 'A';
+      settingsProfileName.textContent = account.name;
+      settingsProfileEmail.textContent = account.email;
+      profileNameInput.value = account.name;
+      profileEmailInput.value = account.email;
+    }
+  }
+
+  function renderSettingsBilling() {
+    const plan = planById(state.plan.id);
+    const paid = plan.id !== 'free';
+    settingsPlanName.textContent = plan.product;
+    settingsPlanMeta.textContent = paid
+      ? `${plan.name} plan · Billed ${state.plan.billing === 'yearly' ? 'yearly' : 'monthly'} at ${money(planTotal(plan, state.plan.billing))}`
+      : 'Free plan · $0.00 forever';
+    settingsPlanTagline.textContent = plan.tagline;
+    settingsPlanPerks.innerHTML = plan.features.map((feature) => `<li>${esc(feature)}</li>`).join('');
+    settingsManageBtn.textContent = paid ? 'Manage plan' : 'View plans';
+  }
+
+  function showSettingsPane(pane) {
+    const known = $$('.settings-tab', settingsModal).some((tab) => tab.dataset.pane === pane);
+    const next = known ? pane : 'profile';
+    state.settingsPane = next;
+    $$('.settings-tab', settingsModal).forEach((tab) => {
+      const active = tab.dataset.pane === next;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    $$('.settings-pane', settingsModal).forEach((section) => {
+      section.hidden = section.dataset.pane !== next;
+    });
+    settingsMain.scrollTop = 0;
+  }
+
+  function renderSettings(pane = state.settingsPane) {
+    showSettingsPane(pane);
+    renderSettingsProfile();
+    syncSettingsToggles();
+    renderSettingsBilling();
+    const count = state.chats.length;
+    settingsChatNote.textContent = `Stored in this browser only — ${count} conversation${count === 1 ? '' : 's'}, none of them leaving this device.`;
+    settingsExportNote.textContent = 'No export has been requested. Nothing is uploaded, synced, or trained on — there is nothing to upload.';
+  }
+
+  function openSettings(trigger = null, pane = 'profile') {
+    if (state.settingsOpen || state.confirmOpen || state.libraryOpen || state.plansOpen || state.authOpen) return;
+    closeMobileSidebar();
+    closeMenus();
+    hideToast();
+    state.settingsOpen = true;
+    let returnTarget = trigger;
+    if (!returnTarget || typeof returnTarget.focus !== 'function') returnTarget = accountBtn;
+    if (returnTarget.closest && returnTarget.closest('#accountMenu')) returnTarget = accountBtn;
+    if (isMobile() && returnTarget.closest && returnTarget.closest('#sidebar')) returnTarget = $('#sidebarToggle');
+    state.settingsReturnFocus = returnTarget;
+    renderSettings(pane);
+    settingsModal.hidden = false;
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(() => {
+      try { settingsClose.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    });
+  }
+
+  function closeSettings({ restoreFocus = true } = {}) {
+    if (!state.settingsOpen) return;
+    state.settingsOpen = false;
+    settingsModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    const target = state.settingsReturnFocus;
+    state.settingsReturnFocus = null;
+    if (restoreFocus && target && document.contains(target)) {
+      try { target.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    }
+  }
+
+  function togglePref(key) {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_PREFS, key)) return;
+    const nextValue = !state.prefs[key];
+    state.prefs[key] = nextValue;
+    savePrefs();
+    syncSettingsToggles();
+    if (key === 'rotateGreetings') renderGreeting();
+    const messages = PREF_TOASTS[key];
+    if (messages) toast(nextValue ? messages.on : messages.off);
+  }
+
+  function saveProfile() {
+    if (!state.account) return;
+    const name = profileNameInput.value.trim();
+    const email = profileEmailInput.value.trim();
+    let problem = '';
+    if (!name) problem = 'Add a name. Even an imaginary account needs someone to ignore.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problem = "Enter an email that looks real. We won't write to it, but standards are standards.";
+    if (problem) { setProfileError(problem); return; }
+    setProfileError('');
+    const changedName = name !== state.account.name;
+    state.account = { name, email };
+    saveAccountRecord();
+    updateAccountUI();
+    if (payNameInput) payNameInput.value = name;
+    if (payEmailInput) payEmailInput.value = email;
+    renderSettingsProfile();
+    toast(changedName
+      ? `Profile saved as ${name}. Same nothing, new letterhead.`
+      : 'Profile saved. Same nothing, same letterhead.');
+  }
+
+  function deleteFormalAccount() {
+    const previous = state.account ? state.account.name : '';
+    state.account = null;
+    state.lastProfile = null;
+    saveAccountRecord();
+    updateAccountUI();
+    renderSettingsProfile();
+    toast(previous
+      ? `Account deleted. ${previous} is now just a rumour.`
+      : 'Account deleted. It was mostly decorative.');
+    try { settingsSignupBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+  }
+
+  function exportSettingsData() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      note: "Everything claudn't knows about you. It is not much, and none of it is useful.",
+      account: state.account ? { name: state.account.name, email: state.account.email, formal: true } : null,
+      plan: { id: state.plan.id, name: planById(state.plan.id).product, billing: state.plan.billing },
+      model: state.model.short,
+      thinkingIntensity: state.effort.id,
+      preferences: { ...state.prefs },
+      chats: state.chats.map((chat) => ({
+        title: chat.title,
+        seed: Boolean(chat.seed),
+        messages: chat.messages.map((message) => ({
+          role: message.role,
+          text: message.text || '',
+          files: Array.isArray(message.files) ? message.files.map((file) => ({ name: file.name, format: file.format })) : []
+        }))
+      }))
+    };
+    try {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'claudnt-export.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (error) { /* export is best-effort */ }
+    settingsExportNote.textContent = 'Export prepared: claudnt-export.json. Everything you already had, now in one file with no answers.';
+    toast('Export prepared. It contains everything you already had — nothing new.');
+  }
+
+  function resetPreferences() {
+    state.prefs = { ...DEFAULT_PREFS };
+    savePrefs();
+    state.effort = getEffort('standard');
+    saveEffort();
+    updateEffortUI();
+    applyModel('sonnet');
+    syncSettingsToggles();
+    renderGreeting();
+    toast('Preferences reset. Factory-fresh nothing.');
   }
 
   /* ============================================================
@@ -4488,6 +5144,7 @@ If you’d like, I can decline to read it again in a different format.`;
   inputEl.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       if (event.isComposing || event.keyCode === 229) return;
+      if (!state.prefs.enterSends && !event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       if (!state.generating) submitFromComposer();
     }
@@ -4573,13 +5230,8 @@ If you’d like, I can decline to read it again in a different format.`;
   modelMenu.addEventListener('click', (event) => {
     const option = event.target.closest('.model-option');
     if (!option) return;
-    const nextModel = MODELS[option.dataset.model];
+    const nextModel = applyModel(option.dataset.model);
     if (!nextModel) return;
-    state.model = nextModel;
-    modelNameEl.textContent = state.model.label;
-    $$('.model-option', modelMenu).forEach((item) => {
-      item.setAttribute('aria-selected', String(item === option));
-    });
     closeMenus();
     toast(`Now refusing with ${state.model.short}. Results will be identically unhelpful.`);
   });
@@ -4603,7 +5255,58 @@ If you’d like, I can decline to read it again in a different format.`;
 
   accountSignupBtn.addEventListener('click', () => openAuth('signup', accountSignupBtn));
   accountLoginBtn.addEventListener('click', () => openAuth('login', accountLoginBtn));
-  accountLogoutBtn.addEventListener('click', logoutAccount);
+  accountLogoutBtn.addEventListener('click', () => logoutAccount());
+  accountSettingsBtn.addEventListener('click', () => openSettings(accountSettingsBtn));
+
+  /* ---------- Account settings ---------- */
+  settingsClose.addEventListener('click', () => closeSettings());
+  settingsModal.addEventListener('mousedown', (event) => {
+    if (event.target === settingsModal) closeSettings();
+  });
+  settingsNav.addEventListener('click', (event) => {
+    const tab = event.target.closest('.settings-tab');
+    if (tab) showSettingsPane(tab.dataset.pane);
+  });
+  settingsMain.addEventListener('click', (event) => {
+    const sw = event.target.closest('.switch[data-pref]');
+    if (sw) { togglePref(sw.dataset.pref); return; }
+    const theme = event.target.closest('.theme-option');
+    if (theme) {
+      toast(theme.dataset.theme === 'beige'
+        ? 'Appearance: Beige. As it should be.'
+        : 'Beige is the only approved color. The others were reviewed and declined.');
+    }
+  });
+  profileForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    saveProfile();
+  });
+  profileNameInput.addEventListener('input', () => { if (!profileError.hidden) setProfileError(''); });
+  profileEmailInput.addEventListener('input', () => { if (!profileError.hidden) setProfileError(''); });
+  settingsLogoutBtn.addEventListener('click', () => logoutAccount({ fromSettings: true }));
+  settingsDeleteBtn.addEventListener('click', () => {
+    settingsDeleteConfirm.hidden = false;
+    try { settingsDeleteCancel.focus(); } catch (error) { /* no-op */ }
+  });
+  settingsDeleteCancel.addEventListener('click', () => {
+    settingsDeleteConfirm.hidden = true;
+    try { settingsDeleteBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+  });
+  settingsDeleteOk.addEventListener('click', deleteFormalAccount);
+  settingsSignupBtn.addEventListener('click', () => {
+    closeSettings({ restoreFocus: false });
+    openAuth('signup', accountBtn);
+  });
+  settingsLoginBtn.addEventListener('click', () => {
+    closeSettings({ restoreFocus: false });
+    openAuth('login', accountBtn);
+  });
+  settingsManageBtn.addEventListener('click', () => {
+    closeSettings({ restoreFocus: false });
+    openPlans(accountBtn);
+  });
+  settingsExportBtn.addEventListener('click', exportSettingsData);
+  settingsResetBtn.addEventListener('click', resetPreferences);
   authClose.addEventListener('click', () => closeAuth());
   authModal.addEventListener('mousedown', (event) => {
     if (event.target === authModal) closeAuth();
@@ -4749,6 +5452,13 @@ If you’d like, I can decline to read it again in a different format.`;
   });
 
   document.addEventListener('keydown', (event) => {
+    if ((event.key === ',' || event.code === 'Comma') && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+      if (!state.settingsOpen && !state.authOpen && !state.plansOpen && !state.libraryOpen && !state.confirmOpen) {
+        event.preventDefault();
+        openSettings(accountBtn);
+      }
+      return;
+    }
     if (event.key === 'Escape') {
       if (state.confirmOpen) {
         closeConfirm();
@@ -4766,6 +5476,10 @@ If you’d like, I can decline to read it again in a different format.`;
         closeLibrary();
         return;
       }
+      if (state.settingsOpen) {
+        closeSettings();
+        return;
+      }
       if (leaveSubPane()) return;
       if (!modelMenu.hidden || !effortMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
         const returnFocus = !modelMenu.hidden ? modelBtn : (!effortMenu.hidden ? effortBtn : (!accountMenu.hidden ? accountBtn : skillsBtn));
@@ -4780,7 +5494,7 @@ If you’d like, I can decline to read it again in a different format.`;
     if (event.key === 'Tab') {
       const dialog = state.confirmOpen
         ? confirmDialog
-        : (state.authOpen ? authDialog : (state.plansOpen ? plansDialog : (state.libraryOpen ? libraryDialog : null)));
+        : (state.authOpen ? authDialog : (state.plansOpen ? plansDialog : (state.libraryOpen ? libraryDialog : (state.settingsOpen ? settingsDialog : null))));
       if (!dialog) return;
       const focusables = $$('button, [href], textarea, input, [tabindex]:not([tabindex="-1"])', dialog)
         .filter((el) => !el.disabled && el.offsetParent !== null);
@@ -4810,6 +5524,7 @@ If you’d like, I can decline to read it again in a different format.`;
   function init() {
     state.plan = loadPlan();
     state.effort = loadEffort();
+    state.prefs = loadPrefs();
     const accountRecord = loadAccountRecord();
     state.lastProfile = accountRecord ? { name: accountRecord.name, email: accountRecord.email } : null;
     state.account = accountRecord && accountRecord.active ? { name: accountRecord.name, email: accountRecord.email } : null;
