@@ -66,6 +66,8 @@ svg{display:block}
   position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.03;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
 }
+.snow{position:fixed;inset:0;z-index:78;width:100%;height:100%;pointer-events:none;display:block}
+.snow[hidden]{display:none}
 
 /* ============================================================
    Shell
@@ -1203,6 +1205,7 @@ svg{display:block}
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<canvas class="snow" id="snowCanvas" aria-hidden="true"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1810,6 +1813,13 @@ svg{display:block}
                 <span>Ceremonial only. claudn't has never made a sound and won't start now.</span>
               </div>
               <button class="switch" type="button" role="switch" aria-checked="false" data-pref="soundEffects" aria-label="Sound effects"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <strong>Holiday snowfall</strong>
+                <span>Snow drifts across the whole page and swirls around your cursor. It never lands on an answer.</span>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-pref="holidaySnow" aria-label="Holiday snowfall"></button>
             </div>
           </div>
           <p class="settings-note">These preferences are saved in this browser. Clearing site data resets them, which is the most decisive thing this page can do.</p>
@@ -2623,6 +2633,7 @@ If you’d like, I can decline to read it again in a different format.`;
     rotateGreetings: true,
     enterSends: true,
     soundEffects: false,
+    holidaySnow: true,
     digest: true,
     desktop: false,
     product: false
@@ -2639,6 +2650,10 @@ If you’d like, I can decline to read it again in a different format.`;
     soundEffects: {
       on: 'Sound effects on. There are no sound effects.',
       off: 'Sound effects off. Silence, as requested.'
+    },
+    holidaySnow: {
+      on: 'Snowfall on. Flakes drift like they have somewhere to be. They don’t.',
+      off: 'Snowfall off. A clear forecast and an unchanged no.'
     },
     digest: {
       on: 'Weekly Refusal Digest on. It will contain no news.',
@@ -5040,6 +5055,7 @@ If you’d like, I can decline to read it again in a different format.`;
     savePrefs();
     syncSettingsToggles();
     if (key === 'rotateGreetings') renderGreeting();
+    if (key === 'holidaySnow') syncSnow();
     const messages = PREF_TOASTS[key];
     if (messages) toast(nextValue ? messages.on : messages.off);
   }
@@ -5121,7 +5137,333 @@ If you’d like, I can decline to read it again in a different format.`;
     applyModel('sonnet');
     syncSettingsToggles();
     renderGreeting();
+    syncSnow();
     toast('Preferences reset. Factory-fresh nothing.');
+  }
+
+  /* ============================================================
+     Holiday snow — drifts like it forgot about gravity, swirls
+     around the pointer, and never lands on an answer.
+     ============================================================ */
+  const snowCanvas = $('#snowCanvas');
+  const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+  const snowState = {
+    running: false,
+    raf: 0,
+    last: 0,
+    w: 0,
+    h: 0,
+    dpr: 1,
+    flakes: [],
+    sprites: null,
+    pointer: { x: -9999, y: -9999, active: false }
+  };
+
+  function snowSprite(kind) {
+    if (!snowState.sprites) snowState.sprites = {};
+    if (snowState.sprites[kind]) return snowState.sprites[kind];
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const g = canvas.getContext('2d');
+    const c = size / 2;
+    if (kind === 'shadow') {
+      const grad = g.createRadialGradient(c, c, 0, c, c, c);
+      grad.addColorStop(0, 'rgba(74,64,48,0.30)');
+      grad.addColorStop(0.45, 'rgba(74,64,48,0.14)');
+      grad.addColorStop(1, 'rgba(74,64,48,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+    } else if (kind === 'bokeh') {
+      const grad = g.createRadialGradient(c, c, 0, c, c, c);
+      grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.55, 'rgba(255,255,255,0.72)');
+      grad.addColorStop(0.85, 'rgba(255,255,255,0.24)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+    } else if (kind === 'crystal') {
+      g.translate(c, c);
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.shadowColor = 'rgba(80,70,56,0.4)';
+      g.shadowBlur = 4;
+      g.strokeStyle = 'rgba(255,255,255,0.97)';
+      for (let i = 0; i < 6; i += 1) {
+        g.save();
+        g.rotate((Math.PI / 3) * i);
+        g.lineWidth = 5.5;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -56);
+        g.stroke();
+        g.lineWidth = 3.6;
+        [[20, 13], [34, 10], [46, 6]].forEach(([at, len]) => {
+          g.beginPath();
+          g.moveTo(0, -at);
+          g.lineTo(len, -at - len * 0.95);
+          g.stroke();
+          g.beginPath();
+          g.moveTo(0, -at);
+          g.lineTo(-len, -at - len * 0.95);
+          g.stroke();
+        });
+        g.restore();
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = 'rgba(255,255,255,1)';
+      g.beginPath();
+      g.arc(c, c, 6, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      const grad = g.createRadialGradient(c, c, 0, c, c, c);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.5, 'rgba(255,255,255,0.98)');
+      grad.addColorStop(0.66, 'rgba(255,255,255,0.55)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+    }
+    snowState.sprites[kind] = canvas;
+    return canvas;
+  }
+
+  function makeFlake(w, h) {
+    const depth = Math.random();
+    const roll = Math.random();
+    let kind = 'dot';
+    if (depth > 0.62 && roll < 0.16) kind = 'crystal';
+    else if (depth > 0.42 && roll < 0.3) kind = 'bokeh';
+    const r = kind === 'dot'
+      ? 0.9 + depth * depth * 3.1
+      : kind === 'bokeh' ? 3.4 + depth * 6.5 : 4.2 + depth * 4.4;
+    return {
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: depth,
+      kind,
+      r,
+      fall: 7 + depth * 30,
+      alpha: 0.35 + depth * 0.55 + Math.random() * 0.1,
+      vx: 0,
+      vy: 0,
+      phase: Math.random() * Math.PI * 2,
+      seed: Math.random() * 100,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.6
+    };
+  }
+
+  function snowTargetCount(w, h) {
+    return Math.max(48, Math.min(170, Math.round((w * h) / 12500)));
+  }
+
+  function seedSnow(density) {
+    const { w, h } = snowState;
+    const count = density || snowTargetCount(w, h);
+    snowState.flakes = Array.from({ length: count }, () => makeFlake(w, h));
+  }
+
+  function resizeSnow() {
+    if (!snowCanvas || !snowCtx) return false;
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const changed = w !== snowState.w || h !== snowState.h || dpr !== snowState.dpr;
+    if (!changed && snowCanvas.width) return false;
+    const oldW = snowState.w || w;
+    const oldH = snowState.h || h;
+    snowState.w = w;
+    snowState.h = h;
+    snowState.dpr = dpr;
+    snowCanvas.width = Math.round(w * dpr);
+    snowCanvas.height = Math.round(h * dpr);
+    const target = snowTargetCount(w, h);
+    if (!snowState.flakes.length || Math.abs(target - snowState.flakes.length) > Math.max(8, target * 0.2)) {
+      seedSnow(target);
+    } else {
+      snowState.flakes.forEach((p) => {
+        p.x = (p.x / oldW) * w;
+        p.y = (p.y / oldH) * h;
+      });
+    }
+    return true;
+  }
+
+  function updateSnow(dt, time) {
+    const { w, h, flakes, pointer } = snowState;
+    const t = time / 1000;
+    const R = 240;
+    const R2 = R * R;
+    for (const p of flakes) {
+      // A slow, curling current. The whole field drifts like it is in no hurry.
+      const currentX = Math.sin(p.y * 0.004 + t * 0.22 + p.seed) * 9 + Math.sin(t * 0.13 + p.seed * 1.7) * 5;
+      const currentY = p.fall * (0.82 + 0.18 * Math.sin(t * 0.35 + p.phase));
+      const ease = Math.min(1, dt * 0.9);
+      p.vx += (currentX - p.vx) * ease;
+      p.vy += (currentY - p.vy) * ease;
+      // Near the pointer, flakes forget which way is down and orbit instead.
+      if (pointer.active) {
+        const dx = p.x - pointer.x;
+        const dy = p.y - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 1) {
+          const d = Math.sqrt(d2);
+          const k = 1 - d / R;
+          const k2 = k * k;
+          p.vx += ((-dy / d) * 120 + (dx / d) * 26) * k2 * dt;
+          p.vy += ((dx / d) * 120 + (dy / d) * 26) * k2 * dt;
+        }
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+      const margin = p.r * 2 + 12;
+      if (p.y - margin > h) {
+        p.y = -margin;
+        p.x = Math.random() * w;
+        p.vx = 0;
+        p.vy = 0;
+      } else if (p.y < -margin * 2) {
+        p.y = h + margin;
+        p.x = Math.random() * w;
+        p.vx = 0;
+        p.vy = 0;
+      }
+      if (p.x < -margin) p.x += w + margin * 2;
+      else if (p.x > w + margin) p.x -= w + margin * 2;
+    }
+  }
+
+  function drawSnow() {
+    if (!snowCtx) return;
+    const { w, h, dpr, flakes } = snowState;
+    const ctx = snowCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const shadow = snowSprite('shadow');
+    const dot = snowSprite('dot');
+    const bokeh = snowSprite('bokeh');
+    const crystal = snowSprite('crystal');
+    for (const p of flakes) {
+      const a = Math.min(1, p.alpha);
+      // A soft warm shadow sits underneath, so white flakes read against the beige paper.
+      // Big soft bokeh barely needs one; too much and it reads as a smudge.
+      if (p.kind === 'bokeh') {
+        const sr = p.r * 1.5;
+        ctx.globalAlpha = a * 0.16;
+        ctx.drawImage(shadow, p.x - sr + 0.5, p.y - sr + 1, sr * 2, sr * 2);
+        const br = p.r * 2.1;
+        ctx.globalAlpha = a * 0.9;
+        ctx.drawImage(bokeh, p.x - br, p.y - br, br * 2, br * 2);
+        continue;
+      }
+      const sr = p.r * (p.kind === 'crystal' ? 2 : 2.1);
+      ctx.globalAlpha = a * (p.kind === 'crystal' ? 0.42 : 0.46);
+      ctx.drawImage(shadow, p.x - sr + 0.8, p.y - sr + 1.4, sr * 2, sr * 2);
+      ctx.globalAlpha = a;
+      if (p.kind === 'crystal') {
+        const cr = p.r * 2.3;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = a * 0.92;
+        ctx.drawImage(crystal, -cr, -cr, cr * 2, cr * 2);
+        ctx.restore();
+      } else {
+        const dr = p.r * 2.4;
+        ctx.drawImage(dot, p.x - dr, p.y - dr, dr * 2, dr * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function snowLoop(now) {
+    if (!snowState.running) return;
+    if (!snowState.last) snowState.last = now;
+    const dt = Math.min(0.05, Math.max(0.001, (now - snowState.last) / 1000));
+    snowState.last = now;
+    updateSnow(dt, now);
+    drawSnow();
+    snowState.raf = requestAnimationFrame(snowLoop);
+  }
+
+  function snowAllowed() {
+    return Boolean(snowCtx) && state.prefs.holidaySnow !== false;
+  }
+
+  function haltSnowLoop() {
+    snowState.running = false;
+    snowState.last = 0;
+    if (snowState.raf) cancelAnimationFrame(snowState.raf);
+    snowState.raf = 0;
+  }
+
+  function startSnow() {
+    if (!snowCanvas || !snowCtx || !snowAllowed()) return;
+    resizeSnow();
+    if (!snowState.flakes.length) seedSnow();
+    snowCanvas.hidden = false;
+    if (prefersReduced()) {
+      // Respect reduced motion: one quiet, still frame of snow.
+      haltSnowLoop();
+      drawSnow();
+      return;
+    }
+    if (snowState.running) return;
+    snowState.running = true;
+    snowState.last = 0;
+    snowState.raf = requestAnimationFrame(snowLoop);
+  }
+
+  function syncSnow() {
+    if (!snowCanvas || !snowCtx) return;
+    if (!snowAllowed()) {
+      haltSnowLoop();
+      snowCanvas.hidden = true;
+      snowCtx.setTransform(1, 0, 0, 1, 0, 0);
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      return;
+    }
+    startSnow();
+  }
+
+  if (snowCanvas && snowCtx) {
+    window.addEventListener('pointermove', (event) => {
+      snowState.pointer.x = event.clientX;
+      snowState.pointer.y = event.clientY;
+      snowState.pointer.active = true;
+    }, { passive: true });
+    window.addEventListener('pointerdown', (event) => {
+      snowState.pointer.x = event.clientX;
+      snowState.pointer.y = event.clientY;
+      snowState.pointer.active = true;
+    }, { passive: true });
+    window.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'mouse') snowState.pointer.active = false;
+    }, { passive: true });
+    window.addEventListener('pointercancel', () => { snowState.pointer.active = false; }, { passive: true });
+    document.addEventListener('mouseleave', () => { snowState.pointer.active = false; });
+    window.addEventListener('blur', () => { snowState.pointer.active = false; });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        haltSnowLoop();
+      } else if (snowAllowed()) {
+        startSnow();
+      }
+    });
+    let snowResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (!snowAllowed()) return;
+      if (snowResizeRaf) cancelAnimationFrame(snowResizeRaf);
+      snowResizeRaf = requestAnimationFrame(() => {
+        snowResizeRaf = 0;
+        if (!snowAllowed()) return;
+        resizeSnow();
+        if (!snowState.running) drawSnow();
+      });
+    }, { passive: true });
   }
 
   /* ============================================================
@@ -5563,6 +5905,7 @@ If you’d like, I can decline to read it again in a different format.`;
     renderRecents();
     updateComposerState();
     updateDocumentTitle(null);
+    syncSnow();
   }
 
   init();
