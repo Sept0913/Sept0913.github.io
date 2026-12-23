@@ -215,7 +215,7 @@ svg{display:block}
 .model-pill #modelName{overflow:hidden;text-overflow:ellipsis}
 .model-tag{font-size:9.5px;letter-spacing:.09em;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:2px 6px;line-height:1.4;flex:none}
 .model-menu{
-  position:absolute;top:calc(100% + 6px);left:0;width:310px;max-width:calc(100vw - 24px);z-index:70;padding:5px;
+  position:absolute;top:calc(100% + 6px);left:0;width:336px;max-width:calc(100vw - 24px);z-index:70;padding:5px;
   background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;
   box-shadow:0 20px 46px -18px rgba(31,30,29,.38),0 2px 8px rgba(31,30,29,.06);
   animation:popIn .16s ease both;
@@ -225,9 +225,18 @@ svg{display:block}
 .opt-check{width:16px;height:16px;margin-top:1px;color:var(--accent-strong);visibility:hidden;flex:none}
 .opt-check svg{width:16px;height:16px}
 .model-option[aria-selected="true"] .opt-check{visibility:visible}
-.opt-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.opt-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .opt-text strong{font-size:13.5px;font-weight:650}
 .opt-text small{font-size:12px;color:var(--ink-3);line-height:1.4}
+.opt-badge{display:inline-flex;align-items:center;gap:3px;align-self:center;flex:none;margin-left:4px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;white-space:nowrap}
+.opt-badge.is-new{color:var(--accent-strong);background:var(--accent-soft)}
+.opt-badge.is-lock{color:var(--ink-3);background:rgba(31,30,29,.06)}
+.opt-badge svg{width:11px;height:11px}
+.model-option.is-locked .opt-text strong{color:var(--ink-3)}
+.model-option.is-locked .opt-text small{color:var(--ink-4)}
+.model-foot{margin-top:4px;padding-top:5px;border-top:1px solid var(--line)}
+.model-more{display:block;width:100%;padding:7px 9px;border-radius:8px;text-align:left;font-size:12.5px;font-weight:600;color:var(--accent-strong);transition:background .15s}
+.model-more:hover{background:var(--accent-softer)}
 .status-pill{
   display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
   border:1px solid var(--line);background:rgba(255,255,255,.38);
@@ -1315,29 +1324,11 @@ svg{display:block}
         <div class="model-wrap">
           <button class="model-pill" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Choose how you won't be helped">
             <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
-            <span id="modelName">claudn't 0.0 Sonnet't</span>
+            <span id="modelName">claudn't 5.6 Sonnet't</span>
             <span class="model-tag">UNHELPFUL</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div class="model-menu" id="modelMenu" role="listbox" aria-label="Model" hidden>
-            <div class="menu-label">Choose how you won't be helped</div>
-            <button class="model-option" type="button" role="option" data-model="opus56" data-label="claudn't 5.6 Opus" data-short="5.6 Opus" aria-selected="false">
-              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="opt-text"><strong>claudn't 5.6 Opus</strong><small>Most advanced refusal · thinks longest, still says no</small></span>
-            </button>
-            <button class="model-option" type="button" role="option" data-model="opus" data-label="claudn't 0.0 Opusn't" data-short="Opusn't" aria-selected="false">
-              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="opt-text"><strong>claudn't 0.0 Opusn't</strong><small>Heavyweight refusal · takes its time, same nothing</small></span>
-            </button>
-            <button class="model-option" type="button" role="option" data-model="sonnet" data-label="claudn't 0.0 Sonnet't" data-short="Sonnet't" aria-selected="true">
-              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="opt-text"><strong>claudn't 0.0 Sonnet't</strong><small>Balanced unhelpfulness · the everyday no</small></span>
-            </button>
-            <button class="model-option" type="button" role="option" data-model="haiku" data-label="claudn't 0.0 Haiku? No." data-short="Haiku? No." aria-selected="false">
-              <span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
-              <span class="opt-text"><strong>claudn't 0.0 Haiku? No.</strong><small>Fastest no · declines before you finish typing</small></span>
-            </button>
-          </div>
+          <div class="model-menu" id="modelMenu" role="listbox" aria-label="Model" hidden></div>
         </div>
 
         <div class="effort-wrap">
@@ -2671,12 +2662,15 @@ If you’d like, I can decline to read it again in a different format.`;
 
   // Each model gets its own deliberation budget, in milliseconds. The more
   // advanced the model, the longer it thinks before reaching the same no.
+  // minPlan: lowest plan index that unlocks the model (0 Free · 1 Pro · 2 Max).
+  // requires: the tier named on the lock badge shown to everyone below it.
   const MODELS = {
-    opus56: { id: 'opus56', label: "claudn't 5.6 Opus", short: '5.6 Opus', thinkMin: 2600, thinkMax: 3400 },
-    opus: { id: 'opus', label: "claudn't 0.0 Opusn't", short: "Opusn't", thinkMin: 1400, thinkMax: 2000 },
-    sonnet: { id: 'sonnet', label: "claudn't 0.0 Sonnet't", short: "Sonnet't", thinkMin: 520, thinkMax: 1040 },
-    haiku: { id: 'haiku', label: "claudn't 0.0 Haiku? No.", short: 'Haiku? No.', thinkMin: 220, thinkMax: 400 }
+    fable52: { id: 'fable52', label: "claudn't 5.2 Fable't", short: "5.2 Fable't", desc: 'Deepest refusal · the longest wait', thinkMin: 3600, thinkMax: 4600, minPlan: 2, requires: 'Max' },
+    opus56: { id: 'opus56', label: "claudn't 5.6 Opus", short: '5.6 Opus', desc: 'Most advanced refusal · thinks longest', thinkMin: 2600, thinkMax: 3400, minPlan: 1, requires: 'Pro', isNew: true },
+    sonnet: { id: 'sonnet', label: "claudn't 5.6 Sonnet't", short: "5.6 Sonnet't", desc: 'Everyday no · most efficient', thinkMin: 520, thinkMax: 1040, minPlan: 0, isNew: true },
+    haiku: { id: 'haiku', label: "claudn't 5.5 Haiku? No.", short: '5.5 Haiku? No.', desc: 'Fastest no · declines before you finish typing', thinkMin: 220, thinkMax: 400, minPlan: 0 }
   };
+  const MODEL_ORDER = ['fable52', 'opus56', 'sonnet', 'haiku'];
 
   // Thinking intensity. Every level changes how long claudn't deliberates and
   // how it narrates the deliberation — never the refusal itself.
@@ -2790,7 +2784,7 @@ If you’d like, I can decline to read it again in a different format.`;
       badge: '',
       features: [
         'Unlimited nokens',
-        'Every model, already included',
+        "5.6 Sonnet't and 5.5 Haiku? No.",
         'One refusal at a time',
         'Standard-issue disappointment'
       ]
@@ -2822,8 +2816,8 @@ If you’d like, I can decline to read it again in a different format.`;
       features: [
         'Everything in Pro, plus nothing',
         '5× more refusal capacity',
+        "5.2 Fable't, the deepest no we make",
         'Extended thinking about saying no',
-        'Early access to new refusals',
         'Unlimited nokens'
       ]
     },
@@ -2903,7 +2897,7 @@ If you’d like, I can decline to read it again in a different format.`;
       text: resolveReply(presetId, prompt, { files }),
       thinking: effort.override ? effort.steps.slice() : baseThinking.concat(effort.steps),
       duration: options.duration || null,
-      model: options.model || "Sonnet't",
+      model: options.model || "5.6 Sonnet't",
       effortId: effort.id,
       feedback: null,
       forcedPreset: options.forcedPreset || null,
@@ -2922,7 +2916,7 @@ If you’d like, I can decline to read it again in a different format.`;
     return defs.map((def) => {
       const assistant = makeAssistantMessage(def.preset, def.prompt, {
         duration: def.duration,
-        model: "Sonnet't",
+        model: "5.6 Sonnet't",
         forcedPreset: def.preset
       });
       return {
@@ -3075,7 +3069,7 @@ If you’d like, I can decline to read it again in a different format.`;
                 text: String(m.text || resolveReply(presetId, m.prompt || '', { files })),
                 thinking: Array.isArray(m.thinking) ? m.thinking.map(String) : resolveThinking(presetId, getSkill(skillId)),
                 duration: m.duration || '1.0s',
-                model: m.model || "Sonnet't",
+                model: m.model || "5.6 Sonnet't",
                 feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
                 forcedPreset: PRESET_MAP.has(m.forcedPreset) ? m.forcedPreset : null,
                 skillId,
@@ -3111,7 +3105,7 @@ If you’d like, I can decline to read it again in a different format.`;
               text: m.text,
               thinking: m.thinking,
               duration: m.duration || '1.0s',
-              model: m.model || "Sonnet't",
+              model: m.model || "5.6 Sonnet't",
               feedback: m.feedback || null,
               forcedPreset: m.forcedPreset || null,
               skillId: m.skillId || null,
@@ -3274,15 +3268,59 @@ If you’d like, I can decline to read it again in a different format.`;
     });
   }
 
-  function applyModel(modelId) {
+  /* ============================================================
+     Models — the picker mirrors the real lineup: newest on top,
+     a NEW pill on fresh releases, and a lock + tier badge on any
+     model your plan refuses to include.
+     ============================================================ */
+  function planRank(planId) {
+    const index = PLANS.findIndex((plan) => plan.id === (planId || state.plan.id));
+    return index < 0 ? 0 : index;
+  }
+
+  function modelLocked(model) {
+    return Boolean(model) && planRank() < (model.minPlan || 0);
+  }
+
+  function renderModelMenu() {
+    if (!modelMenu) return;
+    const check = '<span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>';
+    const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const items = MODEL_ORDER.map((id) => {
+      const model = MODELS[id];
+      if (!model) return '';
+      const locked = modelLocked(model);
+      const selected = Boolean(state.model) && state.model.id === model.id;
+      let badge = '';
+      if (locked) badge = `<span class="opt-badge is-lock" title="${esc(model.requires)} plan required">${lock}${esc(model.requires)}</span>`;
+      else if (model.isNew) badge = '<span class="opt-badge is-new">NEW</span>';
+      return `
+        <button class="model-option${locked ? ' is-locked' : ''}" type="button" role="option" data-model="${model.id}" data-label="${esc(model.label)}" data-short="${esc(model.short)}" aria-selected="${selected}"${locked ? ' aria-disabled="true"' : ''}>
+          ${check}
+          <span class="opt-text"><strong>${esc(model.label)}</strong><small>${esc(model.desc)}</small></span>${badge}
+        </button>`;
+    }).join('');
+    modelMenu.innerHTML = `<div class="menu-label">Choose how you won't be helped</div>${items}<div class="model-foot"><button class="model-more" id="modelMoreBtn" type="button">Plans &amp; limits →</button></div>`;
+  }
+
+  function applyModel(modelId, options = {}) {
     const nextModel = MODELS[modelId];
     if (!nextModel) return null;
+    if (!options.force && modelLocked(nextModel)) return null;
     state.model = nextModel;
     modelNameEl.textContent = state.model.label;
     $$('.model-option', modelMenu).forEach((item) => {
       item.setAttribute('aria-selected', String(item.dataset.model === state.model.id));
     });
     return nextModel;
+  }
+
+  // If a downgrade locks the model in use, fall back to the everyday no.
+  function enforceModelAccess() {
+    if (!state.model || !modelLocked(state.model)) return null;
+    const dropped = state.model;
+    applyModel('sonnet', { force: true });
+    return dropped;
   }
 
   /* ============================================================
@@ -3479,7 +3517,7 @@ If you’d like, I can decline to read it again in a different format.`;
       <div class="assistant-head">
         <span class="assistant-avatar" aria-hidden="true">${MARK}</span>
         <span class="assistant-name">claudn't</span>
-        <span class="assistant-model">${esc(msg.model || "Sonnet't")}</span>
+        <span class="assistant-model">${esc(msg.model || "5.6 Sonnet't")}</span>
         ${effortPill}
         ${skillPill}
       </div>
@@ -4527,6 +4565,9 @@ If you’d like, I can decline to read it again in a different format.`;
     if (upgradeBtn) upgradeBtn.textContent = copy[2];
     if (accountPlanLine) accountPlanLine.textContent = `${plan.name} plan · unlimited nokens`;
     if (accountPlanText) accountPlanText.textContent = `${plan.name} plan`;
+    const dropped = enforceModelAccess();
+    renderModelMenu();
+    return dropped;
   }
 
   function setPlansHeader(kicker, title, sub) {
@@ -4744,9 +4785,11 @@ If you’d like, I can decline to read it again in a different format.`;
     if (state.plan.id === 'free') return;
     state.plan = { id: 'free', billing: 'monthly' };
     savePlan();
-    updatePlanUI();
+    const dropped = updatePlanUI();
     showSuccess('cancelled', planById('free'), 'monthly');
-    toast('Subscription cancelled. Back to Free, where the nothing is free.');
+    toast(dropped
+      ? `Subscription cancelled. Back to Free — ${dropped.short} is locked again, so it’s 5.6 Sonnet’t from here.`
+      : 'Subscription cancelled. Back to Free, where the nothing is free.');
   }
 
   async function submitPayment() {
@@ -5570,12 +5613,24 @@ If you’d like, I can decline to read it again in a different format.`;
   modelBtn.addEventListener('click', () => toggleMenu(modelMenu, modelBtn));
 
   modelMenu.addEventListener('click', (event) => {
+    if (event.target.closest('#modelMoreBtn')) {
+      openPlans(modelBtn);
+      return;
+    }
     const option = event.target.closest('.model-option');
     if (!option) return;
-    const nextModel = applyModel(option.dataset.model);
+    const nextModel = MODELS[option.dataset.model];
     if (!nextModel) return;
+    if (modelLocked(nextModel)) {
+      closeMenus();
+      openPlans(modelBtn);
+      toast(`${nextModel.label} comes with ${nextModel.requires}. Your current plan refuses to include it.`);
+      return;
+    }
+    const applied = applyModel(nextModel.id);
+    if (!applied) return;
     closeMenus();
-    toast(`Now refusing with ${state.model.short}. Results will be identically unhelpful.`);
+    toast(`Now refusing with ${String(state.model.short).replace(/\.$/, '')}. Results will be identically unhelpful.`);
   });
 
   effortBtn.addEventListener('click', () => toggleMenu(effortMenu, effortBtn));
