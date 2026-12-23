@@ -162,6 +162,17 @@ svg{display:block}
   transition:background .15s,border-color .15s,transform .15s;
 }
 .upsell button:hover{background:#fff;border-color:rgba(217,119,87,.5);transform:translateY(-1px)}
+.usage{border:1px solid var(--line);border-radius:13px;padding:9px 11px 8px;background:rgba(255,255,255,.38)}
+.usage-head{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4);margin-bottom:6px}
+.usage-plan{font-size:10px;letter-spacing:.05em;color:var(--ink-3);background:rgba(31,30,29,.06);border-radius:99px;padding:1px 7px}
+.usage-row + .usage-row{margin-top:6px}
+.usage-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.4;color:var(--ink-3);margin-bottom:3px}
+.usage-meta b{font-weight:600;color:var(--ink-2);white-space:nowrap}
+.usage-bar{height:5px;border-radius:99px;background:rgba(31,30,29,.08);overflow:hidden}
+.usage-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .3s,background .3s}
+.usage-bar.is-warn i{background:#D98A3A}
+.usage-bar.is-high i{background:#C2483A}
+.usage-note{margin:6px 0 0;font-size:10.5px;line-height:1.4;color:var(--ink-4)}
 
 .account-wrap{position:relative}
 .account{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border-radius:11px;text-align:left;transition:background .15s}
@@ -213,6 +224,8 @@ svg{display:block}
 .model-pill .mark-svg{width:16px;height:16px;color:var(--accent);flex:none}
 .model-pill .chev{width:14px;height:14px;color:var(--ink-3);flex:none;margin-left:1px}
 .model-pill #modelName{overflow:hidden;text-overflow:ellipsis}
+.model-effort{display:inline-flex;align-items:center;flex:none;font-weight:500;font-size:12.5px;color:var(--ink-3);border-left:1px solid var(--line);padding-left:8px;margin-left:1px;white-space:nowrap}
+.model-effort.is-off{color:var(--ink-4)}
 .model-tag{font-size:9.5px;letter-spacing:.09em;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:2px 6px;line-height:1.4;flex:none}
 .model-menu{
   position:absolute;top:calc(100% + 6px);left:0;width:336px;max-width:calc(100vw - 24px);z-index:70;padding:5px;
@@ -220,11 +233,11 @@ svg{display:block}
   box-shadow:0 20px 46px -18px rgba(31,30,29,.38),0 2px 8px rgba(31,30,29,.06);
   animation:popIn .16s ease both;
 }
-.model-option{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px;border-radius:10px;text-align:left;transition:background .15s}
-.model-option:hover{background:var(--bg-side-hover)}
+.model-option,.effort-option{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px;border-radius:10px;text-align:left;transition:background .15s}
+.model-option:hover,.effort-option:hover{background:var(--bg-side-hover)}
 .opt-check{width:16px;height:16px;margin-top:1px;color:var(--accent-strong);visibility:hidden;flex:none}
 .opt-check svg{width:16px;height:16px}
-.model-option[aria-selected="true"] .opt-check{visibility:visible}
+.model-option[aria-selected="true"] .opt-check,.effort-option[aria-selected="true"] .opt-check{visibility:visible}
 .opt-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .opt-text strong{font-size:13.5px;font-weight:650}
 .opt-text small{font-size:12px;color:var(--ink-3);line-height:1.4}
@@ -243,30 +256,18 @@ svg{display:block}
   font-size:12px;color:var(--ink-3);white-space:nowrap;
 }
 .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(62,142,99,.13);flex:none}
-.effort-wrap{position:relative;min-width:0}
-.effort-pill{
-  display:flex;align-items:center;gap:6px;padding:5px 8px 5px 7px;border-radius:10px;
-  border:1px solid var(--line);background:rgba(255,255,255,.42);
-  font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;
-  transition:background .15s,color .15s,border-color .15s;max-width:100%;
-}
-.effort-pill:hover{background:rgba(31,30,29,.055);color:var(--ink)}
-.effort-pill .effort-ico{width:14px;height:14px;color:var(--accent);flex:none}
-.effort-pill .effort-prefix{color:var(--ink-3);font-weight:550}
-.effort-pill .chev{width:13px;height:13px;color:var(--ink-3);flex:none}
-.effort-pill .effort-short{display:none}
-.effort-pill.is-raised{border-color:rgba(217,119,87,.42);background:var(--accent-softer);color:var(--accent-strong)}
-.effort-pill.is-raised .effort-ico,.effort-pill.is-raised .effort-prefix{color:var(--accent-strong)}
-.effort-menu{
-  position:absolute;top:calc(100% + 6px);left:0;width:330px;max-width:calc(100vw - 24px);z-index:70;padding:5px;
-  background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;
-  box-shadow:0 20px 46px -18px rgba(31,30,29,.38),0 2px 8px rgba(31,30,29,.06);
-  animation:popIn .16s ease both;
-}
-.effort-mult{
-  margin-left:6px;font-size:9.5px;font-weight:700;letter-spacing:.06em;
-  color:var(--accent-strong);background:var(--accent-soft);border-radius:99px;padding:1px 6px;vertical-align:1px;
-}
+.model-effort-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border-radius:10px;text-align:left;font-size:13px;font-weight:600;color:var(--ink);transition:background .15s}
+.model-effort-row:hover{background:var(--bg-side-hover)}
+.model-effort-row .effort-row-ico{width:15px;height:15px;color:var(--accent);flex:none}
+.model-effort-row .effort-row-val{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.model-effort-row .effort-row-val svg{width:13px;height:13px}
+.model-back{display:inline-flex;align-items:center;gap:4px;margin:2px 0 0;padding:6px 9px 4px;font-size:12px;font-weight:600;color:var(--ink-3);border-radius:8px;transition:background .15s,color .15s}
+.model-back:hover{background:var(--bg-side-hover);color:var(--ink)}
+.model-back svg{width:13px;height:13px}
+.effort-default{margin-left:6px;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--ink-3);background:rgba(31,30,29,.06);border-radius:99px;padding:1px 6px;vertical-align:1px}
+.thinking-row{display:flex;align-items:center;gap:10px;padding:8px 9px 7px}
+.thinking-row .opt-text small{font-size:11.5px;line-height:1.4}
+.thinking-row .switch{flex:none}
 .effort-note{margin:5px 9px 6px;font-size:11.5px;line-height:1.45;color:var(--ink-4)}
 
 /* ============================================================
@@ -398,6 +399,16 @@ svg{display:block}
 .send-btn.is-stop{background:var(--accent-strong);color:#fff}
 .send-btn.is-stop:hover{background:#A84F30}
 .disclaimer{margin:10px 8px 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--ink-4)}
+.limit-banner{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 8px;padding:10px 12px;
+  border-radius:14px;border:1px solid rgba(191,94,61,.35);background:var(--accent-softer);
+  font-size:12.5px;line-height:1.45;color:var(--ink-2);
+}
+.limit-banner[hidden]{display:none}
+.limit-banner .limit-text{flex:1;min-width:190px}
+.limit-banner strong{display:block;font-size:13px;font-weight:650;color:var(--ink)}
+.limit-banner button{flex:none;font-size:12px;font-weight:650;padding:6px 11px;border-radius:9px;background:var(--accent-strong);color:#fff;transition:background .15s,transform .15s}
+.limit-banner button:hover{background:#A84F30;transform:translateY(-1px)}
 
 .composer-dock{display:none;flex:none;position:relative;z-index:15;padding:6px 24px 10px}
 .composer-dock.has-composer{display:block}
@@ -453,6 +464,11 @@ svg{display:block}
   border-radius:99px;padding:2px 7px 2px 6px;
 }
 .assistant-effort svg{width:11px;height:11px;flex:none;color:var(--accent)}
+.assistant-nokens{
+  display:inline-flex;align-items:center;font-size:11px;line-height:1.3;white-space:nowrap;
+  color:var(--ink-3);background:rgba(255,255,255,.4);border:1px solid var(--line);
+  border-radius:99px;padding:2px 7px;
+}
 .thinking{
   border:1px solid var(--line);border-radius:12px;background:rgba(240,238,230,.5);
   margin-bottom:13px;max-width:100%;transition:background .15s,border-color .15s;
@@ -791,6 +807,8 @@ svg{display:block}
 .plan-summary-body > span{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-3)}
 .plan-summary-tagline{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .plan-perks{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
+.settings-usage{margin:0 0 16px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.4);font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.settings-usage b{font-weight:600;color:var(--ink-2)}
 .plan-perks li{display:flex;gap:7px;font-size:12.5px;line-height:1.42;color:var(--ink-2)}
 .plan-perks li::before{content:'✓';color:var(--accent-strong);font-weight:700;font-size:11px;line-height:1.6;flex:none}
 .plan-perks:empty{display:none}
@@ -1146,11 +1164,9 @@ svg{display:block}
 }
 @media (max-width:620px){
   .model-tag{display:none}
-  .model-pill{font-size:13px;padding-left:6px}
-  .effort-prefix,.effort-pill .effort-full,.effort-pill .chev{display:none}
-  .effort-pill{padding:5px 7px;font-size:12px;gap:5px}
-  .effort-pill .effort-short{display:inline}
-  .effort-menu{position:fixed;top:50px;left:12px;right:12px;width:auto;max-width:none}
+  .model-pill{font-size:13px;padding-left:6px;gap:5px}
+  .model-effort{font-size:11.5px;padding-left:6px;margin-left:0}
+  #modelMenu{position:fixed;top:50px;left:12px;right:12px;width:auto;max-width:none;max-height:calc(100dvh - 62px);overflow-y:auto}
   .topbar{height:54px}
   .home-inner{padding:24px 16px 32px}
   .hero{margin-bottom:24px}
@@ -1271,6 +1287,18 @@ svg{display:block}
     </div>
 
     <div class="sidebar-bottom">
+      <div class="usage" id="usageCard" aria-label="Noken usage">
+        <div class="usage-head"><span>Nokens</span><span class="usage-plan" id="usagePlan">Free</span></div>
+        <div class="usage-row">
+          <div class="usage-meta"><span>5-hour limit</span><b id="usageSessionText">0 / 30k</b></div>
+          <div class="usage-bar" id="usageSessionBarWrap"><i id="usageSessionBar"></i></div>
+        </div>
+        <div class="usage-row">
+          <div class="usage-meta"><span>Weekly limit</span><b id="usageWeekText">0 / 120k</b></div>
+          <div class="usage-bar" id="usageWeekBarWrap"><i id="usageWeekBar"></i></div>
+        </div>
+        <p class="usage-note" id="usageNote">Nothing spent yet. Suspicious.</p>
+      </div>
       <div class="upsell">
         <div class="upsell-head">
           <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
@@ -1285,7 +1313,7 @@ svg{display:block}
           <span class="avatar" id="accountAvatar" aria-hidden="true">G</span>
           <span class="account-meta">
             <strong id="accountName">Guest</strong>
-            <span id="accountPlanLine">Free plan · unlimited nokens</span>
+            <span id="accountPlanLine">Free plan · 30k nokens / 5h</span>
           </span>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
         </button>
@@ -1325,21 +1353,11 @@ svg{display:block}
           <button class="model-pill" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Choose how you won't be helped">
             <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
             <span id="modelName">claudn't 5.6 Sonnet't</span>
+            <span class="model-effort" id="modelEffortName">Medium</span>
             <span class="model-tag">UNHELPFUL</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div class="model-menu" id="modelMenu" role="listbox" aria-label="Model" hidden></div>
-        </div>
-
-        <div class="effort-wrap">
-          <button class="effort-pill" id="effortBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Thinking intensity — choose how long claudn't thinks before saying no">
-            <svg class="effort-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.1 2"/></svg>
-            <span class="effort-prefix">Thinking:</span>
-            <span class="effort-full" id="effortNameFull">Standard</span>
-            <span class="effort-short" id="effortNameShort">Standard</span>
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="effort-menu" id="effortMenu" role="listbox" aria-label="Thinking intensity" hidden></div>
+          <div class="model-menu" id="modelMenu" role="listbox" aria-label="Model and effort" hidden></div>
         </div>
       </div>
 
@@ -1361,6 +1379,10 @@ svg{display:block}
 
         <div class="composer-slot" id="homeComposerSlot">
           <div class="composer-wrap" id="composerWrap">
+            <div class="limit-banner" id="limitBanner" role="status" hidden>
+              <div class="limit-text"><strong id="limitBannerTitle">You've reached your noken limit.</strong><span id="limitBannerText"></span></div>
+              <button type="button" id="limitUpgradeBtn">View plans</button>
+            </div>
             <div class="composer" id="composer">
               <div class="attach-list" id="attachList" aria-label="Attached files (names and formats only)" hidden></div>
               <textarea id="promptInput" rows="1" placeholder="Ask me anything. I won't answer." aria-label="Message claudn't" autocomplete="off"></textarea>
@@ -1543,7 +1565,7 @@ svg{display:block}
         <span id="plansKickerText">Plans &amp; billing</span>
       </div>
       <h2 id="plansTitle">Choose how much more nothing you'd like.</h2>
-      <p id="plansSub">Every plan comes with unlimited nokens, zero answers, and the same thoughtful refusal — only the invoice changes.</p>
+      <p id="plansSub">Every plan comes with a noken allowance, zero answers, and the same thoughtful refusal — only the invoice and the limits change.</p>
       <button class="icon-btn modal-close" id="plansClose" type="button" aria-label="Close plans" title="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
@@ -1870,7 +1892,7 @@ svg{display:block}
 
         <section class="settings-pane" id="settingsPaneBilling" data-pane="billing" role="tabpanel" tabindex="-1" hidden>
           <h3 class="settings-title">Plan &amp; billing</h3>
-          <p class="settings-desc">Every plan includes unlimited nokens and zero answers. Only the invoice changes.</p>
+          <p class="settings-desc">Every plan includes a noken allowance and zero answers. Only the invoice and the limits change.</p>
           <div class="plan-summary">
             <span class="plan-summary-mark" aria-hidden="true"><svg class="mark-svg" viewBox="0 0 24 24"><use href="#markDef"/></svg></span>
             <div class="plan-summary-body">
@@ -1880,6 +1902,7 @@ svg{display:block}
             </div>
           </div>
           <ul class="plan-perks" id="settingsPlanPerks"></ul>
+          <p class="settings-usage" id="settingsUsageText"></p>
           <div class="settings-actions tight">
             <button class="settings-btn is-primary" id="settingsManageBtn" type="button">View plans</button>
           </div>
@@ -1905,7 +1928,7 @@ svg{display:block}
             <div class="settings-row">
               <div class="settings-row-text">
                 <strong>Reset preferences</strong>
-                <span>Return the model, thinking intensity, and every switch to their defaults. Chats are left alone.</span>
+                <span>Return the model, effort, thinking, and every switch to their defaults. Chats and noken usage are left alone.</span>
               </div>
               <button class="settings-btn" id="settingsResetBtn" type="button">Reset</button>
             </div>
@@ -2459,10 +2482,20 @@ If you’d like, I can decline to read it again in a different format.`;
   const modelBtn = $('#modelBtn');
   const modelMenu = $('#modelMenu');
   const modelNameEl = $('#modelName');
-  const effortBtn = $('#effortBtn');
-  const effortMenu = $('#effortMenu');
-  const effortNameFull = $('#effortNameFull');
-  const effortNameShort = $('#effortNameShort');
+  const modelEffortEl = $('#modelEffortName');
+  const usagePlanEl = $('#usagePlan');
+  const usageSessionTextEl = $('#usageSessionText');
+  const usageWeekTextEl = $('#usageWeekText');
+  const usageSessionBarEl = $('#usageSessionBar');
+  const usageWeekBarEl = $('#usageWeekBar');
+  const usageSessionWrapEl = $('#usageSessionBarWrap');
+  const usageWeekWrapEl = $('#usageWeekBarWrap');
+  const usageNoteEl = $('#usageNote');
+  const limitBannerEl = $('#limitBanner');
+  const limitBannerTitleEl = $('#limitBannerTitle');
+  const limitBannerTextEl = $('#limitBannerText');
+  const limitUpgradeBtn = $('#limitUpgradeBtn');
+  const settingsUsageTextEl = $('#settingsUsageText');
   const accountBtn = $('#accountBtn');
   const accountMenu = $('#accountMenu');
   const homeTitleEl = $('#homeTitle');
@@ -2665,87 +2698,71 @@ If you’d like, I can decline to read it again in a different format.`;
   // minPlan: lowest plan index that unlocks the model (0 Free · 1 Pro · 2 Max).
   // requires: the tier named on the lock badge shown to everyone below it.
   const MODELS = {
-    fable52: { id: 'fable52', label: "claudn't 5.2 Fable't", short: "5.2 Fable't", desc: 'Deepest refusal · the longest wait', thinkMin: 3600, thinkMax: 4600, minPlan: 2, requires: 'Max' },
-    opus56: { id: 'opus56', label: "claudn't 5.6 Opus", short: '5.6 Opus', desc: 'Most advanced refusal · thinks longest', thinkMin: 2600, thinkMax: 3400, minPlan: 1, requires: 'Pro', isNew: true },
-    sonnet: { id: 'sonnet', label: "claudn't 5.6 Sonnet't", short: "5.6 Sonnet't", desc: 'Everyday no · most efficient', thinkMin: 520, thinkMax: 1040, minPlan: 0, isNew: true },
-    haiku: { id: 'haiku', label: "claudn't 5.5 Haiku? No.", short: '5.5 Haiku? No.', desc: 'Fastest no · declines before you finish typing', thinkMin: 220, thinkMax: 400, minPlan: 0 }
+    fable52: { id: 'fable52', label: "claudn't 5.2 Fable't", short: "5.2 Fable't", desc: 'Deepest refusal · the longest wait', thinkMin: 3600, thinkMax: 4600, minPlan: 2, requires: 'Max', defaultEffort: 'high', rate: 8 },
+    opus56: { id: 'opus56', label: "claudn't 5.6 Opus", short: '5.6 Opus', desc: 'Most advanced refusal · thinks longest', thinkMin: 2600, thinkMax: 3400, minPlan: 1, requires: 'Pro', isNew: true, defaultEffort: 'medium', rate: 4 },
+    sonnet: { id: 'sonnet', label: "claudn't 5.6 Sonnet't", short: "5.6 Sonnet't", desc: 'Everyday no · most efficient', thinkMin: 520, thinkMax: 1040, minPlan: 0, isNew: true, defaultEffort: 'medium', rate: 2 },
+    haiku: { id: 'haiku', label: "claudn't 5.5 Haiku? No.", short: '5.5 Haiku? No.', desc: 'Fastest no · declines before you finish typing', thinkMin: 220, thinkMax: 400, minPlan: 0, defaultEffort: 'medium', rate: 1, thinkingOff: true }
   };
   const MODEL_ORDER = ['fable52', 'opus56', 'sonnet', 'haiku'];
 
-  // Thinking intensity. Every level changes how long claudn't deliberates and
-  // how it narrates the deliberation — never the refusal itself.
+  // Effort — mirrors Claude's effort levels. Each model recommends one,
+  // marked "Default" in the menu. Higher effort = longer deliberation,
+  // same refusal. Only Haiku can turn thinking off, and only up to High.
   const EFFORT_KEY = 'claudnt.effort.v1';
+  const THINKING_KEY = 'claudnt.thinking.v1';
   const EFFORTS = [
-    {
-      id: 'reflex',
-      name: 'Reflex',
-      short: 'Reflex',
-      factor: '¼×',
-      scale: 0.25,
-      live: 'Refusing on reflex',
-      desc: 'Refuses before thinking. The fastest possible no.',
-      toast: 'Thinking intensity: Reflex. Less thinking, same no.',
-      override: true,
-      steps: ['Didn’t think about it. Still no.']
-    },
-    {
-      id: 'standard',
-      name: 'Standard',
-      short: 'Standard',
-      factor: '1×',
-      scale: 1,
-      live: 'Refusing',
-      desc: 'The everyday amount of overthinking.',
-      toast: 'Thinking intensity: Standard. The usual amount of doubt.',
-      override: false,
-      steps: []
-    },
-    {
-      id: 'overthinking',
-      name: 'Overthinking',
-      short: 'Overthink',
-      factor: '2×',
-      scale: 2,
-      live: 'Overthinking the refusal',
-      desc: 'Considers every angle twice. Declines both times.',
-      toast: 'Thinking intensity: Overthinking. It will think twice and decline both times.',
-      override: false,
-      steps: ['Considering every angle a second time. Same answer.', 'Checking whether thinking harder might help. It won’t.']
-    },
-    {
-      id: 'deep',
-      name: 'Deep Overthink',
-      short: 'Deep',
-      factor: '3.5×',
-      scale: 3.5,
-      live: 'Deeply overthinking the refusal',
-      desc: 'Extended thinking about saying no. Same answer, longer wait.',
-      toast: 'Thinking intensity: Deep Overthink. It will think much longer and still say no.',
-      override: false,
-      steps: [
-        'Entering extended thinking about saying no.',
-        'Considering every angle a third time. And a fourth.',
-        'Checking whether thinking harder might help. Confirmed: it won’t.',
-        'Drafting a more considerate no. Discarding it. Keeping the original.',
-        'Extended thinking complete. Conclusion unchanged.'
-      ]
-    }
+    { id: 'low', name: 'Low', desc: 'Barely thinks about it. Declines anyway.', scale: 0.45, toast: 'Effort set to Low. Less thinking, same no.' },
+    { id: 'medium', name: 'Medium', desc: 'The everyday amount of overthinking.', scale: 1, toast: 'Effort set to Medium. The usual amount of doubt.' },
+    { id: 'high', name: 'High', desc: 'Considers every angle. Declines all of them.', scale: 1.6, toast: 'Effort set to High. More thought, same no.' },
+    { id: 'xhigh', name: 'Extra high', desc: 'Thinks harder than necessary. Refuses just as firmly.', scale: 2.3, toast: 'Effort set to Extra high. Extra thinking, identical refusal.' },
+    { id: 'max', name: 'Max', desc: 'Maximum deliberation. Maximum certainty it won’t help.', scale: 3.2, toast: 'Effort set to Max. It will think as hard as it can and still decline.' }
   ];
+  const THINKING_OFF_MAX_RANK = 2; // Low, Medium and High may turn thinking off.
 
   function getEffort(id) {
-    return EFFORTS.find((item) => item.id === id) || EFFORTS.find((item) => item.id === 'standard') || EFFORTS[0];
+    return EFFORTS.find((item) => item.id === id) || EFFORTS.find((item) => item.id === 'medium') || EFFORTS[0];
+  }
+
+  function currentEffort() {
+    const model = state.model || MODELS.sonnet;
+    return getEffort(state.effortId || model.defaultEffort || 'medium');
+  }
+
+  function thinkingAllowedOff(model, effort) {
+    return Boolean(model && model.thinkingOff) && EFFORTS.indexOf(effort) <= THINKING_OFF_MAX_RANK;
+  }
+
+  function thinkingIsOn(model = state.model || MODELS.sonnet, effort = currentEffort()) {
+    if (!model || !model.thinkingOff) return true;
+    return !(state.thinking === false && thinkingAllowedOff(model, effort));
   }
 
   function loadEffort() {
     try {
-      return getEffort(localStorage.getItem(EFFORT_KEY));
+      const raw = localStorage.getItem(EFFORT_KEY);
+      return raw && EFFORTS.some((item) => item.id === raw) ? raw : null;
     } catch (error) {
-      return getEffort('standard');
+      return null;
     }
   }
 
   function saveEffort() {
-    try { localStorage.setItem(EFFORT_KEY, state.effort.id); } catch (error) { /* no-op */ }
+    try {
+      if (state.effortId) localStorage.setItem(EFFORT_KEY, state.effortId);
+      else localStorage.removeItem(EFFORT_KEY);
+    } catch (error) { /* no-op */ }
+  }
+
+  function loadThinking() {
+    try {
+      return localStorage.getItem(THINKING_KEY) !== 'off';
+    } catch (error) {
+      return true;
+    }
+  }
+
+  function saveThinking() {
+    try { localStorage.setItem(THINKING_KEY, state.thinking ? 'on' : 'off'); } catch (error) { /* no-op */ }
   }
 
   function loadPrefs() {
@@ -2772,7 +2789,8 @@ If you’d like, I can decline to read it again in a different format.`;
     }
   }
 
-  // Subscription tiers. Higher tiers cost more and deliver the same nothing.
+  // Subscription tiers. Higher tiers cost more, raise the noken limits, and
+  // deliver the same nothing.
   const PLANS = [
     {
       id: 'free',
@@ -2782,11 +2800,12 @@ If you’d like, I can decline to read it again in a different format.`;
       monthly: 0,
       yearly: 0,
       badge: '',
+      nokens: { session: 30000, weekly: 120000 },
       features: [
-        'Unlimited nokens',
+        '30k nokens every 5 hours',
+        '120k nokens a week',
         "5.6 Sonnet't and 5.5 Haiku? No.",
-        'One refusal at a time',
-        'Standard-issue disappointment'
+        'One refusal at a time'
       ]
     },
     {
@@ -2797,44 +2816,47 @@ If you’d like, I can decline to read it again in a different format.`;
       monthly: 20,
       yearly: 17,
       badge: 'Most popular',
+      nokens: { session: 150000, weekly: 600000 },
       features: [
         'Everything you already had, but paid',
         '5.6 Opus, with a clearer conscience',
-        'Priority refusal queue',
-        'Longer, more thoughtful no',
-        'Unlimited nokens'
+        '150k nokens every 5 hours',
+        '600k nokens a week',
+        'Priority refusal queue'
       ]
     },
     {
       id: 'max5',
-      name: 'Max 5×',
-      product: "claudn't Max 5×",
+      name: 'Max',
+      product: "claudn't Max",
       tagline: 'For people with a lot of questions.',
       monthly: 100,
       yearly: 85,
       badge: '',
+      nokens: { session: 750000, weekly: 3000000 },
       features: [
         'Everything in Pro, plus nothing',
-        '5× more refusal capacity',
+        '750k nokens every 5 hours',
+        '3M nokens a week',
         "5.2 Fable't, the deepest no we make",
-        'Extended thinking about saying no',
-        'Unlimited nokens'
+        '5× more refusal capacity'
       ]
     },
     {
       id: 'max20',
-      name: 'Max 20×',
-      product: "claudn't Max 20×",
+      name: 'Ultra',
+      product: "claudn't Ultra",
       tagline: 'For those who truly must not be helped.',
       monthly: 200,
       yearly: 170,
       badge: 'Most unhelpful',
+      nokens: { session: 3000000, weekly: 12000000 },
       features: [
-        'Everything in Max 5×, squared',
+        'Everything in Max, squared',
+        '3M nokens every 5 hours',
+        '12M nokens a week',
         '20× more of nothing',
-        'A dedicated non-answer manager',
-        'Priority access to new ways of not answering',
-        'Unlimited nokens'
+        'A dedicated non-answer manager'
       ]
     }
   ];
@@ -2845,7 +2867,10 @@ If you’d like, I can decline to read it again in a different format.`;
     generating: null,
     runId: 0,
     model: MODELS.sonnet,
-    effort: EFFORTS.find((item) => item.id === 'standard'),
+    effortId: null,
+    thinking: true,
+    modelPane: 'models',
+    usage: [],
     libraryOpen: false,
     lastFocus: null,
     attachments: [],
@@ -2885,6 +2910,7 @@ If you’d like, I can decline to read it again in a different format.`;
   function makeAssistantMessage(presetId, prompt, options = {}) {
     const skill = options.skillId ? getSkill(options.skillId) : null;
     const effort = getEffort(options.effortId);
+    const thinkingOn = options.thinkingOn !== false;
     const baseThinking = resolveThinking(presetId, skill);
     const files = Array.isArray(options.files)
       ? options.files.map((file) => ({ name: file.name, format: file.format }))
@@ -2895,10 +2921,12 @@ If you’d like, I can decline to read it again in a different format.`;
       presetId,
       prompt,
       text: resolveReply(presetId, prompt, { files }),
-      thinking: effort.override ? effort.steps.slice() : baseThinking.concat(effort.steps),
+      thinking: thinkingOn ? baseThinking : [],
+      thinkingOn,
       duration: options.duration || null,
       model: options.model || "5.6 Sonnet't",
       effortId: effort.id,
+      nokens: options.nokens || null,
       feedback: null,
       forcedPreset: options.forcedPreset || null,
       skillId: skill ? skill.id : null,
@@ -2967,6 +2995,148 @@ If you’d like, I can decline to read it again in a different format.`;
 
   function money(value) {
     return `$${Number(value).toFixed(2)}`;
+  }
+
+  /* ============================================================
+     Nokens — every refusal is metered against the plan's rolling
+     5-hour and weekly allowances. Nothing is metered anywhere real.
+     ============================================================ */
+  const USAGE_KEY = 'claudnt.usage.v1';
+  const SESSION_MS = 5 * 60 * 60 * 1000;
+  const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function formatK(value) {
+    const n = Math.max(0, Number(value) || 0);
+    if (n >= 1000000) return `${(Math.round((n / 1000000) * 10) / 10).toString().replace(/\.0$/, '')}M`;
+    if (n >= 1000) return `${(Math.round((n / 1000) * 10) / 10).toString().replace(/\.0$/, '')}k`;
+    return String(Math.round(n));
+  }
+
+  function loadUsage() {
+    try {
+      const raw = localStorage.getItem(USAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const list = parsed && Array.isArray(parsed.events) ? parsed.events : [];
+      const cutoff = Date.now() - WEEK_MS;
+      return list
+        .filter((event) => event && typeof event.t === 'number' && typeof event.n === 'number' && event.n > 0 && event.t > cutoff)
+        .map((event) => ({ t: event.t, n: Math.round(event.n), m: typeof event.m === 'string' ? event.m : 'sonnet' }));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveUsage() {
+    try {
+      localStorage.setItem(USAGE_KEY, JSON.stringify({ events: state.usage }));
+    } catch (error) { /* storage is optional */ }
+  }
+
+  function usageInWindow(windowMs, now = Date.now()) {
+    return state.usage.filter((event) => event.t > now - windowMs).reduce((sum, event) => sum + event.n, 0);
+  }
+
+  function oldestInWindow(windowMs, now = Date.now()) {
+    const hits = state.usage.filter((event) => event.t > now - windowMs);
+    if (!hits.length) return null;
+    return Math.min.apply(null, hits.map((event) => event.t));
+  }
+
+  function recordUsage(nokens, modelId) {
+    const now = Date.now();
+    state.usage = state.usage.filter((event) => event.t > now - WEEK_MS);
+    state.usage.push({ t: now, n: Math.max(1, Math.round(nokens)), m: modelId });
+    saveUsage();
+    updateQuotaUI();
+  }
+
+  function nokenCost({ prompt, reply, model, thinkingOn, thinkMs }) {
+    const promptTokens = Math.ceil((String(prompt || '').length + 8) / 4);
+    const replyTokens = Math.ceil(String(reply || '').length / 4);
+    const thinkingTokens = thinkingOn ? Math.round((thinkMs / 1000) * 120) : 0;
+    const base = promptTokens + replyTokens + thinkingTokens;
+    return Math.max(1, Math.round(base * ((model && model.rate) || 1)));
+  }
+
+  function formatReset(ms) {
+    if (ms == null || ms <= 0) return 'a moment';
+    const minutes = Math.ceil(ms / 60000);
+    if (minutes >= 60) {
+      const hours = Math.floor(minutes / 60);
+      const rest = minutes % 60;
+      return rest ? `${hours}h ${rest}m` : `${hours}h`;
+    }
+    return `${Math.max(1, minutes)}m`;
+  }
+
+  function quotaState() {
+    const plan = planById(state.plan.id);
+    const limits = plan.nokens || { session: 30000, weekly: 120000 };
+    const now = Date.now();
+    const sessionUsed = usageInWindow(SESSION_MS, now);
+    const weeklyUsed = usageInWindow(WEEK_MS, now);
+    const sessionBlocked = sessionUsed >= limits.session;
+    const weeklyBlocked = weeklyUsed >= limits.weekly;
+    const sessionOldest = oldestInWindow(SESSION_MS, now);
+    const weekOldest = oldestInWindow(WEEK_MS, now);
+    return {
+      plan,
+      limits,
+      sessionUsed,
+      weeklyUsed,
+      sessionPct: Math.min(100, Math.round((sessionUsed / limits.session) * 100)),
+      weeklyPct: Math.min(100, Math.round((weeklyUsed / limits.weekly) * 100)),
+      sessionBlocked,
+      weeklyBlocked,
+      blocked: sessionBlocked || weeklyBlocked,
+      sessionResetAt: sessionOldest ? sessionOldest + SESSION_MS : null,
+      weekResetAt: weekOldest ? weekOldest + WEEK_MS : null
+    };
+  }
+
+  function quotaBlocked() {
+    return quotaState().blocked;
+  }
+
+  function updateQuotaUI() {
+    const q = quotaState();
+    const now = Date.now();
+    if (usagePlanEl) usagePlanEl.textContent = q.plan.name;
+    if (usageSessionTextEl) usageSessionTextEl.textContent = `${formatK(q.sessionUsed)} / ${formatK(q.limits.session)}`;
+    if (usageWeekTextEl) usageWeekTextEl.textContent = `${formatK(q.weeklyUsed)} / ${formatK(q.limits.weekly)}`;
+    if (usageSessionBarEl) usageSessionBarEl.style.width = `${q.sessionPct}%`;
+    if (usageWeekBarEl) usageWeekBarEl.style.width = `${q.weeklyPct}%`;
+    if (usageSessionWrapEl) {
+      usageSessionWrapEl.classList.toggle('is-warn', q.sessionPct >= 80 && q.sessionPct < 100);
+      usageSessionWrapEl.classList.toggle('is-high', q.sessionPct >= 100);
+    }
+    if (usageWeekWrapEl) {
+      usageWeekWrapEl.classList.toggle('is-warn', q.weeklyPct >= 80 && q.weeklyPct < 100);
+      usageWeekWrapEl.classList.toggle('is-high', q.weeklyPct >= 100);
+    }
+    if (usageNoteEl) {
+      if (q.blocked) {
+        const resetAt = q.weeklyBlocked ? q.weekResetAt : q.sessionResetAt;
+        usageNoteEl.textContent = `Limit reached · resets in ${formatReset((resetAt || now) - now)}`;
+      } else if (q.sessionResetAt) {
+        usageNoteEl.textContent = `5-hour window resets in ${formatReset(q.sessionResetAt - now)}`;
+      } else {
+        usageNoteEl.textContent = 'Nothing spent yet. Suspicious.';
+      }
+    }
+    if (limitBannerEl) {
+      limitBannerEl.hidden = !q.blocked;
+      if (q.blocked) {
+        const weekly = q.weeklyBlocked;
+        const resetAt = weekly ? q.weekResetAt : q.sessionResetAt;
+        if (limitBannerTitleEl) limitBannerTitleEl.textContent = weekly ? 'You’ve reached your weekly noken limit.' : 'You’ve reached your 5-hour noken limit.';
+        if (limitBannerTextEl) limitBannerTextEl.textContent = `Nokens reset in ${formatReset((resetAt || now) - now)}. The ${q.plan.name} allowance refills on its own; the no stays the same.`;
+      }
+    }
+    if (settingsUsageTextEl) {
+      settingsUsageTextEl.innerHTML = `Nokens spent: <b>${formatK(q.sessionUsed)}</b> of <b>${formatK(q.limits.session)}</b> in the current 5-hour window · <b>${formatK(q.weeklyUsed)}</b> of <b>${formatK(q.limits.weekly)}</b> this week${q.blocked ? ' · limit reached' : ''}.`;
+    }
+    updateComposerState();
   }
 
   function loadPlan() {
@@ -3068,8 +3238,11 @@ If you’d like, I can decline to read it again in a different format.`;
                 prompt: String(m.prompt || ''),
                 text: String(m.text || resolveReply(presetId, m.prompt || '', { files })),
                 thinking: Array.isArray(m.thinking) ? m.thinking.map(String) : resolveThinking(presetId, getSkill(skillId)),
+                thinkingOn: m.thinkingOn !== false,
                 duration: m.duration || '1.0s',
                 model: m.model || "5.6 Sonnet't",
+                effortId: EFFORTS.some((item) => item.id === m.effortId) ? m.effortId : 'medium',
+                nokens: typeof m.nokens === 'number' && m.nokens > 0 ? m.nokens : null,
                 feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
                 forcedPreset: PRESET_MAP.has(m.forcedPreset) ? m.forcedPreset : null,
                 skillId,
@@ -3104,8 +3277,11 @@ If you’d like, I can decline to read it again in a different format.`;
               prompt: m.prompt,
               text: m.text,
               thinking: m.thinking,
+              thinkingOn: m.thinkingOn !== false,
               duration: m.duration || '1.0s',
               model: m.model || "5.6 Sonnet't",
+              effortId: EFFORTS.some((item) => item.id === m.effortId) ? m.effortId : 'medium',
+              nokens: typeof m.nokens === 'number' && m.nokens > 0 ? Math.round(m.nokens) : null,
               feedback: m.feedback || null,
               forcedPreset: m.forcedPreset || null,
               skillId: m.skillId || null,
@@ -3203,8 +3379,7 @@ If you’d like, I can decline to read it again in a different format.`;
   function closeMenus() {
     modelMenu.hidden = true;
     modelBtn.setAttribute('aria-expanded', 'false');
-    effortMenu.hidden = true;
-    effortBtn.setAttribute('aria-expanded', 'false');
+    state.modelPane = 'models';
     accountMenu.hidden = true;
     accountBtn.setAttribute('aria-expanded', 'false');
     skillMenu.hidden = true;
@@ -3243,27 +3418,24 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   /* ============================================================
-     Thinking intensity
+     Effort & thinking — mirrors Claude: effort lives inside the
+     model picker, each model has a recommended default, and only
+     models that allow it show a Thinking switch.
      ============================================================ */
-  function renderEffortMenu() {
-    const check = '<span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>';
-    const items = EFFORTS.map((effort) => `
-      <button class="model-option effort-option" type="button" role="option" data-effort="${effort.id}" aria-selected="false">
-        ${check}
-        <span class="opt-text"><strong>${esc(effort.name)} <span class="effort-mult">${esc(effort.factor)}</span></strong><small>${esc(effort.desc)}</small></span>
-      </button>`).join('');
-    effortMenu.innerHTML = `<div class="menu-label">Thinking intensity</div>${items}<div class="effort-note">More thinking, same no. Every level declines with equal certainty.</div>`;
-    updateEffortUI();
-  }
-
   function updateEffortUI() {
-    const effort = state.effort || getEffort('standard');
-    effortNameFull.textContent = effort.name;
-    effortNameShort.textContent = effort.short;
-    effortBtn.classList.toggle('is-raised', effort.id !== 'standard');
-    effortBtn.setAttribute('aria-label', `Thinking intensity: ${effort.name}. Choose how long claudn't thinks before saying no`);
-    effortBtn.title = `Thinking intensity: ${effort.name} — ${effort.desc}`;
-    $$('.effort-option', effortMenu).forEach((option) => {
+    const model = state.model || MODELS.sonnet;
+    const effort = currentEffort();
+    const on = thinkingIsOn(model, effort);
+    if (modelEffortEl) {
+      modelEffortEl.textContent = on ? effort.name : 'No thinking';
+      modelEffortEl.classList.toggle('is-off', !on);
+    }
+    if (modelBtn) {
+      const thinkingNote = model.thinkingOff ? (on ? ', thinking on' : ', thinking off') : '';
+      modelBtn.setAttribute('aria-label', `Model: ${model.label}. Effort: ${effort.name}${thinkingNote}. Change model or effort`);
+      modelBtn.title = `${model.label} · Effort: ${effort.name} — choose how much claudn't thinks before saying no`;
+    }
+    $$('.effort-option', modelMenu).forEach((option) => {
       option.setAttribute('aria-selected', String(option.dataset.effort === effort.id));
     });
   }
@@ -3286,6 +3458,44 @@ If you’d like, I can decline to read it again in a different format.`;
     if (!modelMenu) return;
     const check = '<span class="opt-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>';
     const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const chevRight = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    const backIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>';
+    const clockIcon = '<svg class="effort-row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.1 2"/></svg>';
+
+    if (state.modelPane === 'effort') {
+      const model = state.model || MODELS.sonnet;
+      const effort = currentEffort();
+      const items = EFFORTS.map((item) => {
+        const isDefault = item.id === (model.defaultEffort || 'medium');
+        return `
+          <button class="effort-option" type="button" role="option" data-effort="${item.id}" aria-selected="${item.id === effort.id}">
+            ${check}
+            <span class="opt-text"><strong>${esc(item.name)}${isDefault ? '<span class="effort-default">Default</span>' : ''}</strong><small>${esc(item.desc)}</small></span>
+          </button>`;
+      }).join('');
+      let thinkingRow;
+      if (model.thinkingOff) {
+        const allowed = thinkingAllowedOff(model, effort);
+        const on = thinkingIsOn(model, effort);
+        const hint = allowed
+          ? (state.thinking ? 'On. Turn it off to refuse without deliberating.' : 'Off. Refusals arrive faster, with less self-doubt.')
+          : 'Thinking can’t be turned off above High effort.';
+        thinkingRow = `
+          <div class="thinking-row">
+            <span class="opt-text"><strong>Thinking</strong><small id="thinkingHint">${esc(hint)}</small></span>
+            <button class="switch" id="thinkingSwitch" type="button" role="switch" aria-checked="${on}" aria-label="Thinking"${allowed ? '' : ' disabled'}></button>
+          </div>`;
+      } else {
+        thinkingRow = `
+          <div class="thinking-row">
+            <span class="opt-text"><strong>Thinking</strong><small>Always on for ${esc(model.short)}. Lower Effort to think less.</small></span>
+            <span class="opt-badge is-lock">Always on</span>
+          </div>`;
+      }
+      modelMenu.innerHTML = `<button class="model-back" id="modelEffortBack" type="button">${backIcon}Model</button><div class="menu-label">Effort · ${esc(model.short)}</div>${items}<div class="model-foot">${thinkingRow}</div>`;
+      return;
+    }
+
     const items = MODEL_ORDER.map((id) => {
       const model = MODELS[id];
       if (!model) return '';
@@ -3300,7 +3510,8 @@ If you’d like, I can decline to read it again in a different format.`;
           <span class="opt-text"><strong>${esc(model.label)}</strong><small>${esc(model.desc)}</small></span>${badge}
         </button>`;
     }).join('');
-    modelMenu.innerHTML = `<div class="menu-label">Choose how you won't be helped</div>${items}<div class="model-foot"><button class="model-more" id="modelMoreBtn" type="button">Plans &amp; limits →</button></div>`;
+    modelMenu.innerHTML = `<div class="menu-label">Choose how you won't be helped</div>${items}<div class="menu-divider"></div><button class="model-effort-row" id="modelEffortBtn" type="button" role="menuitem" aria-haspopup="menu">${clockIcon}<span>Effort</span><span class="effort-row-val" id="modelEffortValue">${esc(currentEffort().name)}${chevRight}</span></button><div class="model-foot"><button class="model-more" id="modelMoreBtn" type="button">Plans &amp; limits →</button></div>`;
+    updateEffortUI();
   }
 
   function applyModel(modelId, options = {}) {
@@ -3312,6 +3523,7 @@ If you’d like, I can decline to read it again in a different format.`;
     $$('.model-option', modelMenu).forEach((item) => {
       item.setAttribute('aria-selected', String(item.dataset.model === state.model.id));
     });
+    updateEffortUI();
     return nextModel;
   }
 
@@ -3328,6 +3540,7 @@ If you’d like, I can decline to read it again in a different format.`;
      ============================================================ */
   function updateComposerState() {
     const generating = Boolean(state.generating);
+    const blocked = quotaBlocked();
     const hasText = inputEl.value.trim().length > 0 || state.attachments.length > 0;
     sendBtn.classList.toggle('is-stop', generating);
     if (generating) {
@@ -3335,6 +3548,11 @@ If you’d like, I can decline to read it again in a different format.`;
       sendBtn.innerHTML = ICONS.stop;
       sendBtn.setAttribute('aria-label', 'Stop refusing');
       sendBtn.title = 'Stop refusing';
+    } else if (blocked) {
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = ICONS.arrowUp;
+      sendBtn.setAttribute('aria-label', 'Noken limit reached');
+      sendBtn.title = 'Noken limit reached — it resets on its own';
     } else {
       sendBtn.disabled = !hasText;
       sendBtn.innerHTML = ICONS.arrowUp;
@@ -3499,8 +3717,9 @@ If you’d like, I can decline to read it again in a different format.`;
     article.dataset.msgId = msg.id;
 
     const effort = getEffort(msg.effortId);
+    const showThinking = msg.thinkingOn !== false;
     const label = live
-      ? `${esc(effort.live)}<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>`
+      ? `Refusing<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>`
       : `Refused in ${esc(msg.duration || '1.0s')}`;
     const steps = (msg.thinking || []).map((step) => `<li>${esc(step)}</li>`).join('');
     const body = live ? wrapWords(renderRich(msg.text)) : renderRich(msg.text);
@@ -3509,8 +3728,13 @@ If you’d like, I can decline to read it again in a different format.`;
     const skillPill = skill
       ? `<span class="assistant-skill" title="Skill invoked">${ICONS.sparkle}<span>${esc(skill.name)}</span></span>`
       : '';
-    const effortPill = effort.id !== 'standard'
-      ? `<span class="assistant-effort" title="Thinking intensity">${ICONS.think}<span>${esc(effort.name)}</span></span>`
+    const effortPill = !showThinking
+      ? `<span class="assistant-effort" title="Thinking was turned off for this reply">${ICONS.think}<span>No thinking</span></span>`
+      : (effort.id !== 'medium'
+        ? `<span class="assistant-effort" title="Effort level">${ICONS.think}<span>${esc(effort.name)}</span></span>`
+        : '');
+    const nokenPill = msg.nokens
+      ? `<span class="assistant-nokens" title="Nokens this refusal cost">${esc(formatK(msg.nokens))} nokens</span>`
       : '';
 
     article.innerHTML = `
@@ -3518,10 +3742,11 @@ If you’d like, I can decline to read it again in a different format.`;
         <span class="assistant-avatar" aria-hidden="true">${MARK}</span>
         <span class="assistant-name">claudn't</span>
         <span class="assistant-model">${esc(msg.model || "5.6 Sonnet't")}</span>
+        ${nokenPill}
         ${effortPill}
         ${skillPill}
       </div>
-      <details class="thinking">
+      ${showThinking ? `<details class="thinking">
         <summary>
           <span class="thinking-mark" aria-hidden="true">${MARK}</span>
           <span class="thinking-label">${label}</span>
@@ -3531,7 +3756,7 @@ If you’d like, I can decline to read it again in a different format.`;
           <div class="thinking-caption">What I told myself</div>
           <ol class="thinking-steps">${steps}</ol>
         </div>
-      </details>
+      </details>` : ''}
       <div class="assistant-body rich">${body}</div>
       <div class="msg-actions${live ? ' is-hidden' : ''}" role="group" aria-label="Response actions">
         ${actionButton('copy', 'Copy refusal', 'Copy refusal', 'copy')}
@@ -3711,6 +3936,11 @@ If you’d like, I can decline to read it again in a different format.`;
      Sending + generating
      ============================================================ */
   function sendUserMessage(text, forcedPreset = null, options = {}) {
+    if (quotaBlocked()) {
+      updateQuotaUI();
+      toast('You’re out of nokens for now. Even the no has a limit.');
+      return;
+    }
     const files = Array.isArray(options.files)
       ? options.files.map((file) => ({ name: file.name, format: file.format }))
       : [];
@@ -3763,15 +3993,22 @@ If you’d like, I can decline to read it again in a different format.`;
 
     const presetId = nextPreset(prompt, forcedPreset, avoidId, advance);
     const model = state.model || MODELS.sonnet;
-    const effort = state.effort || getEffort('standard');
+    const effort = currentEffort();
+    const thinkingOn = thinkingIsOn(model, effort);
     const msg = makeAssistantMessage(presetId, prompt, {
       model: model.short,
       effortId: effort.id,
+      thinkingOn,
       forcedPreset: forcedPreset || null,
       files,
       skillId
     });
+    const thinkMs = thinkingOn
+      ? (model.thinkMin + Math.random() * (model.thinkMax - model.thinkMin)) * effort.scale
+      : 200 + Math.random() * 150;
+    msg.nokens = nokenCost({ prompt, reply: msg.text, model, thinkingOn, thinkMs });
     chat.messages.push(msg);
+    recordUsage(msg.nokens, model.id);
     saveUserChats();
 
     const node = createAssistantNode(msg, true);
@@ -3783,7 +4020,7 @@ If you’d like, I can decline to read it again in a different format.`;
     state.generating = { chatId: chat.id, msgId: msg.id, runId, node, msg, chat, t0 };
     updateComposerState();
 
-    await wait((model.thinkMin + Math.random() * (model.thinkMax - model.thinkMin)) * effort.scale);
+    await wait(thinkMs);
     if (runId !== state.runId) return;
 
     const duration = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
@@ -3849,6 +4086,11 @@ If you’d like, I can decline to read it again in a different format.`;
 
   function regenerate(article, msg, chat) {
     if (state.generating) finishGenerationNow({ interrupted: false });
+    if (quotaBlocked()) {
+      updateQuotaUI();
+      toast('You’re out of nokens for now. Even the no has a limit.');
+      return;
+    }
     const index = chat.messages.findIndex((item) => item.id === msg.id);
     if (index < 0) return;
 
@@ -4563,10 +4805,12 @@ If you’d like, I can decline to read it again in a different format.`;
     if (upsellTitle) upsellTitle.textContent = copy[0];
     if (upsellText) upsellText.textContent = copy[1];
     if (upgradeBtn) upgradeBtn.textContent = copy[2];
-    if (accountPlanLine) accountPlanLine.textContent = `${plan.name} plan · unlimited nokens`;
+    if (accountPlanLine) accountPlanLine.textContent = `${plan.name} plan · ${formatK(plan.nokens ? plan.nokens.session : 30000)} nokens / 5h`;
     if (accountPlanText) accountPlanText.textContent = `${plan.name} plan`;
     const dropped = enforceModelAccess();
     renderModelMenu();
+    updateEffortUI();
+    updateQuotaUI();
     return dropped;
   }
 
@@ -4632,7 +4876,7 @@ If you’d like, I can decline to read it again in a different format.`;
 
   function showPlansView() {
     state.checkoutPlanId = null;
-    setPlansHeader('Plans & billing', "Choose how much more nothing you'd like.", 'Every plan comes with unlimited nokens, zero answers, and the same thoughtful refusal — only the invoice changes.');
+    setPlansHeader('Plans & billing', "Choose how much more nothing you'd like.", 'Every plan comes with a noken allowance, zero answers, and the same thoughtful refusal — only the invoice and the limits change.');
     renderPlans();
     showPlansPane('plans');
   }
@@ -5033,6 +5277,7 @@ If you’d like, I can decline to read it again in a different format.`;
     settingsPlanTagline.textContent = plan.tagline;
     settingsPlanPerks.innerHTML = plan.features.map((feature) => `<li>${esc(feature)}</li>`).join('');
     settingsManageBtn.textContent = paid ? 'Manage plan' : 'View plans';
+    updateQuotaUI();
   }
 
   function showSettingsPane(pane) {
@@ -5144,7 +5389,9 @@ If you’d like, I can decline to read it again in a different format.`;
       account: state.account ? { name: state.account.name, email: state.account.email, formal: true } : null,
       plan: { id: state.plan.id, name: planById(state.plan.id).product, billing: state.plan.billing },
       model: state.model.short,
-      thinkingIntensity: state.effort.id,
+      effort: currentEffort().id,
+      thinking: thinkingIsOn() ? 'on' : 'off',
+      nokensSpent: { session: quotaState().sessionUsed, weekly: quotaState().weeklyUsed },
       preferences: { ...state.prefs },
       chats: state.chats.map((chat) => ({
         title: chat.title,
@@ -5174,10 +5421,13 @@ If you’d like, I can decline to read it again in a different format.`;
   function resetPreferences() {
     state.prefs = { ...DEFAULT_PREFS };
     savePrefs();
-    state.effort = getEffort('standard');
+    state.effortId = null;
     saveEffort();
-    updateEffortUI();
+    state.thinking = true;
+    saveThinking();
     applyModel('sonnet');
+    renderModelMenu();
+    updateEffortUI();
     syncSettingsToggles();
     renderGreeting();
     syncSnow();
@@ -5610,11 +5860,57 @@ If you’d like, I can decline to read it again in a different format.`;
     if (event.target === confirmModal) closeConfirm();
   });
 
-  modelBtn.addEventListener('click', () => toggleMenu(modelMenu, modelBtn));
+  modelBtn.addEventListener('click', () => {
+    const willOpen = modelMenu.hidden;
+    if (willOpen) state.modelPane = 'models';
+    toggleMenu(modelMenu, modelBtn);
+    if (willOpen) renderModelMenu();
+  });
 
   modelMenu.addEventListener('click', (event) => {
+    // Re-rendering the pane detaches the clicked node, so keep this click
+    // from bubbling to the document-level "click outside" handler.
+    event.stopPropagation();
     if (event.target.closest('#modelMoreBtn')) {
       openPlans(modelBtn);
+      return;
+    }
+    if (event.target.closest('#modelEffortBtn')) {
+      state.modelPane = 'effort';
+      renderModelMenu();
+      const back = $('#modelEffortBack');
+      if (back) { try { back.focus({ preventScroll: true }); } catch (error) { /* no-op */ } }
+      return;
+    }
+    if (event.target.closest('#modelEffortBack')) {
+      state.modelPane = 'models';
+      renderModelMenu();
+      const row = $('#modelEffortBtn');
+      if (row) { try { row.focus({ preventScroll: true }); } catch (error) { /* no-op */ } }
+      return;
+    }
+    const thinkingSwitch = event.target.closest('#thinkingSwitch');
+    if (thinkingSwitch) {
+      if (thinkingSwitch.disabled) return;
+      state.thinking = !state.thinking;
+      saveThinking();
+      renderModelMenu();
+      updateEffortUI();
+      toast(state.thinking ? 'Thinking on. It will deliberate again before declining.' : 'Thinking off. Faster refusals, with less deliberation.');
+      const next = $('#thinkingSwitch');
+      if (next) { try { next.focus({ preventScroll: true }); } catch (error) { /* no-op */ } }
+      return;
+    }
+    const effortOption = event.target.closest('.effort-option');
+    if (effortOption) {
+      const effortId = effortOption.dataset.effort;
+      if (!effortId || !EFFORTS.some((item) => item.id === effortId)) return;
+      state.effortId = effortId;
+      saveEffort();
+      updateEffortUI();
+      closeMenus();
+      toast(getEffort(effortId).toast);
+      try { modelBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
       return;
     }
     const option = event.target.closest('.model-option');
@@ -5633,20 +5929,9 @@ If you’d like, I can decline to read it again in a different format.`;
     toast(`Now refusing with ${String(state.model.short).replace(/\.$/, '')}. Results will be identically unhelpful.`);
   });
 
-  effortBtn.addEventListener('click', () => toggleMenu(effortMenu, effortBtn));
-
-  effortMenu.addEventListener('click', (event) => {
-    const option = event.target.closest('.effort-option');
-    if (!option) return;
-    const nextEffort = getEffort(option.dataset.effort);
-    if (!nextEffort || !option.dataset.effort) return;
-    state.effort = nextEffort;
-    saveEffort();
-    updateEffortUI();
-    closeMenus();
-    toast(nextEffort.toast);
-    try { effortBtn.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
-  });
+  if (limitUpgradeBtn) {
+    limitUpgradeBtn.addEventListener('click', () => openPlans(limitUpgradeBtn));
+  }
 
   accountBtn.addEventListener('click', () => toggleMenu(accountMenu, accountBtn));
 
@@ -5833,10 +6118,7 @@ If you’d like, I can decline to read it again in a different format.`;
     if (!modelMenu.hidden && !event.target.closest('.model-wrap')) {
       modelMenu.hidden = true;
       modelBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (!effortMenu.hidden && !event.target.closest('.effort-wrap')) {
-      effortMenu.hidden = true;
-      effortBtn.setAttribute('aria-expanded', 'false');
+      state.modelPane = 'models';
     }
     if (!accountMenu.hidden && !event.target.closest('.account-wrap')) {
       accountMenu.hidden = true;
@@ -5878,8 +6160,8 @@ If you’d like, I can decline to read it again in a different format.`;
         return;
       }
       if (leaveSubPane()) return;
-      if (!modelMenu.hidden || !effortMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
-        const returnFocus = !modelMenu.hidden ? modelBtn : (!effortMenu.hidden ? effortBtn : (!accountMenu.hidden ? accountBtn : skillsBtn));
+      if (!modelMenu.hidden || !accountMenu.hidden || !skillMenu.hidden) {
+        const returnFocus = !modelMenu.hidden ? modelBtn : (!accountMenu.hidden ? accountBtn : skillsBtn);
         closeMenus();
         returnFocus.focus();
         return;
@@ -5920,7 +6202,9 @@ If you’d like, I can decline to read it again in a different format.`;
      ============================================================ */
   function init() {
     state.plan = loadPlan();
-    state.effort = loadEffort();
+    state.effortId = loadEffort();
+    state.thinking = loadThinking();
+    state.usage = loadUsage();
     state.prefs = loadPrefs();
     const accountRecord = loadAccountRecord();
     state.lastProfile = accountRecord ? { name: accountRecord.name, email: accountRecord.email } : null;
@@ -5953,12 +6237,12 @@ If you’d like, I can decline to read it again in a different format.`;
     renderProjects();
     renderArtifacts();
     renderSkillMenu();
-    renderEffortMenu();
     renderAttachments();
     updatePlanUI();
     updateAccountUI();
     renderRecents();
     updateComposerState();
+    updateQuotaUI();
     updateDocumentTitle(null);
     syncSnow();
   }
