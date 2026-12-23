@@ -482,7 +482,27 @@ int y = (int)f;</code></pre></div>
 }</code></pre></div>
 <p>请问 <code>f2b</code> 与 <code>f2i</code> 相等时，f 的二进制表示是：（ ）</p>
 <p>① 0000 ② 0001 ③ 1000 ④ 1101</p>
-<hr></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>D</strong>。所有 16 种情况如下表。实际做题时无需如此繁琐，只需对四个选项计 算即可。 二进 制 f f2b(f) f2i(f) dif 表示 0000 0 0 0 0 0001 1/2 1 0 1 0010 1 2 1 1 0011 3/2 3 1 2 0100 2 4 2 2 0101 3 5 3 2 0110 nan - - - 0111 inf - - - 1000 -0 -8 0 -8 1001 -1/2 -7 0 -7 1010 -1 -6 -1 -5 1011 -3/2 -5 -1 -4 1100 -2 -4 -2 -2 1101 -3 -3 -3 0 1110 nan - - - 1111 -inf - - -</p></div></details></div></section>
+<hr></div><details><summary>查看官方/参考解析</summary><div class="ex-ans"><p><strong>D（①④）</strong>。float4 取 1 个符号位、2 个阶码位（k=2）与 1 个小数位（n=1），偏置为 2<sup>k−1</sup>−1 = 1。逐位枚举 16 种位模式：</p>
+<div class="table-wrap"><table><thead><tr><th>二进制表示</th><th>f</th><th>f2b(f)</th><th>f2i(f)</th><th>dif</th></tr></thead><tbody>
+<tr><td>0000</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0001</td><td>1/2</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0010</td><td>1</td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>0011</td><td>3/2</td><td>3</td><td>1</td><td>2</td></tr>
+<tr><td>0100</td><td>2</td><td>4</td><td>2</td><td>2</td></tr>
+<tr><td>0101</td><td>3</td><td>5</td><td>3</td><td>2</td></tr>
+<tr><td>0110</td><td>+∞（inf）</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>0111</td><td>NaN</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>1000</td><td>−0</td><td>−8</td><td>0</td><td>−8</td></tr>
+<tr><td>1001</td><td>−1/2</td><td>−7</td><td>0</td><td>−7</td></tr>
+<tr><td>1010</td><td>−1</td><td>−6</td><td>−1</td><td>−5</td></tr>
+<tr><td>1011</td><td>−3/2</td><td>−5</td><td>−1</td><td>−4</td></tr>
+<tr><td>1100</td><td>−2</td><td>−4</td><td>−2</td><td>−2</td></tr>
+<tr><td>1101</td><td>−3</td><td>−3</td><td>−3</td><td>0</td></tr>
+<tr><td>1110</td><td>−∞（-inf）</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>1111</td><td>NaN</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p>满足 <code>f2b(f) == f2i(f)</code> 的只有 0000（①）与 1101（④），故选 D。实际做题时无需枚举 16 种，对四个选项逐一验证即可。</p>
+<p>说明：原卷答案表把 0110/0111 与 1110/1111 四行的 inf 与 NaN 写反了（按 IEEE 754，阶码全 1 时小数位为 0 是 ±∞、小数位为 1 是 NaN）；函数里 <code>isnan(f) || isinf(f)</code> 都会直接 continue，所以不影响答案。</p></div></details></div></section>
 
     <nav class="pager">
       <a class="pbtn" href="lec02.html"><small>← 上一讲 · Note 02</small><b>位、字节与整数</b></a>
@@ -493,7 +513,7 @@ int y = (int)f;</code></pre></div>
 </div>
 
 <footer>
-  <div>Note 03 · 浮点数 · 更新于 <time data-updated>2026-12-21 23:51</time>（UTC+8） · Powered by Sept, 2026.</div>
+  <div>Note 03 · 浮点数 · 更新于 <time data-updated>2026-12-23 14:29</time>（UTC+8） · Powered by Sept, 2026.</div>
   <div><a href="../">← ICS 首页</a> · <a href="./index.html">25 讲导航</a> · <a href="../final/">期末刷题台</a> · <a href="../lab/">LAB 中枢</a></div>
 </footer>
 
