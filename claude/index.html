@@ -966,6 +966,44 @@ svg{display:block}
 .project-chat strong{flex:1;min-width:0;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .project-chat small{flex:none;font-size:11px;color:var(--ink-4);white-space:nowrap}
 
+.chat-list{display:flex;flex-direction:column;gap:9px}
+.chat-card{
+  display:flex;align-items:stretch;
+  background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 1px 2px rgba(31,30,29,.03);
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.chat-card:hover{border-color:rgba(191,94,61,.34);box-shadow:0 16px 32px -26px rgba(31,30,29,.42);transform:translateY(-1px)}
+.chat-open{
+  display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:13px 8px 13px 14px;
+  text-align:left;border-radius:16px 0 0 16px;
+}
+.chat-glyph{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+  color:#FFF9F4;background:#B7653F;box-shadow:0 6px 14px -9px rgba(60,40,25,.55);
+}
+.chat-glyph[data-tone="1"]{background:#8B6B4C}
+.chat-glyph[data-tone="2"]{background:#6E7F6A}
+.chat-glyph[data-tone="3"]{background:#7A6A8A}
+.chat-glyph svg{width:17px;height:17px}
+.chat-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.chat-title{font-family:var(--font-serif);font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.014em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-preview{font-size:12.5px;line-height:1.45;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin-top:2px;font-size:11px;color:var(--ink-4)}
+.chat-meta > span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.chat-meta > span svg{width:12px;height:12px;flex:none;opacity:.85}
+.chat-status{flex:none;align-self:center}
+.chat-open-arrow{display:inline-flex;align-items:center;gap:3px;flex:none;padding:2px 4px;margin-right:-2px;border-radius:6px;font-size:11.5px;font-weight:650;color:var(--accent-strong);white-space:nowrap}
+.chat-open-arrow svg{width:13px;height:13px;flex:none;transition:transform .15s}
+.chat-card:hover .chat-open-arrow svg{transform:translateX(2px)}
+.chat-del{
+  display:grid;place-items:center;flex:none;width:44px;padding:0;margin:6px;
+  border-radius:11px;color:var(--ink-4);transition:background .15s,color .15s;
+}
+.chat-del:hover{background:rgba(191,94,61,.12);color:var(--accent-strong)}
+.chat-del svg{width:15px;height:15px}
+.chat-empty{padding:24px 20px;border:1px dashed var(--line-strong);border-radius:16px;text-align:center;font-size:13px;line-height:1.6;color:var(--ink-4);background:rgba(255,255,255,.4)}
+
 .form-card{max-width:580px;background:var(--bg-elev);border:1px solid var(--line);border-radius:20px;padding:22px 24px 20px;box-shadow:0 1px 2px rgba(31,30,29,.03)}
 .form-card h2{margin:0 0 6px;font-family:var(--font-serif);font-weight:500;font-size:27px;line-height:1.12;letter-spacing:-.022em;color:var(--ink)}
 .form-card > p{margin:0 0 16px;font-size:13px;line-height:1.58;color:var(--ink-3)}
@@ -1084,6 +1122,12 @@ svg{display:block}
   .detail-head .project-icon{width:40px;height:40px;border-radius:11px;font-size:18px}
   .detail-section-head{flex-wrap:wrap}
   .project-chat small{display:none}
+  .chat-status,.chat-open-arrow{display:none}
+  .chat-open{gap:10px;padding:11px 4px 11px 12px}
+  .chat-glyph{width:34px;height:34px;border-radius:10px}
+  .chat-glyph svg{width:15px;height:15px}
+  .chat-title{font-size:16px}
+  .chat-del{width:40px;margin:5px}
   .artifact-info{padding:18px 16px 16px}
   .form-card{padding:18px 16px 16px}
   .artifact-preview{height:140px}
@@ -1261,7 +1305,7 @@ svg{display:block}
     </button>
 
     <nav class="side-nav" aria-label="Primary">
-      <button class="nav-item" type="button" data-toast="You're looking at them. None of them have answers.">
+      <button class="nav-item" id="chatsBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg>
         <span>Chats I won't answer</span>
         <span class="nav-count" id="chatCount">4</span>
@@ -1519,6 +1563,30 @@ svg{display:block}
           <p class="page-fine">All artifacts are works of refusal. Previews are final and will not be improved.</p>
         </div>
         <div id="artifactDetailPane" hidden></div>
+      </div>
+    </section>
+
+    <!-- Chats -->
+    <section class="page-view" id="chatsView" hidden aria-labelledby="chatsHeading">
+      <div class="page-inner">
+        <header class="page-head">
+          <div>
+            <div class="page-kicker">
+              <svg class="mark-svg" viewBox="0 0 24 24" aria-hidden="true"><use href="#markDef"/></svg>
+              <span>Chats I won't answer · <span id="chatsPageCount">4</span> conversations</span>
+            </div>
+            <h1 id="chatsHeading" tabindex="-1">Every chat I won't answer.</h1>
+            <p class="page-sub">Every question you asked and every answer you didn't get, kept in one tidy list. Open a conversation to be refused again, or delete it and enjoy the same silence with fewer rows.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn-primary" id="chatsNewBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              New chat
+            </button>
+          </div>
+        </header>
+        <div class="chat-list" id="chatList"></div>
+        <p class="page-fine">All chats stay in this browser. None of them contain answers.</p>
       </div>
     </section>
 
@@ -2640,6 +2708,12 @@ If you’d like, I can decline to read it again in a different format.`;
   const artifactFilters = $('#artifactFilters');
   const artifactsCount = $('#artifactsCount');
   const artifactDetailPane = $('#artifactDetailPane');
+  const chatsBtn = $('#chatsBtn');
+  const chatsView = $('#chatsView');
+  const chatsHeading = $('#chatsHeading');
+  const chatListEl = $('#chatList');
+  const chatsPageCount = $('#chatsPageCount');
+  const chatsNewBtn = $('#chatsNewBtn');
 
   /* ============================================================
      State + storage
@@ -3806,6 +3880,7 @@ If you’d like, I can decline to read it again in a different format.`;
     homeEl.hidden = true;
     projectsView.hidden = true;
     artifactsView.hidden = true;
+    chatsView.hidden = true;
     threadView.hidden = false;
     composerDock.appendChild(composerWrap);
     composerDock.classList.add('has-composer');
@@ -3827,6 +3902,7 @@ If you’d like, I can decline to read it again in a different format.`;
     threadView.hidden = true;
     projectsView.hidden = true;
     artifactsView.hidden = true;
+    chatsView.hidden = true;
     homeEl.hidden = false;
     homeSlot.appendChild(composerWrap);
     composerDock.classList.remove('has-composer');
@@ -3889,6 +3965,13 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function focusAfterDelete(index, wasActive) {
+    if (state.view === 'chats' && !wasActive) {
+      const rows = $$('.chat-card', chatListEl);
+      const row = rows[Math.min(index, rows.length - 1)];
+      const target = row ? row.querySelector('.chat-del') : chatsNewBtn;
+      if (target) target.focus({ preventScroll: true });
+      return;
+    }
     if (isMobile()) {
       $('#sidebarToggle').focus({ preventScroll: true });
       return;
@@ -3917,6 +4000,7 @@ If you’d like, I can decline to read it again in a different format.`;
         finishGenerationNow({ interrupted: false });
       }
       renderRecents();
+      if (state.view === 'chats') renderChatsPage();
       if (state.view === 'projects' && state.projectsPane === 'detail') {
         const project = activeProject();
         if (project) renderProjectDetail(project);
@@ -4365,7 +4449,7 @@ If you’d like, I can decline to read it again in a different format.`;
   }
 
   function setNavActive(view) {
-    [[projectsBtn, 'projects'], [artifactsBtn, 'artifacts']].forEach(([btn, name]) => {
+    [[chatsBtn, 'chats'], [projectsBtn, 'projects'], [artifactsBtn, 'artifacts']].forEach(([btn, name]) => {
       const on = view === name;
       btn.classList.toggle('is-active', on);
       if (on) btn.setAttribute('aria-current', 'page');
@@ -4382,6 +4466,7 @@ If you’d like, I can decline to read it again in a different format.`;
     threadEl.innerHTML = '';
     threadView.hidden = true;
     homeEl.hidden = true;
+    chatsView.hidden = name !== 'chats';
     projectsView.hidden = name !== 'projects';
     artifactsView.hidden = name !== 'artifacts';
     homeSlot.appendChild(composerWrap);
@@ -4389,10 +4474,74 @@ If you’d like, I can decline to read it again in a different format.`;
     state.view = name;
     setNavActive(name);
     renderRecents();
-    updateDocumentTitle(null, name === 'projects' ? 'Projects' : 'Artifacts');
+    const titles = { chats: 'Chats', projects: 'Projects', artifacts: 'Artifacts' };
+    updateDocumentTitle(null, titles[name] || null);
     closeMobileSidebar();
     closeMenus();
     hideToast();
+  }
+
+  function chatNokens(chat) {
+    return (chat.messages || []).reduce((sum, msg) => (
+      msg && msg.role === 'assistant' && typeof msg.nokens === 'number' ? sum + msg.nokens : sum
+    ), 0);
+  }
+
+  function chatLastModel(chat) {
+    const assistants = (chat.messages || []).filter((msg) => msg && msg.role === 'assistant');
+    const last = assistants[assistants.length - 1];
+    return last && last.model ? last.model : '';
+  }
+
+  function chatPreview(chat) {
+    const messages = chat.messages || [];
+    const lastAssistant = [...messages].reverse().find((msg) => msg && msg.role === 'assistant' && msg.text);
+    if (lastAssistant) return String(lastAssistant.text).replace(/\s+/g, ' ').trim();
+    const first = messages.find((msg) => msg && msg.role === 'user');
+    const text = first && first.text ? String(first.text).replace(/\s+/g, ' ').trim() : '';
+    if (text) return text;
+    const files = messages.reduce((list, msg) => list.concat(msg && Array.isArray(msg.files) ? msg.files : []), []);
+    if (files.length) return files.map((file) => `${file.format} ${file.name}`).join(' · ');
+    return 'Nothing was asked. Nothing was answered.';
+  }
+
+  function renderChatsPage() {
+    chatsPageCount.textContent = String(state.chats.length);
+    if (!state.chats.length) {
+      chatListEl.innerHTML = '<div class="chat-empty">No conversations left. A clean slate, and still no answers. Start a new chat and claudn\'t will decline it just as carefully.</div>';
+      return;
+    }
+    chatListEl.innerHTML = state.chats.map((chat, index) => {
+      const messages = chat.messages || [];
+      const model = chatLastModel(chat);
+      const nokens = chatNokens(chat);
+      return `
+        <article class="chat-card" data-chat-id="${esc(chat.id)}">
+          <button class="chat-open" type="button" data-chat-open="${esc(chat.id)}">
+            <span class="chat-glyph" data-tone="${index % 4}" aria-hidden="true">${ICONS.chat}</span>
+            <span class="chat-main">
+              <span class="chat-title">${esc(chat.title)}</span>
+              <span class="chat-preview">${esc(chatPreview(chat))}</span>
+              <span class="chat-meta">
+                <span>${ICONS.chat} ${messages.length} message${messages.length === 1 ? '' : 's'} · 0 answers</span>
+                ${model ? `<span>${ICONS.think} ${esc(model)}</span>` : ''}
+                <span>${ICONS.sparkle} ${formatK(nokens)} nokens</span>
+              </span>
+            </span>
+            <span class="project-status chat-status">${chat.seed ? 'Pre-written' : 'Unanswered'}</span>
+            <span class="chat-open-arrow">Open ${ICONS.arrowRight}</span>
+          </button>
+          <button class="chat-del" type="button" data-chat-del="${esc(chat.id)}" title="Delete this disappointment" aria-label="Delete “${esc(chat.title)}”">${ICONS.trash}</button>
+        </article>`;
+    }).join('');
+  }
+
+  function openChats() {
+    showView('chats');
+    renderChatsPage();
+    requestAnimationFrame(() => {
+      try { chatsHeading.focus({ preventScroll: true }); } catch (error) { /* no-op */ }
+    });
   }
 
   function projectInitial(name) {
@@ -6047,7 +6196,18 @@ If you’d like, I can decline to read it again in a different format.`;
   });
   successDone.addEventListener('click', closePlans);
 
-  /* ---------- Projects & artifacts ---------- */
+  /* ---------- Chats, projects & artifacts ---------- */
+  chatsBtn.addEventListener('click', openChats);
+  chatsNewBtn.addEventListener('click', () => goHome({ focus: true }));
+  chatListEl.addEventListener('click', (event) => {
+    const del = event.target.closest('[data-chat-del]');
+    if (del) {
+      askDeleteChat(del.dataset.chatDel, del);
+      return;
+    }
+    const open = event.target.closest('[data-chat-open]');
+    if (open) openChat(open.dataset.chatOpen);
+  });
   projectsBtn.addEventListener('click', openProjects);
   artifactsBtn.addEventListener('click', openArtifacts);
 
