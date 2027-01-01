@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="旅记 logo">
+  <defs>
+    <linearGradient id="lvBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="lvPlane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="lvFold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c7d2fe"/>
+      <stop offset="1" stop-color="#a5b4fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#lvBg)"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="26.5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+  <!-- Trail dots (origin, fading toward plane) -->
+  <circle cx="30" cy="98" r="3" fill="#fbbf24"/>
+  <circle cx="42" cy="92" r="2.2" fill="#fde68a" opacity="0.85"/>
+  <circle cx="52" cy="84" r="1.6" fill="#fde68a" opacity="0.6"/>
+  <!-- Paper airplane, tilted up-right -->
+  <g transform="translate(78 56) rotate(-22)">
+    <!-- Top wing (lit face) -->
+    <path d="M -34 -22 L 42 -28 L -8 6 Z" fill="url(#lvPlane)"/>
+    <!-- Right fold (shadow under wing) -->
+    <path d="M 42 -28 L -8 6 L 8 -2 Z" fill="url(#lvFold)"/>
+    <!-- Tail fold (left underside) -->
+    <path d="M -34 -22 L -8 6 L -22 2 Z" fill="#a5b4fc"/>
+    <!-- Crease line -->
+    <path d="M -8 6 L -34 -22" stroke="#6366f1" stroke-width="0.8" stroke-linecap="round" opacity="0.5"/>
+  </g>
+</svg>

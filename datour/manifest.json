@@ -1,0 +1,17 @@
+{
+  "name": "旅记 · 行程日历与记事本",
+  "short_name": "旅记",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#111827",
+  "description": "结合行程日历、记事本、交通信息与浏览器提醒的个人时间管理工具。",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

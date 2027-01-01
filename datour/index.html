@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <title>旅记 · 行程日历与记事本</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#4338ca"/>
+              </linearGradient>
+              <linearGradient id="brandPlane" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset="1" stop-color="#eef2ff"/>
+              </linearGradient>
+              <linearGradient id="brandFold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#c7d2fe"/>
+                <stop offset="1" stop-color="#a5b4fc"/>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="28" fill="url(#brandBg)"/>
+            <rect x="1.5" y="1.5" width="125" height="125" rx="26.5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            <circle cx="30" cy="98" r="3" fill="#fbbf24"/>
+            <circle cx="42" cy="92" r="2.2" fill="#fde68a" opacity="0.85"/>
+            <circle cx="52" cy="84" r="1.6" fill="#fde68a" opacity="0.6"/>
+            <g transform="translate(78 56) rotate(-22)">
+              <path d="M -34 -22 L 42 -28 L -8 6 Z" fill="url(#brandPlane)"/>
+              <path d="M 42 -28 L -8 6 L 8 -2 Z" fill="url(#brandFold)"/>
+              <path d="M -34 -22 L -8 6 L -22 2 Z" fill="#a5b4fc"/>
+              <path d="M -8 6 L -34 -22" stroke="#6366f1" stroke-width="0.8" stroke-linecap="round" opacity="0.5"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1>旅记</h1>
+          <p>行程 × 日历 × 记事本</p>
+        </div>
+      </div>
+
+      <nav class="view-nav" id="viewNav">
+        <button data-view="month" class="nav-btn active">🗓 月视图</button>
+        <button data-view="itinerary" class="nav-btn">🧭 城市行程</button>
+        <button data-view="notes" class="nav-btn">📝 记事本日历</button>
+        <button data-view="transport" class="nav-btn">✈️ 交通信息</button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-title">快捷操作</div>
+        <button class="primary full" id="quickAddBtn">＋ 新建记录</button>
+        <button class="ghost full" id="notifyBtn">🔔 开启浏览器通知</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-title">数据</div>
+        <div class="two-col">
+          <button class="ghost" id="exportBtn">导出</button>
+          <label class="ghost file-btn">导入<input type="file" id="importFile" accept=".json" /></label>
+        </div>
+        <button class="ghost full" id="icsBtn">导出日历 .ics</button>
+      </div>
+
+      <div class="sidebar-section tip">
+        <b>快捷键</b>
+        <p>N 新建 · <kbd>/</kbd> 搜索 · ← / → 切换月 · T 回到今天 · <kbd>Cmd/Ctrl</kbd>+<kbd>S</kbd> 保存</p>
+        <b style="margin-top:8px;display:block">提醒说明</b>
+        <p>本地版会在网页打开时发送到点提醒，并在你下次打开时补发逾期提醒。要做到网页关闭后也能精准推送，需要再接入服务器端 Push 服务。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="date-controls">
+          <button class="icon-btn" id="prevBtn" title="上一月">‹</button>
+          <button class="today-btn" id="todayBtn">今天</button>
+          <button class="icon-btn" id="nextBtn" title="下一月">›</button>
+          <input type="month" id="monthPicker" class="month-picker" title="跳到指定月份" aria-label="跳到指定月份" />
+          <div>
+            <h2 id="periodTitle"></h2>
+            <p id="viewSubtitle">把几天的行程连成一块，一眼看清你在哪里、做什么。</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <input id="searchInput" class="search" placeholder="搜索地点、活动、笔记、车次…" />
+          <button class="primary" id="addBtn">＋ 新建</button>
+        </div>
+      </header>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="content-card">
+        <div id="monthView" class="view active"></div>
+        <div id="itineraryView" class="view"></div>
+        <div id="notesView" class="view"></div>
+        <div id="transportView" class="view"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <dialog id="entryDialog">
+    <form method="dialog" id="entryForm">
+      <div class="dialog-head">
+        <div>
+          <h3 id="dialogTitle">新建记录</h3>
+          <p>城市驻留是主线，记事和交通作为补充放在同一条时间线上。</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeDialogBtn">✕</button>
+      </div>
+
+      <input type="hidden" id="entryId" />
+
+      <div class="type-switch">
+        <label><input type="radio" name="type" value="trip" checked /> 城市驻留</label>
+        <label><input type="radio" name="type" value="note" /> 记事</label>
+        <label><input type="radio" name="type" value="transport" /> 交通</label>
+      </div>
+
+      <div class="form-grid">
+        <label class="full">
+          标题
+          <input id="titleInput" placeholder="例如：参加 IJCAI2026" />
+          <small id="titleHelp" class="field-help"></small>
+        </label>
+
+        <label id="singleStartLabel">
+          开始日期
+          <input id="startDateInput" type="date" required />
+        </label>
+
+        <label id="singleEndLabel">
+          结束日期
+          <input id="endDateInput" type="date" required />
+        </label>
+
+        <div id="tripPeriodsSection" class="trip-periods-section full hidden">
+          <div class="trip-periods-head">
+            <div>
+              <b>城市驻留日期段</b>
+              <p>每个日期段都会被独立保存，<br/>月历上会显示为同一城市的多个块。</p>
+            </div>
+            <button type="button" class="ghost" id="addPeriodRowBtn">＋ 添加日期段</button>
+          </div>
+          <div id="tripPeriodsList" class="trip-periods-list"></div>
+        </div>
+
+        <div id="periodsInfo" class="periods-info full hidden"></div>
+
+        <label>
+          所在城市 / 地点
+          <input id="locationInput" placeholder="例如：上海" />
+        </label>
+
+        <label>
+          分类
+          <select id="categoryInput">
+            <option value="work">工作</option>
+            <option value="travel">旅行</option>
+            <option value="life">生活</option>
+            <option value="study">学习</option>
+            <option value="other">其他</option>
+          </select>
+        </label>
+
+        <label class="full">
+          备注
+          <textarea id="noteInput" rows="4" placeholder="活动安排、地址、联系人、灵感、待办……"></textarea>
+        </label>
+
+        <div id="tripTimelineSection" class="trip-timeline-section full">
+          <div class="trip-timeline-head">
+            <div>
+              <b>驻留时间节点</b>
+              <p>适合在较长驻留中插入“抵达、会议、参观、返程”等时间点。</p>
+            </div>
+            <button type="button" class="ghost" id="addNodeBtn">＋ 添加节点</button>
+          </div>
+          <div id="nodeList" class="node-list"></div>
+        </div>
+
+        <label>
+          提醒时间
+          <input id="reminderInput" type="datetime-local" />
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="importantInput" />
+          标记为重要
+        </label>
+      </div>
+
+      <div id="transportFields" class="transport-fields hidden">
+        <div class="divider"></div>
+        <div class="form-grid">
+          <label>
+            交通方式
+            <select id="transportModeInput">
+              <option value="flight">飞机</option>
+              <option value="train">高铁 / 火车</option>
+              <option value="bus">大巴</option>
+              <option value="ship">轮船</option>
+              <option value="other">其他</option>
+            </select>
+          </label>
+          <label>
+            航班 / 车次
+            <input id="numberInput" placeholder="例如：MU5101 / G12" />
+          </label>
+          <label>
+            出发时间
+            <input id="departTimeInput" type="datetime-local" />
+          </label>
+          <label>
+            到达时间
+            <input id="arriveTimeInput" type="datetime-local" />
+          </label>
+          <label>
+            出发地
+            <input id="fromInput" placeholder="虹桥机场 / 北京南站" />
+          </label>
+          <label>
+            到达地
+            <input id="toInput" placeholder="首都机场 / 上海虹桥站" />
+          </label>
+          <label class="full">
+            状态
+            <select id="statusInput">
+              <option value="planned">计划中</option>
+              <option value="confirmed">已确认</option>
+              <option value="checked">已值机 / 已取票</option>
+              <option value="done">已完成</option>
+              <option value="changed">有变更</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="danger hidden" id="deleteBtn">删除</button>
+        <button type="button" class="ghost hidden" id="copyBtn" title="基于此记录创建一条新的副本">复制为新记录</button>
+        <div class="spacer"></div>
+        <button type="button" class="ghost" id="cancelBtn">取消</button>
+        <button class="primary" value="default" id="saveBtn">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dayDetailDialog" class="day-detail-dialog">
+    <div class="day-detail-head">
+      <div class="day-detail-head-text">
+        <div class="day-detail-date" id="dayDetailDate">2025年·</div>
+        <div class="day-detail-sub" id="dayDetailSub">第 · 天</div>
+      </div>
+      <button type="button" class="icon-btn day-detail-close" id="closeDayDetailBtn" aria-label="关闭">✕</button>
+    </div>
+    <div class="day-detail-body" id="dayDetailBody"></div>
+    <div class="day-detail-actions">
+      <div class="day-detail-add-actions">
+        <button type="button" class="ghost" data-day-detail-add="trip">📍 城市驻留</button>
+        <button type="button" class="ghost" data-day-detail-add="transport">✈ 交通</button>
+        <button type="button" class="ghost" data-day-detail-add="note">📝 记事</button>
+      </div>
+      <div class="spacer"></div>
+      <button type="button" class="primary" id="dayDetailCloseBtn">知道了</button>
+    </div>
+  </dialog>
+
+  <template id="emptyTpl">
+    <div class="empty">
+      <div class="empty-icon">🗒️</div>
+      <h3>这里还没有内容</h3>
+      <p>新建一条行程、记事或交通记录，它会自动出现在对应的日历里。</p>
+    </div>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
