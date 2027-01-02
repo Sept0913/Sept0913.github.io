@@ -1,391 +1,521 @@
-/* 毛概备考手账 · 交互逻辑（纯原生 JS，零外部依赖） */
+// 毛概 50 题丝滑背诵室 · 核心交互逻辑
 (function () {
   'use strict';
 
-  const KNOWLEDGE = window.MAO_KNOWLEDGE || [];
+  const DATA = window.MAO_QUESTIONS || [];
   const EXAMS = window.MAO_EXAMS || [];
   const STRATEGY = window.MAO_STRATEGY || {};
+  const STORE_KEY = 'mao_50_recite_progress_v1';
 
-  const STORAGE_KEY = 'mao_mastered_v1';
+  const $ = (id) => document.getElementById(id);
 
-  // 构建卡片索引
-  const cardIndex = new Map();
-  KNOWLEDGE.forEach((ch) => {
-    ch.cards.forEach((card) => {
-      cardIndex.set(card.id, { chapter: ch, card });
-    });
-  });
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
 
-  // 状态管理
   const state = {
-    tab: 'study',
-    chapterId: KNOWLEDGE[0] ? KNOWLEDGE[0].id : 'intro',
-    studyMode: 'full',       // 'full' | 'quick'
-    studyFilter: 'all',      // 'all' | 'must' | 'hot' | 'unmastered'
-    maskActive: false,
+    current: 1,
+    mode: 'card',           // card | test | quiz | overview | exams | strategy
+    answerVisible: false,   // 核心：默认严格全遮挡！
+    mnemonicVisible: false,
+    quickFilter: 'none',    // none | wrong | must | hot
+    quiz: [],
     examTerm: 'all',
     examType: 'all',
-    examChapter: 'all',
-    allAnswersOpen: false,
-    openAnswers: new Set(),
-    strategySection: 'hot2026',
-    quizPool: 'must',
-    quizItems: [],
-    quizPos: 0,
-    quizRevealed: false,
-    quizShowMnemonic: false,
-    mastered: loadMastered()
+    examOpenSet: new Set(),
+    examAllOpen: false,
+    strategySec: 'hot2026',
+    progress: loadProgress()
   };
 
-  function loadMastered() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return new Set(raw ? JSON.parse(raw) : []);
-    } catch (e) {
-      return new Set();
-    }
-  }
+  const tags = ['全部章节', ...Array.from(new Set(DATA.map((x) => x.tag)))];
 
-  function saveMastered() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(state.mastered)));
-    } catch (e) {}
-  }
-
-  function stripHtml(html) {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = html || '';
-    return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.progress)); } catch (e) {}
+    renderStats();
+    renderList();
   }
 
   let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.hidden = false;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2000);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
-  // ==================== 导航与路由 ====================
-  function setTab(tabName) {
-    if (!['study', 'exams', 'strategy', 'quiz'].includes(tabName)) tabName = 'study';
-    state.tab = tabName;
-
-    document.querySelectorAll('.nav-tab, .m-nav-btn').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.tab === tabName);
-    });
-    document.querySelectorAll('.view').forEach((v) => {
-      const active = v.id === 'view-' + tabName;
-      v.hidden = !active;
-      v.classList.toggle('is-active', active);
-    });
-
-    if (tabName === 'study') renderStudy();
-    if (tabName === 'exams') renderExams();
-    if (tabName === 'strategy') renderStrategy();
-    if (tabName === 'quiz') {
-      if (!state.quizItems.length) buildQuizDeck();
-      renderQuiz();
-    }
-    window.scrollTo({ top: 0, behavior: 'instant' });
+  function escapeHtml(s) {
+    return (s || '').toString().replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   }
 
-  function jumpToCard(cardId) {
-    const entry = cardIndex.get(cardId);
-    if (!entry) return;
-    state.chapterId = entry.chapter.id;
-    state.studyFilter = 'all';
-    document.querySelectorAll('#view-study .filter-chips .chip').forEach((c) => {
-      c.classList.toggle('is-active', c.dataset.filter === 'all');
-    });
-    setTab('study');
-    requestAnimationFrame(() => {
-      const target = document.getElementById('card-' + cardId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        target.classList.remove('is-flash');
-        void target.offsetWidth;
-        target.classList.add('is-flash');
+  function normalize(s) {
+    return (s || '').toString().replace(/[，。、“”‘’；：！？（）()《》【】\[\]\s\-_—·,.!?;:]/g, '').toLowerCase();
+  }
+
+  function currentItem() {
+    return DATA.find((x) => x.id === state.current) || DATA[0];
+  }
+
+  // ==================== 默写关键点智能提取与判分 ====================
+  function extractKeypoints(answer) {
+    // 去掉纯标题/结构性标签（如“实践层：”“总体内涵：”“具体内涵（三层…）：”），只保留实质得分短语
+    const cleaned = (answer || '')
+      .replace(/（[^）]{1,16}）/g, ' ')
+      .replace(/\n+/g, '。');
+
+    const raw = cleaned
+      .split(/(?:[①②③④⑤⑥⑦⑧⑨⑩]|\d+\.|[。；;])/g)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    let pts = [];
+    for (const part of raw) {
+      // 去掉段首短标题前缀（如“总体内涵：”“实践层：”“原因：”）
+      const stripped = part.replace(/^[^，。；：:]{1,10}[：:]\s*/, '').trim();
+      if (!stripped) continue;
+      // 拆分为精炼得分短句
+      const chunks = stripped.split(/[，,、]/).map((s) => s.trim()).filter(Boolean);
+      for (const c of chunks) {
+        const nc = normalize(c);
+        if (nc.length >= 4) pts.push(c);
       }
+    }
+
+    const seen = new Set();
+    return pts.filter((p) => {
+      const n = normalize(p);
+      if (seen.has(n)) return false;
+      seen.add(n);
+      return true;
+    }).slice(0, 20);
+  }
+
+  function bigrams(str) {
+    const set = new Set();
+    for (let i = 0; i < str.length - 1; i++) set.add(str.slice(i, i + 2));
+    return set;
+  }
+
+  function scoreAnswer(input, answer) {
+    const pts = extractKeypoints(answer);
+    const ni = normalize(input);
+    if (!ni) {
+      return { score: 0, hits: pts.map((p) => ({ text: p, hit: false })), coverage: 0, charRate: 0 };
+    }
+    const inChars = new Set(ni.split(''));
+    const inBigrams = bigrams(ni);
+
+    const hits = pts.map((p) => {
+      const np = normalize(p);
+      let hit = ni.includes(np) || (np.includes(ni) && ni.length >= 6);
+      if (!hit && np.length >= 4) {
+        const pChars = Array.from(new Set(np.split('')));
+        const charRatio = pChars.filter((c) => inChars.has(c)).length / pChars.length;
+        const pBg = Array.from(bigrams(np));
+        const bgRatio = pBg.length ? pBg.filter((b) => inBigrams.has(b)).length / pBg.length : 0;
+        if (charRatio >= 0.62 || bgRatio >= 0.42) hit = true;
+      }
+      return { text: p, hit };
+    });
+    const hitCount = hits.filter((x) => x.hit).length;
+    const coverage = pts.length ? hitCount / pts.length : 0;
+    const ansChars = Array.from(new Set(normalize(answer).split('')));
+    const charRate = ansChars.length ? ansChars.filter((c) => inChars.has(c)).length / ansChars.length : 0;
+    const score = Math.round(Math.min(100, coverage * 80 + charRate * 20));
+    return { score, hits, coverage, charRate };
+  }
+
+  // ==================== 筛选逻辑 ====================
+  function isWeakItem(item) {
+    const p = state.progress[item.id] || {};
+    return p.status === 'bad' || p.status === 'mid' || (Number.isFinite(p.bestScore) && p.bestScore < 60);
+  }
+
+  function filteredData() {
+    const q = normalize($('search').value);
+    const tag = $('tagFilter').value;
+    return DATA.filter((item) => {
+      if (state.quickFilter === 'wrong' && !isWeakItem(item)) return false;
+      if (state.quickFilter === 'must' && item.tier !== '极高频') return false;
+      if (state.quickFilter === 'hot' && !item.hot2026) return false;
+      if (tag && tag !== '全部章节' && item.tag !== tag) return false;
+      if (q && !normalize(item.q + item.a + item.tag + (item.mnemonic || '')).includes(q)) return false;
+      return true;
     });
   }
 
-  // ==================== 背诵进度 ====================
-  function renderProgress() {
-    let total = 0, done = 0, mustTotal = 0, mustDone = 0;
-    KNOWLEDGE.forEach((ch) => {
-      ch.cards.forEach((c) => {
-        total++;
-        const isDone = state.mastered.has(c.id);
-        if (isDone) done++;
-        if (c.level === 'must') {
-          mustTotal++;
-          if (isDone) mustDone++;
-        }
-      });
-    });
-    const pct = total ? Math.round((done / total) * 100) : 0;
-    document.getElementById('progressText').textContent = `${done} / ${total}`;
-    document.getElementById('progressFill').style.width = pct + '%';
-    document.getElementById('mustProgressText').textContent = `极高频必背 ${mustDone}/${mustTotal}`;
+  function setQuickFilter(type) {
+    state.quickFilter = state.quickFilter === type ? 'none' : type;
+    $('startWrong').classList.toggle('is-on', state.quickFilter === 'wrong');
+    $('startMust').classList.toggle('is-on', state.quickFilter === 'must');
+    $('startHot').classList.toggle('is-on', state.quickFilter === 'hot');
+
+    const banner = $('filterBanner');
+    if (state.quickFilter === 'none') {
+      banner.hidden = true;
+    } else {
+      const labels = {
+        wrong: '🔥 当前模式：只刷薄弱题（标为“不会/模糊”或默写低于 60 分的题目）',
+        must: '⭐ 当前模式：只刷极高频必背题（近 8 学期反复考查核心题）',
+        hot: '🎯 当前模式：只刷 2026 秋季时事押题重点（江泽民百年 / 入世 25 年 / 1956 七十周年 / 长征 90 年 / 十五五）'
+      };
+      $('filterBannerText').textContent = labels[state.quickFilter];
+      banner.hidden = false;
+    }
+
+    const list = filteredData();
+    if (list.length && !list.some((x) => x.id === state.current)) {
+      state.current = list[0].id;
+      state.answerVisible = false;
+      state.mnemonicVisible = false;
+    }
+    if (state.mode === 'exams' || state.mode === 'strategy') switchMode('card');
+    renderAll();
   }
 
-  // ==================== 视图一：背诵知识 ====================
-  function renderSidebar() {
-    const nav = document.getElementById('chapterList');
-    nav.innerHTML = KNOWLEDGE.map((ch) => {
-      const doneCount = ch.cards.filter((c) => state.mastered.has(c.id)).length;
-      const active = ch.id === state.chapterId ? 'is-active' : '';
-      const hotHtml = ch.isHot2026 ? `<span class="hot-dot">热</span>` : '';
+  // ==================== 渲染统计与左侧题库 ====================
+  function renderStats() {
+    const values = DATA.map((x) => state.progress[x.id] || {});
+    const done = values.filter((x) => x.status === 'good').length;
+    const weak = DATA.filter((x) => isWeakItem(x)).length;
+    const scored = values.filter((x) => Number.isFinite(x.bestScore));
+    const avg = scored.length ? Math.round(scored.reduce((s, x) => s + x.bestScore, 0) / scored.length) : 0;
+
+    $('statTotal').textContent = DATA.length;
+    $('statDone').textContent = done;
+    $('statWeak').textContent = weak;
+    $('statBest').textContent = avg + '%';
+    $('statCurrent').textContent = state.current;
+    $('progressBar').style.width = (DATA.length ? Math.round((done / DATA.length) * 100) : 0) + '%';
+  }
+
+  function renderList() {
+    const list = filteredData();
+    $('visibleCount').textContent = `${list.length} 题`;
+    $('questionList').innerHTML = list.map((item) => {
+      const p = state.progress[item.id] || {};
+      const cls = p.status || '';
+      const hotBadge = item.hot2026 ? '<span class="qhot">26热</span>' : '';
       return `
-        <button class="ch-nav-btn ${active}" data-ch="${ch.id}" type="button">
-          <span class="ch-nav-left">
-            <i class="dot tier-${ch.tier}"></i>
-            <span class="ch-nav-name">${ch.shortTitle}</span>
-          </span>
-          <span class="ch-nav-right">
-            ${hotHtml}
-            <span class="ch-count">${doneCount}/${ch.cards.length}</span>
-          </span>
+        <button class="qitem ${item.id === state.current ? 'active' : ''}" data-id="${item.id}" type="button">
+          <div class="qtop">
+            <span class="badge">${item.id}</span>
+            <span class="qtag">${escapeHtml(item.tag)}</span>
+            ${hotBadge}
+            <span class="status-dot ${cls}"></span>
+          </div>
+          <div class="qt">${escapeHtml(item.q)}</div>
         </button>
+      `;
+    }).join('') || '<div class="qitem"><div class="qt">当前筛选下没有题目，点上方“显示全部 50 题”或换个关键词试试。</div></div>';
+  }
+
+  // ==================== 渲染当前背诵卡 & 默写区 ====================
+  function renderCurrent() {
+    const item = currentItem();
+    const p = state.progress[item.id] || {};
+
+    $('questionId').textContent = `第 ${item.id} 题 / 共 ${DATA.length} 题`;
+    $('currentTag').textContent = item.tag;
+    $('currentTier').textContent = item.tier + (item.hot2026 ? ' · 2026热点' : '');
+    $('questionExams').innerHTML = (item.exams || [])
+      .map((ex) => `<span class="exam-badge">${escapeHtml(ex)}</span>`)
+      .join('');
+    $('questionText').textContent = item.q;
+
+    // 口诀（默认折叠不剧透）
+    if (item.mnemonic) {
+      $('mnemonicRow').hidden = false;
+      $('mnemonicText').textContent = '口诀：' + item.mnemonic;
+      $('mnemonicText').hidden = !state.mnemonicVisible;
+      $('peekMnemonicBtn').textContent = state.mnemonicVisible ? '🙈 收起口诀' : '💡 偷看记忆口诀';
+    } else {
+      $('mnemonicRow').hidden = true;
+    }
+
+    // 核心：全遮挡答案区
+    const box = $('answerBox');
+    box.textContent = item.a;
+    box.classList.toggle('masked', !state.answerVisible);
+    $('toggleAnswer').textContent = state.answerVisible ? '🙈 遮挡答案 (Space)' : '👀 显示答案 (Space)';
+
+    // 同步默写区
+    $('testQuestionId').textContent = `第 ${item.id} 题 · ${item.tag}`;
+    $('testQuestionText').textContent = item.q;
+    $('testBestPill').textContent = Number.isFinite(p.bestScore) ? `历史最高 ${p.bestScore} 分` : '暂无默写记录';
+    $('stdAnswer').textContent = item.a;
+    $('stdAnswer').hidden = true;
+  }
+
+  function selectQuestion(id, targetMode) {
+    state.current = id;
+    state.answerVisible = false;    // 切题立刻重新全遮挡！
+    state.mnemonicVisible = false;
+    $('userAnswer').value = '';
+    resetScore();
+    if (targetMode) switchMode(targetMode);
+    renderAll();
+
+    // 左侧滚动对齐当前题
+    const activeBtn = $('questionList').querySelector(`.qitem[data-id="${id}"]`);
+    if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+  }
+
+  function toggleAnswerVisibility() {
+    state.answerVisible = !state.answerVisible;
+    renderCurrent();
+  }
+
+  function nextQuestion(delta) {
+    const list = filteredData();
+    if (!list.length) return toast('当前筛选没有题目');
+    const idx = list.findIndex((x) => x.id === state.current);
+    const nextItem = list[(idx + delta + list.length) % list.length] || list[0];
+    selectQuestion(nextItem.id);
+  }
+
+  function randomPick() {
+    const list = filteredData();
+    if (!list.length) return toast('当前筛选没有题目');
+    let pool = list.filter((x) => x.id !== state.current);
+    if (!pool.length) pool = list;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    selectQuestion(picked.id);
+  }
+
+  function markStatus(status) {
+    const id = state.current;
+    state.progress[id] = { ...(state.progress[id] || {}), status, last: Date.now() };
+    save();
+    const label = status === 'good' ? '✅ 已标为：会了' : status === 'mid' ? '🟡 已标为：模糊' : '🔴 已加入薄弱题池';
+    toast(label);
+    if ($('autoNext').checked) {
+      setTimeout(() => nextQuestion(1), 220);
+    }
+  }
+
+  // ==================== 默写检验 ====================
+  function resetScore() {
+    $('scoreRing').style.setProperty('--score', 0);
+    $('scoreNum').textContent = '0';
+    $('scoreTip').textContent = '先完成一次默写';
+    $('keypoints').innerHTML = '';
+    $('stdAnswer').hidden = true;
+  }
+
+  function checkCurrent() {
+    const item = currentItem();
+    const result = scoreAnswer($('userAnswer').value, item.a);
+    $('scoreRing').style.setProperty('--score', result.score);
+    $('scoreNum').textContent = result.score;
+    $('scoreTip').textContent = result.score >= 85
+      ? '很稳！得分主干基本覆盖'
+      : result.score >= 60
+        ? '有基础，补齐红色遗漏关键点就稳了'
+        : '先看下方参考答案，再遮挡复述一遍';
+    $('keypoints').innerHTML = result.hits
+      .map((k) => `<span class="kp ${k.hit ? 'hit' : 'miss'}">${k.hit ? '✓' : '×'} ${escapeHtml(k.text)}</span>`)
+      .join('');
+    $('stdAnswer').hidden = false;
+
+    const old = state.progress[item.id] || {};
+    const newStatus = result.score >= 85 ? 'good' : result.score >= 60 ? 'mid' : 'bad';
+    state.progress[item.id] = {
+      ...old,
+      bestScore: Math.max(old.bestScore || 0, result.score),
+      status: old.status === 'good' ? 'good' : newStatus,
+      last: Date.now()
+    };
+    save();
+    $('testBestPill').textContent = `历史最高 ${state.progress[item.id].bestScore} 分`;
+  }
+
+  // ==================== 随机小测 ====================
+  function buildQuiz(n) {
+    const pool = filteredData();
+    if (!pool.length) return toast('当前筛选没有题目');
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    state.quiz = shuffled.slice(0, Math.min(n, shuffled.length));
+    $('quizBox').innerHTML = state.quiz.map((item, i) => `
+      <div class="quiz-card" data-qid="${item.id}">
+        <h3>${i + 1}. ${escapeHtml(item.q)} <span style="color:var(--muted);font-weight:500">｜第 ${item.id} 题 · ${escapeHtml(item.tag)}</span></h3>
+        <textarea placeholder="在这里默写关键得分点…"></textarea>
+        <div class="quiz-result"></div>
+      </div>
+    `).join('');
+    toast(`已生成 ${state.quiz.length} 题模拟小测`);
+  }
+
+  function submitQuiz() {
+    if (!state.quiz.length) return toast('请先点击上方生成 5 / 10 / 20 题');
+    let sum = 0;
+    document.querySelectorAll('.quiz-card').forEach((card) => {
+      const id = Number(card.dataset.qid);
+      const item = DATA.find((x) => x.id === id);
+      const ans = card.querySelector('textarea').value;
+      const result = scoreAnswer(ans, item.a);
+      sum += result.score;
+      const p = state.progress[id] || {};
+      state.progress[id] = {
+        ...p,
+        bestScore: Math.max(p.bestScore || 0, result.score),
+        status: result.score >= 85 ? 'good' : result.score >= 60 ? 'mid' : 'bad',
+        last: Date.now()
+      };
+      const missHtml = result.hits.filter((x) => !x.hit).slice(0, 6)
+        .map((x) => `<span class="kp miss">× ${escapeHtml(x.text)}</span>`).join('');
+      card.querySelector('.quiz-result').innerHTML = `
+        <div style="margin-bottom:6px"><b>本题得分：${result.score} 分</b></div>
+        <div class="keypoints" style="margin-bottom:8px">${missHtml || '<span class="kp hit">✓ 关键点覆盖很好！</span>'}</div>
+        <div style="color:var(--muted);margin-bottom:4px">参考答案：</div>
+        <div style="white-space:pre-wrap">${escapeHtml(item.a)}</div>
+      `;
+      card.querySelector('.quiz-result').classList.add('show');
+    });
+    save();
+    toast(`交卷完成！平均分 ${Math.round(sum / state.quiz.length)} 分`);
+  }
+
+  // ==================== 50 题总览（默认全折叠） ====================
+  function renderOverview() {
+    const list = filteredData();
+    $('overview').innerHTML = list.map((item) => {
+      const p = state.progress[item.id] || {};
+      const mark = p.status === 'good' ? '✅' : p.status === 'mid' ? '🟡' : p.status === 'bad' ? '🔴' : '▫️';
+      return `
+        <details class="detail">
+          <summary>
+            <span>${mark} ${item.id}. ${escapeHtml(item.q)}</span>
+            <span class="qtag">${escapeHtml(item.tag)}</span>
+          </summary>
+          <div class="detail-body">${escapeHtml(item.a)}
+            <div class="detail-actions">
+              <button class="btn sm primary js-goto-q" data-qid="${item.id}" data-target="card" type="button">去背诵卡全遮挡默背</button>
+              <button class="btn sm js-goto-q" data-qid="${item.id}" data-target="test" type="button">去默写检验</button>
+            </div>
+          </div>
+        </details>
       `;
     }).join('');
   }
 
-  function renderStudy() {
-    renderProgress();
-    renderSidebar();
-
-    const container = document.getElementById('chapterContent');
-    const isGlobalFilter = state.studyFilter !== 'all';
-
-    // 当使用“极高频必背 / 2026热点 / 待巩固”筛选时，跨全书展示或展示当前章
-    const chaptersToShow = isGlobalFilter
-      ? KNOWLEDGE
-      : KNOWLEDGE.filter((ch) => ch.id === state.chapterId);
-
-    let html = '';
-    let renderedCount = 0;
-
-    chaptersToShow.forEach((ch) => {
-      const filteredCards = ch.cards.filter((c) => {
-        if (state.studyFilter === 'must') return c.level === 'must';
-        if (state.studyFilter === 'hot') return ch.isHot2026;
-        if (state.studyFilter === 'unmastered') return !state.mastered.has(c.id);
-        return true;
-      });
-      if (!filteredCards.length) return;
-      renderedCount += filteredCards.length;
-
-      const tierClass = ch.tier === 1 ? 'badge-tier1' : (ch.tier === 2 ? 'badge-tier2' : 'badge-tier3');
-      const hotBoxHtml = (!isGlobalFilter && ch.hot2026Box) ? `
-        <div class="callout callout-hot">
-          <div class="callout-title">🔥 ${ch.hot2026Box.title}</div>
-          <div>${ch.hot2026Box.angle}</div>
-          <ul>${ch.hot2026Box.mapping.map((m) => `<li>${m}</li>`).join('')}</ul>
-        </div>
-      ` : '';
-
-      html += `
-        <div class="chapter-hero">
-          <div class="chapter-hero-top">
-            <span class="badge ${tierClass}">${ch.tierLabel}</span>
-            ${ch.hotTag ? `<span class="badge badge-hot">2026 · ${ch.hotTag}</span>` : ''}
-          </div>
-          <h1>${ch.title}</h1>
-          ${!isGlobalFilter ? `<div class="callout callout-tip"><strong>考情提示：</strong>${ch.examTip}</div>` : ''}
-          ${hotBoxHtml}
-        </div>
-        <div class="cards-stack" style="margin-bottom: 24px;">
-          ${filteredCards.map((c) => renderKnowledgeCard(ch, c)).join('')}
-        </div>
-      `;
-    });
-
-    if (!renderedCount) {
-      html = `
-        <div class="empty-box">
-          <p style="font-size:16px;font-weight:600;margin:0 0 6px;">当前筛选下暂无知识点</p>
-          <p style="margin:0;">${state.studyFilter === 'unmastered' ? '太强了！所有知识点都已标记掌握 🎉' : '请切换其他筛选条件查看。'}</p>
-        </div>
-      `;
-    }
-
-    container.innerHTML = html;
-  }
-
-  function renderKnowledgeCard(ch, c) {
-    const isMastered = state.mastered.has(c.id);
-    const levelBadge = c.level === 'must'
-      ? '<span class="badge badge-tier1">极高频必背</span>'
-      : (c.level === 'imp' ? '<span class="badge badge-tier2">核心重点</span>' : '<span class="badge badge-tier3">掌握脉络</span>');
-
-    const examBadges = (c.exams || []).map((ex) => `<span class="badge badge-exam">${ex}</span>`).join('');
-    const contentHtml = state.studyMode === 'quick' ? `<p>${c.quick}</p>` : c.body;
-    const mnemonicHtml = c.mnemonic
-      ? `<div class="mnemonic-bar"><b>记忆口诀</b><span>${c.mnemonic}</span></div>`
-      : '';
-
-    return `
-      <article id="card-${c.id}" class="k-card ${isMastered ? 'is-mastered' : ''}">
-        <div class="k-card-head">
-          <div class="k-card-title-wrap">
-            <div class="k-card-badges">${levelBadge}${examBadges}</div>
-            <h2 class="k-card-title">${c.title}</h2>
-          </div>
-          <div class="k-card-actions">
-            ${state.maskActive ? `<button class="mini-btn js-reveal-card" data-card="${c.id}" type="button">揭示</button>` : ''}
-            <button class="mini-btn js-master ${isMastered ? 'is-done' : ''}" data-card="${c.id}" type="button">
-              ${isMastered ? '✓ 已掌握' : '标为掌握'}
-            </button>
-          </div>
-        </div>
-        ${mnemonicHtml}
-        <div class="k-card-body">${contentHtml}</div>
-      </article>
-    `;
-  }
-
-  // ==================== 视图二：往年真题 ====================
-  function renderExamTermTabs() {
-    const el = document.getElementById('termTabs');
-    const items = [{ id: 'all', label: '全部 8 学期' }].concat(
-      EXAMS.map((e) => ({ id: e.id, label: e.term }))
-    );
-    el.innerHTML = items.map((it) => `
-      <button class="term-tab ${state.examTerm === it.id ? 'is-active' : ''}" data-term="${it.id}" type="button">${it.label}</button>
-    `).join('');
-  }
-
+  // ==================== 往年真题（答案默认全遮挡） ====================
   function renderExams() {
-    renderExamTermTabs();
-    const list = document.getElementById('examList');
+    const terms = [{ id: 'all', label: '全部 8 学期' }, ...EXAMS.map((e) => ({ id: e.id, label: e.term }))];
+    $('examTermTabs').innerHTML = terms.map((t) =>
+      `<button class="chip ${state.examTerm === t.id ? 'active' : ''}" data-term="${t.id}" type="button">${t.label}</button>`
+    ).join('');
+
+    document.querySelectorAll('#examTypeTabs .chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.etype === state.examType);
+    });
+    $('toggleAllExamAns').textContent = state.examAllOpen ? '全部遮挡真题答案' : '展开全部真题答案';
+
+    const q = normalize($('search').value);
     const papers = state.examTerm === 'all' ? EXAMS : EXAMS.filter((e) => e.id === state.examTerm);
 
     let html = '';
-    let totalShown = 0;
-
     papers.forEach((paper) => {
-      const qs = paper.questions.filter((q) => {
-        if (state.examType !== 'all' && q.type !== state.examType) return false;
-        if (state.examChapter !== 'all' && q.chapter !== state.examChapter) return false;
+      const qs = paper.questions.filter((item) => {
+        if (state.examType !== 'all' && item.type !== state.examType) return false;
+        if (q && !normalize(item.prompt + item.answer + (item.materials || []).join('')).includes(q)) return false;
         return true;
       });
       if (!qs.length) return;
-      totalShown += qs.length;
 
       html += `
-        <section class="exam-paper">
+        <div class="exam-paper">
           <div class="exam-paper-head">
-            <h2>${paper.title}</h2>
-            <span class="exam-paper-meta">${paper.meta}</span>
+            <h3>${escapeHtml(paper.title)}</h3>
+            <span class="exam-paper-meta">${escapeHtml(paper.meta)}</span>
           </div>
-          ${qs.map((q) => renderQuestionCard(paper, q)).join('')}
-        </section>
+          ${qs.map((item) => {
+            const isOpen = state.examAllOpen || state.examOpenSet.has(item.id);
+            const mats = (item.materials && item.materials.length)
+              ? `<div class="exam-materials">${item.materials.map((m) => `<p>${escapeHtml(m)}</p>`).join('')}</div>`
+              : '';
+            const jumps = (item.qIds || []).map((qid) => {
+              const target = DATA.find((x) => x.id === qid);
+              return target
+                ? `<button class="btn sm hot js-goto-q" data-qid="${qid}" data-target="card" type="button">→ 背第 ${qid} 题</button>`
+                : '';
+            }).join('');
+            return `
+              <article class="exam-q-card">
+                <div class="exam-q-top">
+                  <span class="exam-badge">${paper.term} · ${item.num}（${item.score}）</span>
+                  <span class="qtag">${item.chapter}</span>
+                </div>
+                ${mats}
+                <div class="exam-q-prompt">${escapeHtml(item.prompt)}</div>
+                <div class="exam-q-footer">
+                  <button class="btn sm js-toggle-exam-ans" data-eid="${item.id}" type="button">${isOpen ? '🙈 遮挡答案' : '👀 显示答案'}</button>
+                  <div class="pills">${jumps}</div>
+                </div>
+                <div class="exam-ans-box ${isOpen ? '' : 'masked'} js-exam-ans-box" data-eid="${item.id}">${escapeHtml(item.answer)}</div>
+              </article>
+            `;
+          }).join('')}
+        </div>
       `;
     });
 
-    if (!totalShown) {
-      html = '<div class="empty-box">当前筛选条件下暂无对应真题，试试切换学期或章节。</div>';
-    }
-    list.innerHTML = html;
-
-    const btn = document.getElementById('toggleAllAnswers');
-    btn.textContent = state.allAnswersOpen ? '收起全部参考答案' : '展开全部参考答案';
+    $('examsContainer').innerHTML = html || '<div class="s-card">当前筛选下暂无匹配真题。</div>';
   }
 
-  function renderQuestionCard(paper, q) {
-    const isOpen = state.allAnswersOpen || state.openAnswers.has(q.id);
-    const typeClass = q.type === 'short' ? 'q-type-short' : 'q-type-material';
-    const matsHtml = (q.materials && q.materials.length)
-      ? `<div class="q-materials">${q.materials.map((m) => `<p>${m}</p>`).join('')}</div>`
-      : '';
-
-    const jumpBtns = (q.cardIds || []).map((cid) => {
-      const info = cardIndex.get(cid);
-      if (!info) return '';
-      return `<button class="jump-btn js-jump" data-card="${cid}" type="button">→ ${info.chapter.code}：${info.card.title.slice(0, 14)}${info.card.title.length > 14 ? '…' : ''}</button>`;
-    }).join('');
-
-    return `
-      <article class="q-card" id="q-${q.id}">
-        <div class="q-card-top">
-          <div class="q-meta-left">
-            <span class="badge ${typeClass}">${q.num} · ${q.score}</span>
-            <span class="badge badge-exam">${paper.term}</span>
-            <span class="badge badge-tier3">${q.chapter}</span>
-          </div>
-        </div>
-        ${matsHtml}
-        <div class="q-prompt">${q.prompt}</div>
-        <div class="q-footer">
-          <button class="mini-btn js-toggle-ans" data-qid="${q.id}" type="button">
-            ${isOpen ? '收起参考答案 ▲' : '查看参考答案与得分点 ▼'}
-          </button>
-          <div class="jump-links">${jumpBtns}</div>
-        </div>
-        <div class="q-answer" ${isOpen ? '' : 'hidden'}>${q.answer}</div>
-      </article>
-    `;
-  }
-
-  // ==================== 视图三：答题技巧 ====================
+  // ==================== 答题技巧 & 2026 押题 ====================
   function renderStrategy() {
-    document.querySelectorAll('#strategyNav .chip').forEach((c) => {
-      c.classList.toggle('is-active', c.dataset.ssec === state.strategySection);
+    document.querySelectorAll('#strategyTabs .chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.ssec === state.strategySec);
     });
-    const el = document.getElementById('strategyContent');
-    const sec = state.strategySection;
+    const el = $('strategyContainer');
+    const sec = state.strategySec;
 
     if (sec === 'hot2026') {
-      el.innerHTML = `
-        <div class="callout callout-hot" style="margin:0 0 16px;">
-          <div class="callout-title">2026 秋季考场一秒映射原则</div>
-          <div>材料题读题时先抓<strong>周年事件 / 领导人讲话关键词</strong>，1 秒锁定下方对应章节得分词，按“亮明核心词 + 紧扣材料 + 拔高尾句”分点写足！</div>
-        </div>
-        ${STRATEGY.hotspots2026.map((h) => `
-          <div class="hotspot-card">
-            <div class="hotspot-head">
-              <span class="badge badge-hot">${h.badge}</span>
-              <h3>${h.event}</h3>
-            </div>
-            <div class="hotspot-meta"><strong>考卷材料高频词：</strong>${h.keywords}</div>
-            <div style="margin-bottom:10px;font-size:14.3px;"><strong>直接默写考点：</strong>${h.targets}</div>
-            <div class="jump-links">
-              ${h.cardIds.map((cid) => {
-                const info = cardIndex.get(cid);
-                return info ? `<button class="jump-btn js-jump" data-card="${cid}" type="button">直达：${info.card.title}</button>` : '';
-              }).join('')}
-            </div>
+      el.innerHTML = (STRATEGY.hotspots2026 || []).map((h) => `
+        <div class="s-card hotspot-item">
+          <div class="exam-q-top">
+            <span class="exam-badge">${h.badge}</span>
+            <h3 style="margin:0">${h.event}</h3>
           </div>
-        `).join('')}
-      `;
+          <div style="font-size:13.5px;color:var(--muted);margin:6px 0"><b>考卷材料高频词：</b>${h.keywords}</div>
+          <div style="font-size:14.2px;line-height:1.7"><b>直接默写考点：</b>${h.targets}</div>
+          <div class="jump-group">
+            ${(h.qIds || []).map((qid) => {
+              const target = DATA.find((x) => x.id === qid);
+              return target ? `<button class="btn sm hot js-goto-q" data-qid="${qid}" data-target="card" type="button">开背第 ${qid} 题：${escapeHtml(target.q.slice(0, 16))}…</button>` : '';
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
       return;
     }
 
     if (sec === 'formulas') {
       el.innerHTML = `
-        <div class="strategy-grid" style="margin-bottom:18px;">
-          ${STRATEGY.formulas.map((f) => `
+        <div class="s-grid">
+          ${(STRATEGY.formulas || []).map((f) => `
             <div class="s-card">
               <h3>${f.title}</h3>
-              <ul>${f.points.map((p) => `<li>${p}</li>`).join('')}</ul>
+              <ul>${f.items.map((x) => `<li>${x}</li>`).join('')}</ul>
             </div>
           `).join('')}
         </div>
         <div class="s-card">
-          <h3>高难/绕弯设问 → 教材原考点“翻译对照表”</h3>
-          <p style="font-size:13.5px;color:var(--text-2);margin:0 0 10px;">毛概喜欢把设问说法复杂化，学会剥去外壳直接默写对应主干：</p>
+          <h3>绕弯设问 → 教材原考点“一秒翻译表”</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>考卷绕弯问法</th><th>真实对应考点（直接默写）</th><th>直达</th></tr></thead>
+              <thead><tr><th>考卷复杂问法</th><th>真实对应考点</th><th>直达背诵</th></tr></thead>
               <tbody>
-                ${STRATEGY.decoders.map((d) => `
+                ${(STRATEGY.decoders || []).map((d) => `
                   <tr>
-                    <td><strong>${d.tricky}</strong></td>
+                    <td><b>${d.tricky}</b></td>
                     <td>${d.real}</td>
-                    <td><button class="jump-btn js-jump" data-card="${d.cardId}" type="button">去背诵</button></td>
+                    <td><button class="btn sm hot js-goto-q" data-qid="${d.qId}" data-target="card" type="button">背第 ${d.qId} 题</button></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -399,44 +529,18 @@
     if (sec === 'compare') {
       el.innerHTML = `
         <div class="s-card">
-          <h3>一表秒杀：四大理论成果核心定位与“个性话语”对比</h3>
-          <p style="font-size:13.5px;color:var(--text-2);margin:0 0 10px;">凡问历史地位与意义，下表<strong>“回答的时代课题”与“历史地位个性词”</strong>必须答准；共性话语统一套用“马列主义中国化时代化成果 + 集体智慧结晶 + 党和国家长期坚持的指导思想”。</p>
+          <h3>一表秒杀：四大理论核心定位与“个性话语”对比</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>理论成果</th><th>回答的时代课题（个性必背）</th><th>精髓 / 灵魂 / 核心词</th><th>历史地位（个性必背）</th><th>关键里程碑</th></tr></thead>
+              <thead><tr><th>理论成果</th><th>回答的时代课题（个性必背）</th><th>精髓 / 灵魂 / 核心词</th><th>历史地位</th><th>开背</th></tr></thead>
               <tbody>
-                ${STRATEGY.theoryTable.map((r) => `
+                ${(STRATEGY.theoryTable || []).map((r) => `
                   <tr>
-                    <td><strong>${r.name}</strong></td>
-                    <td><span class="kw">${r.question}</span></td>
+                    <td><b>${r.name}</b></td>
+                    <td style="color:var(--gold);font-weight:700">${r.q}</td>
                     <td>${r.core}</td>
                     <td>${r.status}</td>
-                    <td>${r.milestone}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    if (sec === 'radar') {
-      el.innerHTML = `
-        <div class="s-card">
-          <h3>近 8 学期真题高频考点星级雷达（2021秋 – 2026春）</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>考频星级</th><th>章节</th><th>高频核心考点</th><th>考查次数与学期</th><th>直达</th></tr></thead>
-              <tbody>
-                ${STRATEGY.radar.map((r) => `
-                  <tr>
-                    <td><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span></td>
-                    <td><span class="badge badge-tier3">${r.chapter}</span></td>
-                    <td><strong>${r.topic}</strong></td>
-                    <td><strong>${r.count} 次</strong>（${r.years}）</td>
-                    <td><button class="jump-btn js-jump" data-card="${r.cardId}" type="button">去背诵</button></td>
+                    <td><button class="btn sm hot js-goto-q" data-qid="${r.qId}" data-target="card" type="button">第 ${r.qId} 题</button></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -448,556 +552,247 @@
     }
 
     if (sec === 'qa') {
-      const ov = STRATEGY.overview;
-      el.innerHTML = `
-        <div class="strategy-grid" style="margin-bottom:16px;">
-          <div class="s-card">
-            <h3>试卷结构与时间分配（${ov.totalScore} / ${ov.duration}）</h3>
-            <ul>
-              ${ov.breakdown.map((b) => `<li><strong>${b.type}（${b.count}，${b.time}）：</strong>${b.rule}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="s-card">
-            <h3>章节投入产出比三梯队</h3>
-            <ul>
-              ${ov.tiers.map((t) => `<li><strong>${t.level}（${t.chapters}）：</strong>${t.desc}</li>`).join('')}
-            </ul>
-          </div>
+      el.innerHTML = (STRATEGY.qaList || []).map((item) => `
+        <div class="s-card">
+          <h3 style="color:var(--gold)">Q：${item.q}</h3>
+          <div style="font-size:14.2px;line-height:1.75">${item.a}</div>
         </div>
-        ${STRATEGY.qaList.map((item) => `
-          <div class="qa-item">
-            <div class="qa-q">Q：${item.q}</div>
-            <div class="qa-a">${item.a}</div>
-          </div>
-        `).join('')}
-      `;
-      return;
-    }
-
-    if (sec === 'mnemonics') {
-      const items = [];
-      KNOWLEDGE.forEach((ch) => {
-        ch.cards.forEach((c) => {
-          if (c.mnemonic) items.push({ ch, c });
-        });
-      });
-      el.innerHTML = `
-        <div class="mnemonic-grid">
-          ${items.map(({ ch, c }) => `
-            <div class="mn-card">
-              <div>
-                <div class="mn-card-ch">${ch.code}</div>
-                <div class="mn-card-title">${c.title}</div>
-              </div>
-              <div class="mn-card-text">${c.mnemonic}</div>
-              <div><button class="jump-btn js-jump" data-card="${c.id}" type="button">查看完整知识点 →</button></div>
-            </div>
-          `).join('')}
-        </div>
-      `;
+      `).join('');
     }
   }
 
-  // ==================== 视图四：抽题自测 ====================
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function buildQuizDeck() {
-    let items = [];
-    if (state.quizPool === 'exams') {
-      EXAMS.forEach((paper) => {
-        paper.questions.filter((q) => q.type === 'short').forEach((q) => {
-          items.push({
-            kind: 'exam',
-            id: q.id,
-            badge: `${paper.term} · ${q.num}`,
-            chapter: q.chapter,
-            title: q.prompt,
-            mnemonic: '',
-            answerHtml: q.answer,
-            cardId: q.cardIds && q.cardIds[0]
-          });
-        });
-      });
-    } else {
-      KNOWLEDGE.forEach((ch) => {
-        ch.cards.forEach((c) => {
-          if (state.quizPool === 'must' && c.level !== 'must') return;
-          if (state.quizPool === 'unmastered' && state.mastered.has(c.id)) return;
-          if (state.quizPool === 'hot' && !ch.isHot2026) return;
-          items.push({
-            kind: 'card',
-            id: c.id,
-            badge: c.level === 'must' ? '极高频必背' : (c.level === 'imp' ? '核心重点' : '掌握脉络'),
-            chapter: ch.code,
-            exams: c.exams || [],
-            title: c.title,
-            mnemonic: c.mnemonic || '',
-            answerHtml: `<div style="margin-bottom:10px;padding:10px 12px;border-radius:8px;background:var(--bg-subtle);font-size:14px;"><strong>速通版：</strong>${c.quick}</div>${c.body}`,
-            cardId: c.id
-          });
-        });
-      });
-    }
-    state.quizItems = shuffle(items);
-    state.quizPos = 0;
-    state.quizRevealed = false;
-    state.quizShowMnemonic = false;
-  }
-
-  function renderQuiz() {
-    document.querySelectorAll('#quizPoolFilters .chip').forEach((c) => {
-      c.classList.toggle('is-active', c.dataset.pool === state.quizPool);
+  // ==================== 模式切换 & 总渲染 ====================
+  function switchMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x.dataset.mode === mode));
+    ['card', 'test', 'quiz', 'overview', 'exams', 'strategy'].forEach((m) => {
+      $(m + 'Panel').classList.toggle('hidden-panel', m !== mode);
     });
-    const stat = document.getElementById('quizStat');
-    const stage = document.getElementById('quizStage');
+    // 真题与答题技巧使用全宽，更清爽好读
+    $('mainLayout').classList.toggle('full-width', mode === 'exams' || mode === 'strategy');
 
-    if (!state.quizItems.length) {
-      stat.textContent = '0 / 0';
-      stage.innerHTML = `
-        <div class="empty-box">
-          <p style="font-size:16px;font-weight:600;margin:0 0 8px;">当前题池暂无待练题目</p>
-          <p style="margin:0 0 14px;">${state.quizPool === 'unmastered' ? '所有知识点都已标为已掌握！可以切换到“极高频必背”或“历年简答真题”再刷一轮。' : '请切换题池。'}</p>
-          <button class="btn-outline" id="quizReshuffle" type="button">重新抽题</button>
-        </div>
-      `;
-      return;
-    }
-
-    const cur = state.quizItems[state.quizPos % state.quizItems.length];
-    stat.textContent = `第 ${state.quizPos + 1} / ${state.quizItems.length} 题`;
-
-    const isMastered = cur.cardId && state.mastered.has(cur.cardId);
-    const examTags = (cur.exams || []).map((e) => `<span class="badge badge-exam">${e}</span>`).join('');
-
-    stage.innerHTML = `
-      <div class="quiz-card">
-        <div class="quiz-card-meta">
-          <span class="badge badge-tier1">${cur.badge}</span>
-          <span class="badge badge-tier3">${cur.chapter}</span>
-          ${examTags}
-          ${isMastered ? '<span class="badge" style="background:var(--green-soft);color:var(--green);border:1px solid var(--green-border);">已掌握</span>' : ''}
-        </div>
-        <h2 class="quiz-question">${cur.title}</h2>
-
-        ${cur.mnemonic && !state.quizRevealed ? `
-          <div style="margin-bottom:14px;">
-            ${state.quizShowMnemonic
-              ? `<div class="mnemonic-bar"><b>口诀提示</b><span>${cur.mnemonic}</span></div>`
-              : `<button class="mini-btn" id="quizPeekMnemonic" type="button">偷看口诀提示</button>`
-            }
-          </div>
-        ` : ''}
-
-        ${!state.quizRevealed ? `
-          <div style="padding:20px 0 8px;">
-            <button class="btn-primary" id="quizRevealBtn" type="button">显示得分要点与参考答案 <kbd style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.35);">Space</kbd></button>
-          </div>
-        ` : `
-          <div class="quiz-answer-box k-card-body">
-            ${cur.mnemonic ? `<div class="mnemonic-bar"><b>记忆口诀</b><span>${cur.mnemonic}</span></div>` : ''}
-            ${cur.answerHtml}
-          </div>
-          <div class="quiz-actions">
-            <div class="quiz-rate-group">
-              <button class="btn-again" id="quizAgainBtn" type="button">还模糊 · 稍后再练 (1)</button>
-              <button class="btn-good" id="quizGoodBtn" type="button">记住了${cur.cardId ? ' · 标为掌握' : ''} (2)</button>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              ${cur.cardId ? `<button class="jump-btn js-jump" data-card="${cur.cardId}" type="button">跳去原文</button>` : ''}
-              <button class="mini-btn" id="quizNextBtn" type="button">下一题 →</button>
-            </div>
-          </div>
-        `}
-      </div>
-    `;
+    if (mode === 'overview') renderOverview();
+    if (mode === 'exams') renderExams();
+    if (mode === 'strategy') renderStrategy();
+    if (mode === 'card' || mode === 'test') renderCurrent();
   }
 
-  function advanceQuiz(requeue) {
-    if (!state.quizItems.length) return;
-    if (requeue) {
-      const cur = state.quizItems[state.quizPos];
-      const insertAt = Math.min(state.quizItems.length, state.quizPos + 3);
-      state.quizItems.splice(insertAt, 0, cur);
-    }
-    state.quizPos = (state.quizPos + 1) % state.quizItems.length;
-    state.quizRevealed = false;
-    state.quizShowMnemonic = false;
-    renderQuiz();
+  function speakQuestion() {
+    if (!('speechSynthesis' in window)) return toast('当前浏览器不支持语音朗读');
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(currentItem().q);
+    u.lang = 'zh-CN';
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
   }
 
-  // ==================== 全站检索 ====================
-  function openSearch() {
-    const modal = document.getElementById('searchModal');
-    const input = document.getElementById('searchInput');
-    modal.hidden = false;
-    input.value = '';
-    renderSearchResults('');
-    setTimeout(() => input.focus(), 20);
-  }
-
-  function closeSearch() {
-    document.getElementById('searchModal').hidden = true;
-  }
-
-  function renderSearchResults(query) {
-    const box = document.getElementById('searchResults');
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      box.innerHTML = `
-        <div class="search-empty">
-          试试搜索：<strong>独立自主</strong>、<strong>WTO</strong>、<strong>群众路线</strong>、<strong>基本路线</strong>、<strong>三个有利于</strong>、<strong>全面协调可持续</strong>、<strong>1956</strong>
-        </div>
-      `;
-      return;
-    }
-
-    const hits = [];
-
-    KNOWLEDGE.forEach((ch) => {
-      ch.cards.forEach((c) => {
-        const text = stripHtml(c.title + ' ' + (c.mnemonic || '') + ' ' + c.quick + ' ' + c.body);
-        if (text.toLowerCase().includes(q)) {
-          hits.push({
-            type: '知识点',
-            badgeClass: 'badge-tier1',
-            title: `${ch.code} · ${c.title}`,
-            snippet: stripHtml(c.quick),
-            action: () => jumpToCard(c.id)
-          });
-        }
-      });
-    });
-
-    EXAMS.forEach((paper) => {
-      paper.questions.forEach((item) => {
-        const text = stripHtml(item.prompt + ' ' + (item.materials || []).join(' ') + ' ' + item.answer);
-        if (text.toLowerCase().includes(q)) {
-          hits.push({
-            type: paper.term + '真题',
-            badgeClass: 'badge-teal',
-            title: `${item.num} · ${item.prompt.split('\n')[0]}`,
-            snippet: stripHtml(item.answer),
-            action: () => {
-              state.examTerm = paper.id;
-              state.examType = 'all';
-              state.examChapter = 'all';
-              document.getElementById('examChapterSelect').value = 'all';
-              state.openAnswers.add(item.id);
-              setTab('exams');
-              requestAnimationFrame(() => {
-                const el = document.getElementById('q-' + item.id);
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              });
-            }
-          });
-        }
-      });
-    });
-
-    if (!hits.length) {
-      box.innerHTML = `<div class="search-empty">未找到包含“${query}”的考点或真题。</div>`;
-      return;
-    }
-
-    box.innerHTML = hits.slice(0, 18).map((h, i) => `
-      <button class="search-item" data-idx="${i}" type="button">
-        <div class="search-item-head">
-          <span class="badge ${h.badgeClass}">${h.type}</span>
-          <span>${h.title}</span>
-        </div>
-        <div class="search-item-snippet">${h.snippet}</div>
-      </button>
-    `).join('');
-
-    box.querySelectorAll('.search-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.idx);
-        closeSearch();
-        hits[idx].action();
-      });
-    });
-  }
-
-  // ==================== 背诵遮罩 & 主题 ====================
-  function toggleMask(force) {
-    state.maskActive = typeof force === 'boolean' ? force : !state.maskActive;
-    document.body.classList.toggle('mask-active', state.maskActive);
-    document.getElementById('maskToggle').classList.toggle('is-active', state.maskActive);
-    document.getElementById('maskHint').hidden = !state.maskActive;
-    // 清空临时揭示状态
-    document.querySelectorAll('.is-revealed').forEach((el) => el.classList.remove('is-revealed'));
-    document.querySelectorAll('.is-card-revealed').forEach((el) => el.classList.remove('is-card-revealed'));
-    if (state.tab === 'study') renderStudy();
-    showToast(state.maskActive ? '已开启背诵遮罩：点击模糊词可单独揭示' : '已关闭背诵遮罩');
-  }
-
-  function toggleTheme() {
-    const cur = document.documentElement.getAttribute('data-theme') || 'light';
-    const next = cur === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('mao_theme', next); } catch (e) {}
-  }
-
-  // ==================== 抽屉（移动端章节目录） ====================
-  function setDrawer(open) {
-    const drawer = document.getElementById('chapterDrawer');
-    const backdrop = document.getElementById('drawerBackdrop');
-    drawer.classList.toggle('is-open', open);
-    backdrop.hidden = !open;
+  function renderAll() {
+    renderStats();
+    renderList();
+    renderCurrent();
+    if (state.mode === 'overview') renderOverview();
+    if (state.mode === 'exams') renderExams();
+    if (state.mode === 'strategy') renderStrategy();
   }
 
   // ==================== 事件绑定 ====================
-  function bindEvents() {
-    // 顶部与底部主导航
-    document.querySelectorAll('.nav-tab, .m-nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setTab(btn.dataset.tab));
-    });
-    document.getElementById('brandLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      setTab('study');
+  function init() {
+    $('tagFilter').innerHTML = tags.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+    // 模式切换
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchMode(btn.dataset.mode));
     });
 
-    // 移动端抽屉
-    document.getElementById('drawerBtn').addEventListener('click', () => {
-      if (state.tab !== 'study') setTab('study');
-      setDrawer(true);
+    // 顶部快捷按钮
+    $('themeToggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('mao_recite_theme', next); } catch (e) {}
     });
-    document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
 
-    // 章节切换
-    document.getElementById('chapterList').addEventListener('click', (e) => {
-      const btn = e.target.closest('.ch-nav-btn');
+    $('startRandom').addEventListener('click', () => {
+      if (state.mode !== 'card' && state.mode !== 'test') switchMode('card');
+      randomPick();
+    });
+    $('startHot').addEventListener('click', () => setQuickFilter('hot'));
+    $('startMust').addEventListener('click', () => setQuickFilter('must'));
+    $('startWrong').addEventListener('click', () => setQuickFilter('wrong'));
+    $('clearQuickFilter').addEventListener('click', () => setQuickFilter('none'));
+
+    $('resetProgress').addEventListener('click', () => {
+      if (!Object.keys(state.progress).length) return toast('当前暂无进度记录');
+      if (confirm('确定清空所有背诵与默写进度吗？')) {
+        state.progress = {};
+        save();
+        resetScore();
+        toast('已重置全部进度');
+      }
+    });
+
+    // 搜索与章节筛选
+    $('search').addEventListener('input', () => renderAll());
+    $('tagFilter').addEventListener('change', () => {
+      const list = filteredData();
+      if (list.length && !list.some((x) => x.id === state.current)) {
+        state.current = list[0].id;
+        state.answerVisible = false;
+        state.mnemonicVisible = false;
+      }
+      renderAll();
+    });
+
+    // 左侧题库点击
+    $('questionList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.qitem[data-id]');
       if (!btn) return;
-      state.chapterId = btn.dataset.ch;
-      state.studyFilter = 'all';
-      document.querySelectorAll('#view-study .filter-chips .chip').forEach((c) => {
-        c.classList.toggle('is-active', c.dataset.filter === 'all');
-      });
-      renderStudy();
-      setDrawer(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      selectQuestion(Number(btn.dataset.id));
     });
 
-    // 阅读模式切换（完整精背 / 极简速通）
-    document.querySelectorAll('.seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.studyMode = btn.dataset.mode;
-        document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-        renderStudy();
-      });
+    // 背诵卡交互：点击答案区或按钮均显隐全遮挡答案
+    $('answerBox').addEventListener('click', toggleAnswerVisibility);
+    $('toggleAnswer').addEventListener('click', toggleAnswerVisibility);
+    $('peekMnemonicBtn').addEventListener('click', () => {
+      state.mnemonicVisible = !state.mnemonicVisible;
+      renderCurrent();
+    });
+    $('prevBtn').addEventListener('click', () => nextQuestion(-1));
+    $('nextBtn').addEventListener('click', () => nextQuestion(1));
+    $('randomBtn').addEventListener('click', randomPick);
+    $('speakBtn').addEventListener('click', speakQuestion);
+    $('goTestBtn').addEventListener('click', () => switchMode('test'));
+
+    document.querySelectorAll('.grade[data-grade]').forEach((btn) => {
+      btn.addEventListener('click', () => markStatus(btn.dataset.grade));
     });
 
-    // 知识点筛选
-    document.querySelectorAll('#view-study .filter-chips .chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.studyFilter = btn.dataset.filter;
-        document.querySelectorAll('#view-study .filter-chips .chip').forEach((c) => c.classList.toggle('is-active', c === btn));
-        renderStudy();
-      });
-    });
-
-    // 重置进度
-    document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      if (!state.mastered.size) return;
-      if (confirm('确定清空已掌握的背诵打卡记录吗？')) {
-        state.mastered.clear();
-        saveMastered();
-        renderStudy();
-        showToast('已重置掌握进度');
+    // 默写检验交互
+    $('checkBtn').addEventListener('click', checkCurrent);
+    $('clearAnswer').addEventListener('click', () => { $('userAnswer').value = ''; resetScore(); });
+    $('copyStd').addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentItem().a).then(() => toast('已复制参考答案'));
       }
     });
-
-    // 知识区卡片按钮 + 遮罩点击揭示
-    document.body.addEventListener('click', (e) => {
-      // 点击被遮罩的关键词单独揭示
-      if (state.maskActive) {
-        const masked = e.target.closest('.kw, .hl');
-        if (masked) {
-          masked.classList.toggle('is-revealed');
-          return;
-        }
-      }
-
-      // 揭示整卡
-      const revealBtn = e.target.closest('.js-reveal-card');
-      if (revealBtn) {
-        const cardEl = document.getElementById('card-' + revealBtn.dataset.card);
-        if (cardEl) {
-          const revealed = cardEl.classList.toggle('is-card-revealed');
-          revealBtn.textContent = revealed ? '重新遮罩' : '揭示';
-        }
-        return;
-      }
-
-      // 标记掌握
-      const masterBtn = e.target.closest('.js-master');
-      if (masterBtn) {
-        const id = masterBtn.dataset.card;
-        const nowMastered = !state.mastered.has(id);
-        if (nowMastered) state.mastered.add(id);
-        else state.mastered.delete(id);
-        saveMastered();
-
-        if (state.studyFilter === 'unmastered') {
-          renderStudy();
-        } else {
-          const cardEl = document.getElementById('card-' + id);
-          if (cardEl) cardEl.classList.toggle('is-mastered', nowMastered);
-          masterBtn.classList.toggle('is-done', nowMastered);
-          masterBtn.textContent = nowMastered ? '✓ 已掌握' : '标为掌握';
-          renderProgress();
-          renderSidebar();
-        }
-        return;
-      }
-
-      // 展开/收起单道真题答案
-      const ansBtn = e.target.closest('.js-toggle-ans');
-      if (ansBtn) {
-        const qid = ansBtn.dataset.qid;
-        const card = document.getElementById('q-' + qid);
-        const ans = card && card.querySelector('.q-answer');
-        if (ans) {
-          const willOpen = ans.hidden;
-          ans.hidden = !willOpen;
-          ansBtn.textContent = willOpen ? '收起参考答案 ▲' : '查看参考答案与得分点 ▼';
-          if (willOpen) state.openAnswers.add(qid);
-          else state.openAnswers.delete(qid);
-        }
-        return;
-      }
-
-      // 直达知识点卡片
-      const jumpBtn = e.target.closest('.js-jump');
-      if (jumpBtn) {
-        jumpToCard(jumpBtn.dataset.card);
-        return;
+    $('testPrevBtn').addEventListener('click', () => nextQuestion(-1));
+    $('testNextBtn').addEventListener('click', () => nextQuestion(1));
+    $('userAnswer').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        checkCurrent();
       }
     });
 
-    // 真题视图筛选
-    document.getElementById('termTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.term-tab');
+    // 随机小测交互
+    $('buildQuiz5').addEventListener('click', () => buildQuiz(5));
+    $('buildQuiz10').addEventListener('click', () => buildQuiz(10));
+    $('buildQuiz20').addEventListener('click', () => buildQuiz(20));
+    $('submitQuiz').addEventListener('click', submitQuiz);
+
+    // 50 题总览展开/折叠
+    $('expandAllOverview').addEventListener('click', () => {
+      $('overview').querySelectorAll('details').forEach((d) => { d.open = true; });
+    });
+    $('collapseAllOverview').addEventListener('click', () => {
+      $('overview').querySelectorAll('details').forEach((d) => { d.open = false; });
+    });
+
+    // 往年真题交互
+    $('examTermTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip[data-term]');
       if (!btn) return;
       state.examTerm = btn.dataset.term;
       renderExams();
     });
-    document.getElementById('examTypeFilters').addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip');
+    $('examTypeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip[data-etype]');
       if (!btn) return;
-      state.examType = btn.dataset.qtype;
-      document.querySelectorAll('#examTypeFilters .chip').forEach((c) => c.classList.toggle('is-active', c === btn));
+      state.examType = btn.dataset.etype;
       renderExams();
     });
-    document.getElementById('examChapterSelect').addEventListener('change', (e) => {
-      state.examChapter = e.target.value;
-      renderExams();
-    });
-    document.getElementById('toggleAllAnswers').addEventListener('click', () => {
-      state.allAnswersOpen = !state.allAnswersOpen;
-      if (!state.allAnswersOpen) state.openAnswers.clear();
+    $('toggleAllExamAns').addEventListener('click', () => {
+      state.examAllOpen = !state.examAllOpen;
+      if (!state.examAllOpen) state.examOpenSet.clear();
       renderExams();
     });
 
-    // 答题技巧子导航
-    document.getElementById('strategyNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip');
+    // 答题技巧切换
+    $('strategyTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip[data-ssec]');
       if (!btn) return;
-      state.strategySection = btn.dataset.ssec;
+      state.strategySec = btn.dataset.ssec;
       renderStrategy();
     });
 
-    // 抽题自测事件
-    document.getElementById('quizPoolFilters').addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip');
-      if (!btn) return;
-      state.quizPool = btn.dataset.pool;
-      buildQuizDeck();
-      renderQuiz();
-    });
-    document.getElementById('quizStage').addEventListener('click', (e) => {
-      if (e.target.closest('#quizPeekMnemonic')) {
-        state.quizShowMnemonic = true;
-        renderQuiz();
-      } else if (e.target.closest('#quizRevealBtn')) {
-        state.quizRevealed = true;
-        renderQuiz();
-      } else if (e.target.closest('#quizAgainBtn')) {
-        advanceQuiz(true);
-        showToast('已加入稍后复习队列');
-      } else if (e.target.closest('#quizGoodBtn')) {
-        const cur = state.quizItems[state.quizPos % state.quizItems.length];
-        if (cur && cur.cardId) {
-          state.mastered.add(cur.cardId);
-          saveMastered();
-          renderProgress();
+    // 委托处理：真题答案显隐 & 任意位置直达背诵题
+    document.body.addEventListener('click', (e) => {
+      const toggleExam = e.target.closest('.js-toggle-exam-ans, .js-exam-ans-box');
+      if (toggleExam) {
+        const eid = toggleExam.dataset.eid;
+        if (state.examAllOpen) {
+          // 若当前为全部展开，转为单题管理并收起该题
+          state.examAllOpen = false;
+          EXAMS.forEach((p) => p.questions.forEach((q) => state.examOpenSet.add(q.id)));
+          state.examOpenSet.delete(eid);
+        } else if (state.examOpenSet.has(eid)) {
+          state.examOpenSet.delete(eid);
+        } else {
+          state.examOpenSet.add(eid);
         }
-        advanceQuiz(false);
-        showToast('已掌握！继续下一题');
-      } else if (e.target.closest('#quizNextBtn')) {
-        advanceQuiz(false);
-      } else if (e.target.closest('#quizReshuffle')) {
-        buildQuizDeck();
-        renderQuiz();
-      }
-    });
-
-    // 顶部工具按钮
-    document.getElementById('maskToggle').addEventListener('click', () => toggleMask());
-    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-    document.getElementById('searchTrigger').addEventListener('click', openSearch);
-    document.getElementById('searchBackdrop').addEventListener('click', closeSearch);
-    document.getElementById('searchClose').addEventListener('click', closeSearch);
-    document.getElementById('searchInput').addEventListener('input', (e) => renderSearchResults(e.target.value));
-
-    // 全局快捷键
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target && e.target.tagName || '').toLowerCase();
-      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
-
-      if (e.key === 'Escape') {
-        closeSearch();
-        setDrawer(false);
+        renderExams();
         return;
       }
-      if (inInput) return;
 
-      if (e.key === '/') {
-        e.preventDefault();
-        openSearch();
-      } else if (e.key === 'm' || e.key === 'M') {
-        e.preventDefault();
-        toggleMask();
-      } else if (state.tab === 'quiz') {
-        if (e.code === 'Space' && !state.quizRevealed) {
+      const gotoBtn = e.target.closest('.js-goto-q');
+      if (gotoBtn) {
+        const qid = Number(gotoBtn.dataset.qid);
+        const target = gotoBtn.dataset.target || 'card';
+        // 清除可能挡住目标题的筛选
+        if (state.quickFilter !== 'none') {
+          state.quickFilter = 'none';
+          $('filterBanner').hidden = true;
+          $('startWrong').classList.remove('is-on');
+          $('startMust').classList.remove('is-on');
+          $('startHot').classList.remove('is-on');
+        }
+        $('tagFilter').value = '全部章节';
+        $('search').value = '';
+        selectQuestion(qid, target);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    // 丝滑键盘快捷键（背诵卡主流程）
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (state.mode === 'card') {
+        if (e.code === 'Space') {
           e.preventDefault();
-          state.quizRevealed = true;
-          renderQuiz();
-        } else if (state.quizRevealed && e.key === '1') {
-          advanceQuiz(true);
-          showToast('已加入稍后复习队列');
-        } else if (state.quizRevealed && e.key === '2') {
-          const cur = state.quizItems[state.quizPos % state.quizItems.length];
-          if (cur && cur.cardId) {
-            state.mastered.add(cur.cardId);
-            saveMastered();
-            renderProgress();
-          }
-          advanceQuiz(false);
-          showToast('已掌握！');
+          toggleAnswerVisibility();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextQuestion(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          nextQuestion(-1);
+        } else if (e.key === '1') {
+          e.preventDefault();
+          markStatus('good');
+        } else if (e.key === '2') {
+          e.preventDefault();
+          markStatus('mid');
+        } else if (e.key === '3') {
+          e.preventDefault();
+          markStatus('bad');
         }
       }
     });
+
+    renderAll();
   }
 
-  // 初始化
-  bindEvents();
-  renderStudy();
+  init();
 })();
