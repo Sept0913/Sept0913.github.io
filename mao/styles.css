@@ -41,6 +41,9 @@
   --cover-hover: #ede7dc;
   --cover-border: #d8cfc1;
 
+  --hl-bg: #fef0b8;
+  --hl-text: #4c2f00;
+
   --ring-inner: #ffffff;
   --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.04), 0 6px 20px rgba(28, 25, 23, 0.03);
   --topbar-h: 56px;
@@ -78,6 +81,9 @@
   --cover-bg: #22201d;
   --cover-hover: #2a2824;
   --cover-border: #3c3831;
+
+  --hl-bg: rgba(232, 184, 72, 0.22);
+  --hl-text: #fce4a6;
 
   --ring-inner: #191816;
   --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
@@ -586,10 +592,70 @@ kbd {
   border-bottom: 1px solid var(--border);
 }
 .answer-body {
-  font-size: 15.5px;
-  line-height: 1.88;
+  font-size: 15px;
+  line-height: 1.82;
   color: var(--text);
-  white-space: pre-wrap;
+}
+
+/* 答案层次排版与得分词高亮 */
+.ans-block { display: flex; flex-direction: column; gap: 8px; }
+.ans-heading {
+  margin-top: 8px;
+  padding-left: 9px;
+  border-left: 3px solid var(--accent);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.45;
+}
+.ans-heading:first-child { margin-top: 0; }
+.ans-para {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.ans-item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid transparent;
+}
+.ans-item:hover { border-color: var(--border); }
+.ans-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 1px 0;
+  line-height: 1.45;
+}
+.ans-text { min-width: 0; }
+.ans-lead {
+  font-weight: 700;
+  color: var(--text);
+}
+.ans-kw {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+}
+.ans-hl {
+  background: var(--hl-bg);
+  color: var(--hl-text);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* ==================== Controls & Grading ==================== */
@@ -807,12 +873,11 @@ kbd {
   font-weight: 500;
 }
 .ov-body {
-  padding: 12px 14px 14px;
+  padding: 14px 16px 16px;
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   font-size: 14.2px;
   line-height: 1.8;
-  white-space: pre-wrap;
 }
 .ov-actions { margin-top: 10px; display: flex; gap: 8px; }
 
@@ -920,11 +985,10 @@ kbd {
   margin-top: 10px;
   padding: 14px 16px;
   border-radius: 9px;
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   font-size: 14.3px;
-  line-height: 1.82;
-  white-space: pre-wrap;
+  line-height: 1.8;
 }
 
 .jump-btn {

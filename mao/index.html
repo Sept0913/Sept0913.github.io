@@ -118,15 +118,15 @@
 
         <!-- 真正 100% 不透明、零泄露的全遮挡区 -->
         <div class="answer-stage" id="answerStage">
-          <button class="answer-cover" id="answerCover" type="button" aria-label="点击显示参考答案">
-            <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            <strong>答案已完全遮挡</strong>
-            <span>先在脑中完整复述，点击此处或按 <kbd>Space</kbd> 核对</span>
+          <button class="answer-cover" id="answerCover" type="button" aria-label="点击查看答案">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <strong>点击或按 <kbd>Space</kbd> 查看答案</strong>
+            <span>先在脑中完整复述要点</span>
           </button>
           <div class="answer-revealed" id="answerRevealed" hidden>
             <div class="answer-revealed-head">
               <span>参考答案</span>
-              <button class="subtle-link" id="hideAnswerInline" type="button">重新遮挡</button>
+              <button class="subtle-link" id="hideAnswerInline" type="button">收起答案</button>
             </div>
             <div class="answer-body" id="answerText"></div>
           </div>
@@ -251,7 +251,7 @@
         <div class="section-head">
           <div>
             <h2>近 8 学期往年真题（2021秋 – 2026春）</h2>
-            <p class="section-desc">完整收录 32 道简答与 16 道材料分析题。参考答案默认完全隐藏，点击查看，亦可一键直达对应背诵题。</p>
+            <p class="section-desc">完整收录 32 道简答与 16 道材料分析题。点击即可展开参考答案或跳转至对应背诵题。</p>
           </div>
           <button class="btn-secondary" id="toggleAllExamAns" type="button">展开全部答案</button>
         </div>

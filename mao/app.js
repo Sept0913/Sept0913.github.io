@@ -62,8 +62,59 @@
     return DATA.find((x) => x.id === state.current) || DATA[0];
   }
 
+  // ==================== 答案结构化层次排版与核心得分词高亮 ====================
+  function highlightPhrases(escapedText, phrases) {
+    if (!phrases || !phrases.length) return escapedText;
+    // 长短语优先匹配，避免子串互相截断
+    const sorted = Array.from(new Set(phrases.filter(Boolean)))
+      .sort((a, b) => b.length - a.length);
+    const escRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // 第一条/核心短语用荧光高亮，其余用朱红加粗或交替增强层次
+    const hlSet = new Set(sorted.slice(0, Math.max(1, Math.ceil(sorted.length / 3))));
+    const pattern = new RegExp(sorted.map((p) => escRegex(escapeHtml(p))).join('|'), 'g');
+    return escapedText.replace(pattern, (m) => {
+      const cls = hlSet.has(m) || m.length >= 12 ? 'ans-hl' : 'ans-kw';
+      return `<mark class="${cls}">${m}</mark>`;
+    });
+  }
+
+  function formatInline(raw, phrases) {
+    let html = escapeHtml(raw);
+    // 自动给段首/条首短标题加粗（如“实践层：”“总体内涵：”“第一要义：”）
+    const leadMatch = html.match(/^([^，。；：:（）()]{1,12}(?:（[^）]{1,12}）)?[：:])(\s*)/);
+    if (leadMatch) {
+      const lead = leadMatch[1];
+      const rest = html.slice(leadMatch[0].length);
+      return `<span class="ans-lead">${lead}</span>${highlightPhrases(rest, phrases)}`;
+    }
+    return highlightPhrases(html, phrases);
+  }
+
+  function formatRichAnswer(answer, phrases) {
+    const lines = (answer || '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const blocks = lines.map((line) => {
+      // 小节标题（以冒号结尾的独立短行）
+      if (/[：:]$/.test(line) && line.length <= 28) {
+        return `<div class="ans-heading">${escapeHtml(line.replace(/[：:]$/, ''))}</div>`;
+      }
+      // 编号条目：（1） / 1. / ① / ·
+      const itemMatch = line.match(/^(?:（(\d+)）|(\d+)\.|([①②③④⑤⑥⑦⑧⑨⑩])|·)\s*(.+)$/);
+      if (itemMatch) {
+        const num = itemMatch[1] || itemMatch[2] || itemMatch[3] || '·';
+        const content = itemMatch[4];
+        return `<div class="ans-item"><span class="ans-num">${escapeHtml(num)}</span><div class="ans-text">${formatInline(content, phrases)}</div></div>`;
+      }
+      // 普通概述段落
+      return `<p class="ans-para">${formatInline(line, phrases)}</p>`;
+    });
+    return `<div class="ans-block">${blocks.join('')}</div>`;
+  }
+
   // ==================== 默写关键点提取与智能判分 ====================
-  function extractKeypoints(answer) {
+  function extractKeypoints(answer, curatedHl) {
+    if (curatedHl && curatedHl.length >= 3) {
+      return curatedHl.slice(0, 20);
+    }
     const cleaned = (answer || '')
       .replace(/（[^）]{1,18}）/g, ' ')
       .replace(/\n+/g, '。');
@@ -98,8 +149,8 @@
     return set;
   }
 
-  function scoreAnswer(input, answer) {
-    const pts = extractKeypoints(answer);
+  function scoreAnswer(input, answer, curatedHl) {
+    const pts = extractKeypoints(answer, curatedHl);
     const ni = normalize(input);
     if (!ni) {
       return { score: 0, hits: pts.map((p) => ({ text: p, hit: false })) };
@@ -124,7 +175,7 @@
     const coverage = pts.length ? hitCount / pts.length : 0;
     const ansChars = Array.from(new Set(normalize(answer).split('')));
     const charRate = ansChars.length ? ansChars.filter((c) => inChars.has(c)).length / ansChars.length : 0;
-    const score = Math.round(Math.min(100, coverage * 80 + charRate * 20));
+    const score = Math.round(Math.min(100, coverage * 85 + charRate * 15));
     return { score, hits };
   }
 
@@ -225,14 +276,14 @@
 
     if (state.answerVisible) {
       cover.hidden = true;
-      answerText.textContent = item.a;
+      answerText.innerHTML = formatRichAnswer(item.a, item.hl);
       revealed.hidden = false;
-      $('toggleAnswer').textContent = '重新遮挡';
+      $('toggleAnswer').textContent = '收起答案';
     } else {
-      answerText.textContent = '';
+      answerText.innerHTML = '';
       revealed.hidden = true;
       cover.hidden = false;
-      $('toggleAnswer').textContent = '显示答案';
+      $('toggleAnswer').textContent = '查看答案';
     }
 
     // 同步默写区
@@ -298,7 +349,7 @@
 
   function checkCurrent() {
     const item = currentItem();
-    const result = scoreAnswer($('userAnswer').value, item.a);
+    const result = scoreAnswer($('userAnswer').value, item.a, item.hl);
     $('scorePanel').hidden = false;
     $('scoreRing').style.setProperty('--score', result.score);
     $('scoreNum').textContent = result.score;
@@ -306,11 +357,11 @@
       ? '主干要点覆盖很稳'
       : result.score >= 60
         ? '基础不错，补全红色遗漏要点即可拿满'
-        : '建议先对照参考答案梳理逻辑，再遮挡复述一遍';
+        : '建议先对照参考答案梳理逻辑，再复述一遍';
     $('keypoints').innerHTML = result.hits
       .map((k) => `<span class="kp ${k.hit ? 'hit' : 'miss'}">${k.hit ? '✓' : '×'} ${escapeHtml(k.text)}</span>`)
       .join('');
-    $('stdAnswer').textContent = item.a;
+    $('stdAnswer').innerHTML = formatRichAnswer(item.a, item.hl);
 
     const old = state.progress[item.id] || {};
     const newStatus = result.score >= 85 ? 'good' : result.score >= 60 ? 'mid' : 'bad';
@@ -347,7 +398,7 @@
       const id = Number(card.dataset.qid);
       const item = DATA.find((x) => x.id === id);
       const ans = card.querySelector('textarea').value;
-      const result = scoreAnswer(ans, item.a);
+      const result = scoreAnswer(ans, item.a, item.hl);
       sum += result.score;
       const p = state.progress[id] || {};
       state.progress[id] = {
@@ -361,8 +412,8 @@
       card.querySelector('.quiz-result').innerHTML = `
         <div style="margin-bottom:8px;font-weight:600">本题得分：${result.score} 分</div>
         <div class="keypoints" style="margin-bottom:10px">${missHtml || '<span class="kp hit">✓ 关键点覆盖完整</span>'}</div>
-        <div style="font-size:12px;color:var(--text-3);margin-bottom:4px">参考答案</div>
-        <div style="white-space:pre-wrap;line-height:1.8">${escapeHtml(item.a)}</div>
+        <div style="font-size:12px;color:var(--text-3);margin-bottom:6px">参考答案</div>
+        ${formatRichAnswer(item.a, item.hl)}
       `;
       card.querySelector('.quiz-result').classList.add('show');
     });
@@ -386,7 +437,7 @@
             </span>
             <span class="tag-pill">${escapeHtml(item.tag)}</span>
           </summary>
-          <div class="ov-body">${escapeHtml(item.a)}
+          <div class="ov-body">${formatRichAnswer(item.a, item.hl)}
             <div class="ov-actions">
               <button class="jump-btn js-goto-q" data-qid="${item.id}" data-target="card" type="button">去背诵卡</button>
               <button class="jump-btn js-goto-q" data-qid="${item.id}" data-target="test" type="button">去默写</button>
@@ -407,7 +458,7 @@
     document.querySelectorAll('#examTypeTabs .chip').forEach((c) => {
       c.classList.toggle('active', c.dataset.etype === state.examType);
     });
-    $('toggleAllExamAns').textContent = state.examAllOpen ? '全部遮挡答案' : '展开全部答案';
+    $('toggleAllExamAns').textContent = state.examAllOpen ? '收起全部答案' : '展开全部答案';
 
     const papers = state.examTerm === 'all' ? EXAMS : EXAMS.filter((e) => e.id === state.examTerm);
     let html = '';
@@ -431,11 +482,15 @@
               `<button class="jump-btn js-goto-q" data-qid="${qid}" data-target="card" type="button">背第 ${pad2(qid)} 题</button>`
             ).join('');
 
+            const relatedHl = (item.qIds || []).flatMap((qid) => {
+              const qObj = DATA.find((x) => x.id === qid);
+              return (qObj && qObj.hl) ? qObj.hl : [];
+            });
             const answerBlock = isOpen
-              ? `<div class="exam-ans">${escapeHtml(item.answer)}</div>`
+              ? `<div class="exam-ans">${formatRichAnswer(item.answer, relatedHl)}</div>`
               : `<button class="exam-cover js-toggle-exam-ans" data-eid="${item.id}" type="button">
-                   <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                   <span>参考答案已完全遮挡，点击显示得分要点</span>
+                   <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                   <span>查看参考答案</span>
                  </button>`;
 
             return `
@@ -447,7 +502,7 @@
                 ${mats}
                 <div class="exam-prompt">${escapeHtml(item.prompt)}</div>
                 <div class="exam-footer">
-                  <button class="subtle-link js-toggle-exam-ans" data-eid="${item.id}" type="button">${isOpen ? '重新遮挡答案' : '显示参考答案'}</button>
+                  <button class="subtle-link js-toggle-exam-ans" data-eid="${item.id}" type="button">${isOpen ? '收起参考答案' : '查看参考答案'}</button>
                   <div class="pill-row">${jumps}</div>
                 </div>
                 ${answerBlock}
