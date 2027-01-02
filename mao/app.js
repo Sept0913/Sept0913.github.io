@@ -5,7 +5,7 @@
   const DATA = window.MAO_QUESTIONS || [];
   const EXAMS = window.MAO_EXAMS || [];
   const STRATEGY = window.MAO_STRATEGY || {};
-  const STORE_KEY = 'mao_50_recite_progress_v1';
+  const STORE_KEY = 'mao_68_recite_progress_v2';
 
   const $ = (id) => document.getElementById(id);
 
