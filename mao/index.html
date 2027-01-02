@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>毛概备考手账 · 核心背诵 · 往年真题 · 答题技巧</title>
+  <meta name="description" content="《毛泽东思想和中国特色社会主义理论体系概论》精巧实用的复习网站：导论至第八章核心知识点精背与极简速通、背诵遮罩挖空、近8学期往年真题与参考答案、2026时事押题映射及答题技巧。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23A93226'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FAF8F4' font-family='serif' font-weight='700' font-size='34'>毛</text></svg>">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mao_theme');
+        var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="drawerBtn" class="icon-btn mobile-only" type="button" aria-label="章节目录" title="章节目录">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a href="#study" class="brand" id="brandLink">
+          <span class="brand-seal">毛概</span>
+          <div class="brand-meta">
+            <strong>毛概备考手账</strong>
+            <span>2026秋 · 背诵 / 真题 / 技巧</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-tab is-active" data-tab="study" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>背诵知识</span>
+        </button>
+        <button class="nav-tab" data-tab="exams" type="button">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>往年真题</span>
+        </button>
+        <button class="nav-tab" data-tab="strategy" type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>答题技巧</span>
+        </button>
+        <button class="nav-tab" data-tab="quiz" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+          <span>抽题自测</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="searchTrigger" class="action-pill search-trigger" type="button" title="全站搜索 (/)">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="hide-sm">搜索考点/真题</span>
+          <kbd class="hide-md">/</kbd>
+        </button>
+
+        <button id="maskToggle" class="action-pill mask-btn" type="button" title="背诵遮罩：隐藏红字与高亮得分词 (M)">
+          <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="hide-sm">背诵遮罩</span>
+        </button>
+
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+          <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="backdrop" hidden></div>
+
+  <main id="app" class="app-shell">
+    <!-- ==================== 视图一：背诵知识 ==================== -->
+    <section id="view-study" class="view is-active" aria-label="主要知识点背诵">
+      <div class="study-layout">
+        <aside id="chapterDrawer" class="sidebar" aria-label="章节目录">
+          <div class="sidebar-card">
+            <div class="progress-block">
+              <div class="progress-head">
+                <span class="progress-label">背诵掌握进度</span>
+                <strong id="progressText">0 / 0</strong>
+              </div>
+              <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+              <div class="progress-sub">
+                <span id="mustProgressText">极高频必背 0/0</span>
+                <button id="resetProgressBtn" class="text-link" type="button">重置</button>
+              </div>
+            </div>
+
+            <div class="sidebar-section-title">章节导航</div>
+            <nav id="chapterList" class="chapter-list"></nav>
+
+            <div class="sidebar-legend">
+              <span><i class="dot tier-1"></i>第一梯队必背</span>
+              <span><i class="dot tier-2"></i>第二梯队防爆</span>
+              <span><i class="dot tier-3"></i>宏观了解</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="study-main">
+          <div class="toolbar-card">
+            <div class="toolbar-row">
+              <div class="segmented" role="group" aria-label="阅读模式">
+                <button class="seg-btn is-active" data-mode="full" type="button">完整精背</button>
+                <button class="seg-btn" data-mode="quick" type="button">极简速通</button>
+              </div>
+
+              <div class="filter-chips" role="group" aria-label="筛选条件">
+                <button class="chip is-active" data-filter="all" type="button">全部</button>
+                <button class="chip" data-filter="must" type="button">极高频必背</button>
+                <button class="chip" data-filter="hot" type="button">2026热点</button>
+                <button class="chip" data-filter="unmastered" type="button">待巩固</button>
+              </div>
+            </div>
+            <div class="toolbar-hint" id="maskHint" hidden>
+              <span>背诵遮罩已开启：点击任意模糊关键词可单独揭示，或点击卡片右上角“揭示”查看整卡（快捷键 <kbd>M</kbd> 切换）。</span>
+            </div>
+          </div>
+
+          <div id="chapterContent" class="chapter-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二：往年真题 ==================== -->
+    <section id="view-exams" class="view" aria-label="近8学期往年真题" hidden>
+      <div class="page-head">
+        <div>
+          <h1>往年真题库（2021秋 – 2026春）</h1>
+          <p class="page-desc">收录习概独立设课后的近 8 学期毛概期末试题（32 道简答 + 16 道材料分析），每题附得分要点解析并可一键跳转对应知识卡片。</p>
+        </div>
+        <div class="head-controls">
+          <button id="toggleAllAnswers" class="btn-outline" type="button">展开全部参考答案</button>
+        </div>
+      </div>
+
+      <div class="exam-filters">
+        <div id="termTabs" class="term-tabs"></div>
+        <div class="exam-subfilters">
+          <div class="filter-chips" id="examTypeFilters">
+            <button class="chip is-active" data-qtype="all" type="button">全部题型</button>
+            <button class="chip" data-qtype="short" type="button">简答题 (6分)</button>
+            <button class="chip" data-qtype="material" type="button">材料分析题 (13分)</button>
+          </div>
+          <select id="examChapterSelect" class="select-input" aria-label="按章节筛选真题">
+            <option value="all">全部章节</option>
+            <option value="导论">导论</option>
+            <option value="第一章">第一章 · 毛泽东思想</option>
+            <option value="第三章">第三章 · 社会主义改造</option>
+            <option value="第四章">第四章 · 初步探索</option>
+            <option value="第五章">第五章 · 中特总论</option>
+            <option value="第六章">第六章 · 邓小平理论</option>
+            <option value="第七章">第七章 · “三个代表”</option>
+            <option value="第八章">第八章 · 科学发展观</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="examList" class="exam-list"></div>
+    </section>
+
+    <!-- ==================== 视图三：答题技巧 ==================== -->
+    <section id="view-strategy" class="view" aria-label="答题技巧与2026押题" hidden>
+      <div class="page-head">
+        <div>
+          <h1>答题技巧、备考 Q&amp;A 与 2026 时事押题</h1>
+          <p class="page-desc">整合《思政备考 Q&amp;A》、考场万能口胡公式、复杂设问翻译、四大理论对比表与 2026 秋季核心时事一秒映射。</p>
+        </div>
+      </div>
+
+      <div class="strategy-nav" id="strategyNav">
+        <button class="chip is-active" data-ssec="hot2026" type="button">2026 时事押题映射</button>
+        <button class="chip" data-ssec="formulas" type="button">答题公式与设问翻译</button>
+        <button class="chip" data-ssec="compare" type="button">四大理论一表秒杀</button>
+        <button class="chip" data-ssec="radar" type="button">近 8 学期真题雷达</button>
+        <button class="chip" data-ssec="qa" type="button">考情与备考 Q&amp;A</button>
+        <button class="chip" data-ssec="mnemonics" type="button">全书口诀汇总</button>
+      </div>
+
+      <div id="strategyContent" class="strategy-content"></div>
+    </section>
+
+    <!-- ==================== 视图四：抽题自测 ==================== -->
+    <section id="view-quiz" class="view" aria-label="闪卡抽题自测" hidden>
+      <div class="page-head">
+        <div>
+          <h1>抽题自测 · 考前闪卡演练</h1>
+          <p class="page-desc">模拟考场提取记忆：看题干先在脑中默背得分词，按 <kbd>Space</kbd> 翻转核对答案并标记掌握状态。</p>
+        </div>
+      </div>
+
+      <div class="quiz-controls">
+        <div class="filter-chips" id="quizPoolFilters">
+          <button class="chip is-active" data-pool="must" type="button">极高频必背</button>
+          <button class="chip" data-pool="unmastered" type="button">仅待巩固</button>
+          <button class="chip" data-pool="hot" type="button">2026热点重点</button>
+          <button class="chip" data-pool="all" type="button">全部知识点</button>
+          <button class="chip" data-pool="exams" type="button">历年简答真题</button>
+        </div>
+        <div class="quiz-stat" id="quizStat">0 / 0</div>
+      </div>
+
+      <div id="quizStage" class="quiz-stage"></div>
+    </section>
+  </main>
+
+  <!-- 移动端底部快捷导航 -->
+  <nav class="mobile-bottom-nav" aria-label="底部导航">
+    <button class="m-nav-btn is-active" data-tab="study" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>背诵</span>
+    </button>
+    <button class="m-nav-btn" data-tab="exams" type="button">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      <span>真题</span>
+    </button>
+    <button class="m-nav-btn" data-tab="strategy" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span>技巧</span>
+    </button>
+    <button class="m-nav-btn" data-tab="quiz" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+      <span>自测</span>
+    </button>
+  </nav>
+
+  <!-- 全站检索弹窗 -->
+  <div id="searchModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="全站搜索">
+    <div class="modal-backdrop" id="searchBackdrop"></div>
+    <div class="modal-panel">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="输入关键词，如：独立自主、WTO、群众路线、基本路线、三个有利于…" autocomplete="off">
+        <button id="searchClose" class="icon-btn" type="button" aria-label="关闭搜索">✕</button>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <footer class="site-footer">
+    <p>《毛泽东思想和中国特色社会主义理论体系概论》复习手账 · 基于 2023 版教材与 2021秋–2026春真题整理 · 祝考试顺利、轻松高分</p>
+  </footer>
+
+  <script src="./data-knowledge.js"></script>
+  <script src="./data-exams.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
