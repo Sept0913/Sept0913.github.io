@@ -487,7 +487,13 @@
               return (qObj && qObj.hl) ? qObj.hl : [];
             });
             const answerBlock = isOpen
-              ? `<div class="exam-ans">${formatRichAnswer(item.answer, relatedHl)}</div>`
+              ? `<div class="exam-ans">
+                   <div class="answer-revealed-head">
+                     <span>参考答案</span>
+                     <button class="subtle-link js-toggle-exam-ans" data-eid="${item.id}" type="button">收起答案</button>
+                   </div>
+                   ${formatRichAnswer(item.answer, relatedHl)}
+                 </div>`
               : `<button class="exam-cover js-toggle-exam-ans" data-eid="${item.id}" type="button">
                    <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                    <span>查看参考答案</span>
@@ -501,10 +507,7 @@
                 </div>
                 ${mats}
                 <div class="exam-prompt">${escapeHtml(item.prompt)}</div>
-                <div class="exam-footer">
-                  <button class="subtle-link js-toggle-exam-ans" data-eid="${item.id}" type="button">${isOpen ? '收起参考答案' : '查看参考答案'}</button>
-                  <div class="pill-row">${jumps}</div>
-                </div>
+                ${jumps ? `<div class="exam-footer"><div class="pill-row">${jumps}</div></div>` : ''}
                 ${answerBlock}
               </article>
             `;
